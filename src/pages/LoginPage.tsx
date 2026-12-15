@@ -1,0 +1,507 @@
+import React, { useState } from 'react';
+import { useNavigate } from '@tanstack/react-router';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Lock, Mail, UserCheck, Shield, CheckCircle2, KeyRound, Eye, EyeOff } from 'lucide-react';
+import { apiFetch, setAuthSession, ApiError, type AuthSessionUser } from '../lib/api.ts';
+import { pageVariants } from '../lib/motion.ts';
+import { CATEGORY_LABELS, type CategoryType } from '../../shared/types.ts';
+import { validateEmail, validatePassword } from '../common/models.ts';
+import { AlertBanner } from '../common/components/UiPrimitives.tsx';
+
+const DEMO_ACCOUNTS = [
+  {
+    role: 'APPLICANT',
+    label: 'Applicant (Aarav Sharma)',
+    email: 'aarav.sharma2026@student.edu',
+    color: 'bg-indigo-600 text-white',
+  },
+  {
+    role: 'DOC_VERIFIER',
+    label: 'Verifier (Dr. Meera Rao)',
+    email: 'dr.meera.rao@edu.in',
+    color: 'bg-emerald-600 text-white',
+  },
+  {
+    role: 'ADMISSION_OFFICER',
+    label: 'Officer (Prof. Deshmukh)',
+    email: 'prof.deshmukh@edu.in',
+    color: 'bg-amber-600 text-white',
+  },
+  {
+    role: 'SUPER_ADMIN',
+    label: 'Super Admin (Dr. Kulkarni)',
+    email: 'dr.kulkarni@edu.in',
+    color: 'bg-slate-800 text-white',
+  },
+];
+
+export function LoginPage() {
+  const navigate = useNavigate();
+  const [mode, setMode] = useState<'login' | 'register' | 'otp'>('login');
+  const [email, setEmail] = useState('aarav.sharma2026@student.edu');
+  const [password, setPassword] = useState('EduAdmit@2026');
+  const [showPassword, setShowPassword] = useState(false);
+  const [fullName, setFullName] = useState('');
+  const [dob, setDob] = useState('2008-05-15');
+  const [category, setCategory] = useState<CategoryType>('UNRESERVED');
+  const [otp, setOtp] = useState('');
+  const [otpPreview, setOtpPreview] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [loading, setLoading] = useState(false);
+
+  const routeAfterLogin = (user: AuthSessionUser) => {
+    switch (user.role) {
+      case 'APPLICANT':
+        navigate({ to: '/applicant/dashboard' });
+        break;
+      case 'DOC_VERIFIER':
+        navigate({ to: '/verifier/workbench' });
+        break;
+      case 'ADMISSION_OFFICER':
+        navigate({ to: '/officer/merit' });
+        break;
+      case 'SUPER_ADMIN':
+        navigate({ to: '/admin/cycles' });
+        break;
+    }
+  };
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    const errs: Record<string, string> = {};
+    const emailErr = validateEmail(email);
+    if (emailErr) errs.email = emailErr;
+    const passErr = validatePassword(password, 1);
+    if (passErr) errs.password = passErr;
+    setFieldErrors(errs);
+    if (Object.keys(errs).length > 0) return;
+
+    setLoading(true);
+    try {
+      const res = await apiFetch<{ token: string; user: AuthSessionUser }>('/api/v1/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email: email.trim(), password }),
+      });
+      setAuthSession(res.token, res.user);
+      routeAfterLogin(res.user);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Login failed.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    const errs: Record<string, string> = {};
+    if (fullName.trim().length < 2) errs.fullName = 'Full name must be at least 2 characters.';
+    const emailErr = validateEmail(email);
+    if (emailErr) errs.email = emailErr;
+    const passErr = validatePassword(password, 6);
+    if (passErr) errs.password = passErr;
+    if (!dob) errs.dob = 'Date of birth is required.';
+    else {
+      const age = (Date.now() - new Date(dob).getTime()) / (365.25 * 24 * 3600 * 1000);
+      if (Number.isNaN(age) || age < 14) errs.dob = 'Applicant must be at least 14 years old.';
+    }
+    setFieldErrors(errs);
+    if (Object.keys(errs).length > 0) return;
+
+    setLoading(true);
+    try {
+      const res = await apiFetch<{ otp_preview: string; email: string }>('/api/v1/auth/register', {
+        method: 'POST',
+        body: JSON.stringify({
+          email: email.trim(),
+          password,
+          full_name: fullName.trim(),
+          dob,
+          category,
+        }),
+      });
+      setOtpPreview(res.otp_preview);
+      setOtp(res.otp_preview);
+      setMode('otp');
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Registration failed.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleVerifyOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (otp.trim().length !== 6) {
+      setFieldErrors({ otp: 'Enter the 6-digit OTP code.' });
+      return;
+    }
+    setFieldErrors({});
+    setLoading(true);
+    try {
+      const res = await apiFetch<{ token: string; user: AuthSessionUser }>('/api/v1/auth/verify-otp', {
+        method: 'POST',
+        body: JSON.stringify({ email: email.trim(), otp: otp.trim() }),
+      });
+      setAuthSession(res.token, res.user);
+      routeAfterLogin(res.user);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'OTP verification failed.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <motion.div
+      variants={pageVariants}
+      initial="initial"
+      animate="animate"
+      exit="exit"
+      className="max-w-5xl mx-auto py-4"
+    >
+      <div className="grid lg:grid-cols-12 rounded-3xl overflow-hidden shadow-xl border border-slate-200 bg-white">
+        <div className="lg:col-span-5 bg-slate-950 text-white p-7 sm:p-9 flex flex-col justify-between">
+          <div className="space-y-5">
+            <span className="inline-block px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-[11px] font-bold tracking-wider text-indigo-300">
+              REPLACING LEGACY PAPER WORKFLOWS
+            </span>
+            <h1 className="text-2xl sm:text-3xl font-extrabold leading-tight">
+              Centralized, Transparent &amp; Tamper-Proof Admission Lifecycle
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+              EduAdmit enforces least-privilege Role-Based Access Control (RBAC), BCrypt password
+              hashing, 15-minute brute-force lockout protection, and immutable audit trails.
+            </p>
+
+            <div className="grid grid-cols-2 gap-3 pt-2">
+              {[
+                { val: '92% Faster', lbl: 'Merit Turnaround' },
+                { val: '0% Errors', lbl: 'Duplicate Checks' },
+                { val: '4 Roles', lbl: 'RBAC Workspaces' },
+                { val: '100%', lbl: 'Immutable Audits' },
+              ].map((s) => (
+                <div key={s.lbl} className="rounded-xl bg-slate-900 border border-slate-800 p-3">
+                  <div className="text-base font-extrabold text-emerald-400">{s.val}</div>
+                  <div className="text-[11px] text-slate-400">{s.lbl}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-8 pt-4 border-t border-slate-800 text-[11px] text-slate-400">
+            Secured with JWT Bearer RBAC • DPDP Act 2023 Compliant • 5-Attempt Lockout Guard
+          </div>
+        </div>
+
+        <div className="lg:col-span-7 p-7 sm:p-9 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-xl font-bold text-slate-900">
+                {mode === 'login'
+                  ? 'Sign In to EduAdmit'
+                  : mode === 'register'
+                  ? 'Create Applicant Account'
+                  : 'Verify Email OTP'}
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                {mode === 'login'
+                  ? 'Select a quick role preset or authenticate with your credentials'
+                  : 'Register a new applicant profile for Academic Cycle 2026-27'}
+              </p>
+            </div>
+            <div className="flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('login');
+                  setError(null);
+                  setFieldErrors({});
+                }}
+                className={`px-3 py-1.5 rounded-lg transition-colors ${
+                  mode === 'login' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'
+                }`}
+              >
+                Sign In
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('register');
+                  setEmail('');
+                  setPassword('');
+                  setError(null);
+                  setFieldErrors({});
+                }}
+                className={`px-3 py-1.5 rounded-lg transition-colors ${
+                  mode === 'register' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'
+                }`}
+              >
+                Register
+              </button>
+            </div>
+          </div>
+
+          {mode === 'login' && (
+            <div className="space-y-2">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                Quick-Fill Institutional Roles (Password: EduAdmit@2026)
+              </div>
+              <div className="grid sm:grid-cols-2 gap-2">
+                {DEMO_ACCOUNTS.map((acc) => (
+                  <button
+                    key={acc.role}
+                    type="button"
+                    onClick={() => {
+                      setEmail(acc.email);
+                      setPassword('EduAdmit@2026');
+                      setError(null);
+                      setFieldErrors({});
+                    }}
+                    className={`px-3 py-2 rounded-xl text-xs font-semibold text-left transition-transform active:scale-95 flex items-center justify-between ${
+                      email === acc.email
+                        ? `${acc.color} shadow-sm`
+                        : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                    }`}
+                  >
+                    <span className="truncate">{acc.label}</span>
+                    <Shield className="w-3.5 h-3.5 shrink-0 opacity-80" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {error && <AlertBanner type="err" message={error} />}
+
+          <AnimatePresence mode="wait">
+            {mode === 'login' && (
+              <motion.form
+                key="login-form"
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 10 }}
+                onSubmit={handleLogin}
+                noValidate
+                className="space-y-4"
+              >
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Registered Email Address
+                  </label>
+                  <div className="relative">
+                    <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className={`w-full pl-10 pr-4 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
+                        fieldErrors.email ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                      }`}
+                    />
+                  </div>
+                  {fieldErrors.email && (
+                    <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.email}</p>
+                  )}
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Password (BCrypt Protected)
+                  </label>
+                  <div className="relative">
+                    <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className={`w-full pl-10 pr-10 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
+                        fieldErrors.password ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                      }`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((s) => !s)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                  {fieldErrors.password && (
+                    <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.password}</p>
+                  )}
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-sm font-bold transition-colors shadow-md shadow-indigo-200"
+                >
+                  {loading ? 'Authenticating...' : 'Sign In & Issue JWT Token'}
+                </button>
+              </motion.form>
+            )}
+
+            {mode === 'register' && (
+              <motion.form
+                key="register-form"
+                initial={{ opacity: 0, x: 10 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -10 }}
+                onSubmit={handleRegister}
+                noValidate
+                className="space-y-4"
+              >
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
+                    <input
+                      type="text"
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      placeholder="e.g., Priya Nair"
+                      className={`w-full px-3.5 py-2.5 rounded-xl border text-sm ${
+                        fieldErrors.fullName ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                      }`}
+                    />
+                    {fieldErrors.fullName && (
+                      <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.fullName}</p>
+                    )}
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Date of Birth</label>
+                    <input
+                      type="date"
+                      value={dob}
+                      onChange={(e) => setDob(e.target.value)}
+                      className={`w-full px-3.5 py-2.5 rounded-xl border text-sm ${
+                        fieldErrors.dob ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                      }`}
+                    />
+                    {fieldErrors.dob && (
+                      <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.dob}</p>
+                    )}
+                  </div>
+                </div>
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="student@example.edu"
+                      className={`w-full px-3.5 py-2.5 rounded-xl border text-sm ${
+                        fieldErrors.email ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                      }`}
+                    />
+                    {fieldErrors.email && (
+                      <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.email}</p>
+                    )}
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Reservation Category
+                    </label>
+                    <select
+                      value={category}
+                      onChange={(e) => setCategory(e.target.value as CategoryType)}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"
+                    >
+                      {Object.entries(CATEGORY_LABELS).map(([k, lbl]) => (
+                        <option key={k} value={k}>
+                          {lbl}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Create Password (min. 6 chars)
+                  </label>
+                  <div className="relative">
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className={`w-full px-3.5 pr-10 py-2.5 rounded-xl border text-sm ${
+                        fieldErrors.password ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                      }`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((s) => !s)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                  {fieldErrors.password && (
+                    <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.password}</p>
+                  )}
+                </div>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition-colors flex items-center justify-center gap-2"
+                >
+                  <UserCheck className="w-4 h-4" />
+                  {loading ? 'Creating Account...' : 'Create Applicant Account & Send OTP'}
+                </button>
+              </motion.form>
+            )}
+
+            {mode === 'otp' && (
+              <motion.form
+                key="otp-form"
+                initial={{ opacity: 0, scale: 0.97 }}
+                animate={{ opacity: 1, scale: 1 }}
+                onSubmit={handleVerifyOtp}
+                className="space-y-4"
+              >
+                {otpPreview && (
+                  <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    <span>
+                      Sandbox Email OTP Dispatched: <strong className="font-mono text-sm">{otpPreview}</strong>
+                    </span>
+                  </div>
+                )}
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Enter 6-Digit Email Verification OTP
+                  </label>
+                  <div className="relative">
+                    <KeyRound className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      maxLength={6}
+                      value={otp}
+                      onChange={(e) => setOtp(e.target.value)}
+                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm font-mono tracking-widest"
+                    />
+                  </div>
+                  {fieldErrors.otp && (
+                    <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.otp}</p>
+                  )}
+                </div>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold"
+                >
+                  {loading ? 'Verifying...' : 'Verify OTP & Enter Workspace'}
+                </button>
+              </motion.form>
+            )}
+          </AnimatePresence>
+        </div>
+      </div>
+    </motion.div>
+  );
+}

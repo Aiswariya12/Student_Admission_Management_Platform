@@ -1,0 +1,503 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useForm } from '@tanstack/react-form';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { createColumnHelper } from '@tanstack/react-table';
+import { motion } from 'framer-motion';
+import { ShieldCheck, Save, Lock, Unlock } from 'lucide-react';
+import { apiFetch, ApiError } from '../lib/api.ts';
+import { pageVariants } from '../lib/motion.ts';
+import type { UserRoleType } from '../../shared/types.ts';
+import type {
+  AdminUserRowModel,
+  AuditLogRowModel,
+  CycleAdminResponseModel,
+  QuotaAdminRowModel,
+} from '../common/models.ts';
+import { DataTable } from '../common/components/DataTable.tsx';
+import { SkeletonTable } from '../common/components/Skeleton.tsx';
+import { AlertBanner, FilterChips, PageHeader } from '../common/components/UiPrimitives.tsx';
+
+const quotaColHelper = createColumnHelper<QuotaAdminRowModel>();
+const userColHelper = createColumnHelper<AdminUserRowModel>();
+const auditColHelper = createColumnHelper<AuditLogRowModel>();
+
+export function AdminCyclesPage() {
+  const queryClient = useQueryClient();
+  const [msg, setMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const [catFilter, setCatFilter] = useState<'ALL' | 'UNRESERVED' | 'OBC' | 'SC' | 'ST' | 'EWS'>('ALL');
+
+  const { data, isLoading } = useQuery({
+    queryKey: ['admin-cycles'],
+    queryFn: () => apiFetch<CycleAdminResponseModel>('/api/v1/admin/cycles'),
+  });
+
+  const { data: usersData, isLoading: usersLoading } = useQuery({
+    queryKey: ['admin-users'],
+    queryFn: () => apiFetch<{ users: AdminUserRowModel[] }>('/api/v1/admin/users'),
+  });
+
+  const activeCycle = data?.cycles?.[0];
+
+  const form = useForm({
+    defaultValues: {
+      weight_xii: activeCycle?.weight_xii ?? 0.4,
+      weight_entrance: activeCycle?.weight_entrance ?? 0.6,
+      open_date: activeCycle?.open_date ?? '2026-09-01',
+      close_date: activeCycle?.close_date ?? '2026-12-30',
+      merit_publish_date: activeCycle?.merit_publish_date ?? '2026-12-15',
+      fee_cutoff_date: activeCycle?.fee_cutoff_date ?? '2026-12-28',
+    },
+    onSubmit: async ({ value }) => {
+      if (!activeCycle) return;
+      setMsg(null);
+      if (
+        value.weight_xii < 0 ||
+        value.weight_entrance < 0 ||
+        Math.abs(value.weight_xii + value.weight_entrance - 1.0) > 0.001
+      ) {
+        setMsg({ type: 'err', text: 'Class XII weight and Entrance weight must sum to exactly 1.00.' });
+        return;
+      }
+      if (value.close_date <= value.open_date) {
+        setMsg({ type: 'err', text: 'Close date must be after Open date.' });
+        return;
+      }
+      try {
+        await apiFetch(`/api/v1/admin/cycles/${activeCycle.cycle_id}`, {
+          method: 'PUT',
+          body: JSON.stringify(value),
+        });
+        await queryClient.invalidateQueries({ queryKey: ['admin-cycles'] });
+        setMsg({ type: 'ok', text: 'Academic cycle deadlines & merit weights published.' });
+      } catch (err) {
+        setMsg({ type: 'err', text: err instanceof ApiError ? err.message : 'Update failed.' });
+      }
+    },
+  });
+
+  useEffect(() => {
+    if (activeCycle) {
+      form.setFieldValue('weight_xii', activeCycle.weight_xii);
+      form.setFieldValue('weight_entrance', activeCycle.weight_entrance);
+      form.setFieldValue('open_date', activeCycle.open_date);
+      form.setFieldValue('close_date', activeCycle.close_date);
+      form.setFieldValue('merit_publish_date', activeCycle.merit_publish_date);
+      form.setFieldValue('fee_cutoff_date', activeCycle.fee_cutoff_date);
+    }
+  }, [activeCycle?.cycle_id]);
+
+  const handleRoleChange = async (userId: number, role: UserRoleType) => {
+    setMsg(null);
+    try {
+      await apiFetch(`/api/v1/admin/users/${userId}/role`, {
+        method: 'PATCH',
+        body: JSON.stringify({ role }),
+      });
+      await queryClient.invalidateQueries({ queryKey: ['admin-users'] });
+      setMsg({ type: 'ok', text: `Updated RBAC role for user #${userId} to ${role}.` });
+    } catch (err) {
+      setMsg({ type: 'err', text: err instanceof ApiError ? err.message : 'Role update failed.' });
+    }
+  };
+
+  const handleUnlock = async (userId: number) => {
+    setMsg(null);
+    try {
+      await apiFetch(`/api/v1/admin/users/${userId}/unlock`, { method: 'PATCH' });
+      await queryClient.invalidateQueries({ queryKey: ['admin-users'] });
+      setMsg({ type: 'ok', text: `Cleared login lockout for user #${userId}.` });
+    } catch (err) {
+      setMsg({ type: 'err', text: err instanceof ApiError ? err.message : 'Unlock failed.' });
+    }
+  };
+
+  const filteredQuotas = useMemo(
+    () => (data?.quotas ?? []).filter((q) => catFilter === 'ALL' || q.category === catFilter),
+    [data?.quotas, catFilter]
+  );
+
+  const quotaCols = useMemo(
+    () => [
+      quotaColHelper.accessor('program_code', {
+        header: 'Program',
+        cell: (info) => <span className="font-mono text-xs font-bold text-slate-800">{info.getValue()}</span>,
+      }),
+      quotaColHelper.accessor('category', {
+        header: 'Category',
+        cell: (info) => <span className="text-xs font-semibold">{info.getValue()}</span>,
+      }),
+      quotaColHelper.accessor('allocated_seats', {
+        header: 'Allocated Seats',
+        cell: (info) => <span className="font-mono text-xs">{info.getValue()}</span>,
+      }),
+      quotaColHelper.accessor('filled_seats', {
+        header: 'Filled',
+        cell: (info) => <span className="font-mono text-xs font-bold text-emerald-700">{info.getValue()}</span>,
+      }),
+      quotaColHelper.accessor('cutoff_score', {
+        header: 'Prev Cutoff',
+        cell: (info) => <span className="font-mono text-xs">{info.getValue()}%</span>,
+      }),
+      quotaColHelper.accessor('version', {
+        header: '@Version',
+        cell: (info) => <span className="font-mono text-xs text-indigo-600">v{info.getValue()}</span>,
+      }),
+    ],
+    []
+  );
+
+  const userCols = useMemo(
+    () => [
+      userColHelper.accessor('user_id', {
+        header: 'ID',
+        cell: (info) => <span className="font-mono text-xs text-slate-500">#{info.getValue()}</span>,
+      }),
+      userColHelper.accessor('full_name', {
+        header: 'Name',
+        cell: (info) => <span className="text-xs font-bold text-slate-900">{info.getValue()}</span>,
+      }),
+      userColHelper.accessor('email', {
+        header: 'Email',
+        cell: (info) => <span className="font-mono text-xs text-slate-600">{info.getValue()}</span>,
+      }),
+      userColHelper.accessor('role', {
+        header: 'RBAC Role',
+        cell: (info) => (
+          <select
+            value={info.getValue()}
+            onChange={(e) => handleRoleChange(info.row.original.user_id, e.target.value as UserRoleType)}
+            className="px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs font-semibold"
+          >
+            <option value="APPLICANT">APPLICANT</option>
+            <option value="DOC_VERIFIER">DOC_VERIFIER</option>
+            <option value="ADMISSION_OFFICER">ADMISSION_OFFICER</option>
+            <option value="SUPER_ADMIN">SUPER_ADMIN</option>
+          </select>
+        ),
+      }),
+      userColHelper.display({
+        id: 'lockState',
+        header: 'Lockout Status',
+        cell: (info) => {
+          const lockedUntil = info.row.original.locked_until;
+          const isLocked = lockedUntil && new Date(lockedUntil).getTime() > Date.now();
+          return isLocked ? (
+            <button
+              type="button"
+              onClick={() => handleUnlock(info.row.original.user_id)}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold"
+            >
+              <Unlock className="w-3 h-3" /> Unlock
+            </button>
+          ) : (
+            <span className="text-[11px] font-semibold text-emerald-700">Active</span>
+          );
+        },
+      }),
+    ],
+    []
+  );
+
+  if (isLoading || !activeCycle) {
+    return <SkeletonTable rows={6} cols={6} />;
+  }
+
+  return (
+    <motion.div
+      variants={pageVariants}
+      initial="initial"
+      animate="animate"
+      exit="exit"
+      className="space-y-6"
+    >
+      <PageHeader
+        title="Academic Cycle, Category Quotas & RBAC Governance Console"
+        subtitle="Super Admin configuration mapped to academic_cycles, program_quotas, and users"
+        badge={
+          <span className="px-3 py-1 rounded-full bg-slate-900 text-white text-xs font-bold">
+            {activeCycle.year_label}
+          </span>
+        }
+      />
+
+      {msg && <AlertBanner type={msg.type} message={msg.text} />}
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          form.handleSubmit();
+        }}
+        className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4"
+      >
+        <h2 className="text-sm font-bold text-slate-900">Composite Merit Scoring &amp; Cycle Deadlines</h2>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <form.Field name="weight_xii">
+            {(field) => (
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  Class XII Weight (0.0 – 1.0)
+                </label>
+                <input
+                  type="number"
+                  step="0.05"
+                  min={0}
+                  max={1}
+                  value={field.state.value}
+                  onChange={(e) => field.handleChange(Number(e.target.value))}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono"
+                />
+              </div>
+            )}
+          </form.Field>
+          <form.Field name="weight_entrance">
+            {(field) => (
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  Entrance Weight (0.0 – 1.0)
+                </label>
+                <input
+                  type="number"
+                  step="0.05"
+                  min={0}
+                  max={1}
+                  value={field.state.value}
+                  onChange={(e) => field.handleChange(Number(e.target.value))}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono"
+                />
+              </div>
+            )}
+          </form.Field>
+          <form.Field name="open_date">
+            {(field) => (
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Cycle Open Date</label>
+                <input
+                  type="date"
+                  value={field.state.value}
+                  onChange={(e) => field.handleChange(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                />
+              </div>
+            )}
+          </form.Field>
+          <form.Field name="close_date">
+            {(field) => (
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Cycle Close Date</label>
+                <input
+                  type="date"
+                  value={field.state.value}
+                  onChange={(e) => field.handleChange(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                />
+              </div>
+            )}
+          </form.Field>
+          <form.Field name="merit_publish_date">
+            {(field) => (
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Merit Publish Date</label>
+                <input
+                  type="date"
+                  value={field.state.value}
+                  onChange={(e) => field.handleChange(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                />
+              </div>
+            )}
+          </form.Field>
+          <form.Field name="fee_cutoff_date">
+            {(field) => (
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Fee Cutoff Date</label>
+                <input
+                  type="date"
+                  value={field.state.value}
+                  onChange={(e) => field.handleChange(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                />
+              </div>
+            )}
+          </form.Field>
+        </div>
+
+        <button
+          type="submit"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold"
+        >
+          <Save className="w-4 h-4" /> Save &amp; Publish Cycle Rules
+        </button>
+      </form>
+
+      <DataTable
+        title="Program Quota Allocation Matrix (Optimistic @Version Protected)"
+        subtitle="Paginated across all 30 program-category quota rows"
+        data={filteredQuotas}
+        columns={quotaCols}
+        isLoading={isLoading}
+        defaultPageSize={5}
+        pageSizeOptions={[5, 10, 15, 30]}
+        searchPlaceholder="Search program code or category..."
+        headerExtra={
+          <FilterChips
+            value={catFilter}
+            onChange={setCatFilter}
+            options={[
+              { value: 'ALL', label: 'All' },
+              { value: 'UNRESERVED', label: 'GEN' },
+              { value: 'OBC', label: 'OBC' },
+              { value: 'SC', label: 'SC' },
+              { value: 'ST', label: 'ST' },
+              { value: 'EWS', label: 'EWS' },
+            ]}
+          />
+        }
+      />
+
+      <DataTable
+        title="User & RBAC Access Control"
+        subtitle="Assign institutional roles or clear 15-minute failed-login lockouts"
+        data={usersData?.users ?? []}
+        columns={userCols}
+        isLoading={usersLoading}
+        defaultPageSize={5}
+        pageSizeOptions={[5, 10, 20]}
+        searchPlaceholder="Search user name or email..."
+      />
+    </motion.div>
+  );
+}
+
+export function AuditLogsPage() {
+  const [roleFilter, setRoleFilter] = useState<'ALL' | 'APPLICANT' | 'DOC_VERIFIER' | 'ADMISSION_OFFICER' | 'SUPER_ADMIN' | 'GATEWAY'>('ALL');
+  const { data, isLoading } = useQuery({
+    queryKey: ['admin-audit-logs'],
+    queryFn: () => apiFetch<{ logs: AuditLogRowModel[] }>('/api/v1/admin/audit-logs?limit=200'),
+  });
+
+  const filteredLogs = useMemo(
+    () => (data?.logs ?? []).filter((l) => roleFilter === 'ALL' || l.actor_role === roleFilter),
+    [data?.logs, roleFilter]
+  );
+
+  const columns = useMemo(
+    () => [
+      auditColHelper.accessor('log_id', {
+        header: 'Log ID',
+        cell: (info) => <span className="font-mono text-xs text-slate-500">#{info.getValue()}</span>,
+      }),
+      auditColHelper.accessor('created_at', {
+        header: 'Timestamp (UTC)',
+        cell: (info) => <span className="font-mono text-[11px] text-slate-600">{info.getValue()}</span>,
+      }),
+      auditColHelper.accessor('actor_email', {
+        header: 'Actor',
+        cell: (info) => <span className="text-xs font-semibold text-slate-800">{info.getValue()}</span>,
+      }),
+      auditColHelper.accessor('actor_role', {
+        header: 'Role',
+        cell: (info) => (
+          <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-[10px] font-bold">
+            {info.getValue()}
+          </span>
+        ),
+      }),
+      auditColHelper.accessor('action', {
+        header: 'Action Type',
+        cell: (info) => <span className="font-mono text-xs font-bold text-indigo-700">{info.getValue()}</span>,
+      }),
+      auditColHelper.accessor('details', {
+        header: 'Event Details',
+        cell: (info) => <span className="text-xs text-slate-600">{info.getValue()}</span>,
+      }),
+      auditColHelper.accessor('http_status', {
+        header: 'HTTP',
+        cell: (info) => {
+          const code = info.getValue();
+          return (
+            <span
+              className={`px-2 py-0.5 rounded font-mono text-[10px] font-bold ${
+                code >= 400 ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'
+              }`}
+            >
+              {code}
+            </span>
+          );
+        },
+      }),
+    ],
+    []
+  );
+
+  return (
+    <motion.div
+      variants={pageVariants}
+      initial="initial"
+      animate="animate"
+      exit="exit"
+      className="space-y-6"
+    >
+      <PageHeader
+        title="System Audit Trail, Validation Guards & Security Monitor"
+        subtitle="Append-only governance ledger (Table: audit_logs) • Live RBAC & Concurrency Telemetry"
+        actions={
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
+            <ShieldCheck className="w-4 h-4" /> All Security Guards Active
+          </span>
+        }
+      />
+
+      <div className="grid md:grid-cols-3 gap-4">
+        {[
+          {
+            title: 'GUARD 1 • RBAC SECURITY (TC-24 / TC-25)',
+            desc: 'Unauthorized applicant/verifier calls to admin & merit endpoints rejected with HTTP 403.',
+            color: 'border-rose-200 bg-rose-50/40',
+          },
+          {
+            title: 'GUARD 2 • FILE UPLOAD VALIDATION (TC-09)',
+            desc: 'Disguised .exe / MZ binaries & oversized (>2 MB) uploads blocked before disk write with HTTP 400.',
+            color: 'border-amber-200 bg-amber-50/40',
+          },
+          {
+            title: 'GUARD 3 • CONCURRENCY LOCK (TC-18)',
+            desc: 'Optimistic @Version locking on program_quotas prevents seat overselling with HTTP 409.',
+            color: 'border-emerald-200 bg-emerald-50/40',
+          },
+        ].map((g) => (
+          <div key={g.title} className={`rounded-2xl border p-4 ${g.color}`}>
+            <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-slate-800">
+              <Lock className="w-3.5 h-3.5" /> {g.title}
+            </div>
+            <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">{g.desc}</p>
+          </div>
+        ))}
+      </div>
+
+      <DataTable
+        title="Immutable System Audit Ledger"
+        subtitle="Filter by actor role, search actions, and paginate across historical events"
+        data={filteredLogs}
+        columns={columns}
+        isLoading={isLoading}
+        defaultPageSize={8}
+        pageSizeOptions={[8, 15, 30, 50]}
+        searchPlaceholder="Filter logs by actor, action, HTTP..."
+        headerExtra={
+          <FilterChips
+            value={roleFilter}
+            onChange={setRoleFilter}
+            options={[
+              { value: 'ALL', label: 'All' },
+              { value: 'APPLICANT', label: 'Applicant' },
+              { value: 'DOC_VERIFIER', label: 'Verifier' },
+              { value: 'ADMISSION_OFFICER', label: 'Officer' },
+              { value: 'SUPER_ADMIN', label: 'Admin' },
+              { value: 'GATEWAY', label: 'Gateway' },
+            ]}
+          />
+        }
+      />
+    </motion.div>
+  );
+}
