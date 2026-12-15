@@ -1,0 +1,49 @@
+{
+  "name": "eduadmit-platform",
+  "version": "2.4.0",
+  "private": true,
+  "type": "module",
+  "description": "EduAdmit - Student Admission Management Platform (TanStack + Framer Motion + Node/SQLite 3NF)",
+  "scripts": {
+    "dev": "concurrently -n \"SPRING,WEB\" -c \"cyan,green\" \"cd backend && mvnw.cmd spring-boot:run\" \"vite\"",
+    "dev:backend": "cd backend && mvnw.cmd spring-boot:run",
+    "dev:client": "vite",
+    "dev:node": "concurrently -n \"API,WEB\" -c \"cyan,green\" \"node --watch server/index.ts\" \"vite\"",
+    "build": "vite build && node -e \"require('fs').cpSync('dist','backend/src/main/resources/static',{recursive:true})\"",
+    "build:backend": "cd backend && mvnw.cmd -DskipTests package",
+    "preview": "vite preview",
+    "test": "cd backend && mvnw.cmd test",
+    "test:node": "node --test tests/eduadmit.test.ts",
+    "start": "java -jar backend/target/eduadmit-platform-2.4.0.jar"
+  },
+  "dependencies": {
+    "@tanstack/react-form": "^1.12.3",
+    "@tanstack/react-query": "^5.76.1",
+    "@tanstack/react-router": "^1.120.2",
+    "@tanstack/react-table": "^8.21.3",
+    "bcryptjs": "^3.0.2",
+    "express": "^5.1.0",
+    "framer-motion": "^12.15.0",
+    "jsonwebtoken": "^9.0.2",
+    "lucide-react": "^0.511.0",
+    "multer": "^2.0.0",
+    "qrcode.react": "^4.2.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "zod": "^3.25.32"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.8",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/express": "^5.0.2",
+    "@types/jsonwebtoken": "^9.0.9",
+    "@types/multer": "^1.4.12",
+    "@types/react": "^19.1.5",
+    "@types/react-dom": "^19.1.5",
+    "concurrently": "^9.1.2",
+    "tailwindcss": "^4.1.8",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
+}

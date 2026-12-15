@@ -1,0 +1,679 @@
+import { useEffect, useState } from 'react';
+import { useNavigate } from '@tanstack/react-router';
+import { useForm } from '@tanstack/react-form';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Save, Upload, Lock, ArrowRight, ArrowLeft, FileText } from 'lucide-react';
+import { apiFetch, ApiError } from '../lib/api.ts';
+import { pageVariants } from '../lib/motion.ts';
+import {
+  CATEGORY_LABELS,
+  DOC_TYPE_LABELS,
+  MANDATORY_DOC_TYPES,
+  type CategoryType,
+  type DocTypeType,
+} from '../../shared/types.ts';
+import {
+  validatePercentage,
+  validatePhone,
+  validateUploadFile,
+  type ApplicantDashboardModel,
+  type EligibilityMatrixResponseModel,
+} from '../common/models.ts';
+import { SkeletonTable } from '../common/components/Skeleton.tsx';
+import { AlertBanner, PageHeader, StatusBadge } from '../common/components/UiPrimitives.tsx';
+
+export function ApplicationFormPage() {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [step, setStep] = useState(1);
+  const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; msg: string } | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [uploadingType, setUploadingType] = useState<string | null>(null);
+
+  const { data: dash, isLoading } = useQuery({
+    queryKey: ['applicant-dashboard'],
+    queryFn: () => apiFetch<ApplicantDashboardModel>('/api/v1/applicant/dashboard'),
+  });
+
+  const { data: progData } = useQuery({
+    queryKey: ['public-programs'],
+    queryFn: () => apiFetch<EligibilityMatrixResponseModel>('/api/v1/programs/eligibility'),
+  });
+
+  const programs = progData?.programs ?? [];
+  const isLocked = Boolean(
+    dash?.application?.status &&
+      !['DRAFT', 'QUERY_RAISED', 'DOC_PENDING', 'SUBMITTED'].includes(dash.application.status)
+  );
+  const isFinalSubmitted = dash?.application?.status === 'SUBMITTED' || isLocked;
+
+  const form = useForm({
+    defaultValues: {
+      full_name: String(dash?.profile?.full_name || ''),
+      dob: String(dash?.profile?.dob || '2008-05-14'),
+      phone: String(dash?.profile?.phone || ''),
+      guardian_name: String(dash?.profile?.guardian_name || ''),
+      address: String(dash?.profile?.address || ''),
+      category: (String(dash?.profile?.category || 'UNRESERVED') as CategoryType),
+      board_x_pct: Number(dash?.profile?.board_x_pct || 88),
+      board_xii_pct: Number(dash?.profile?.board_xii_pct || 90),
+      board_xii_core_pct: Number(dash?.profile?.board_xii_core_pct || 90),
+      entrance_roll_no: String(dash?.profile?.entrance_roll_no || ''),
+      entrance_pct: Number(dash?.profile?.entrance_pct || 92),
+      pref1_prog_id: Number(dash?.application?.pref1_prog_id || programs[0]?.program_id || 1),
+      pref2_prog_id: dash?.application?.pref2_prog_id ? Number(dash.application.pref2_prog_id) : (null as number | null),
+      pref3_prog_id: dash?.application?.pref3_prog_id ? Number(dash.application.pref3_prog_id) : (null as number | null),
+      declaration_accepted: Boolean(dash?.application?.declaration_accepted),
+    },
+    onSubmit: async ({ value }) => {
+      await saveApplication('SUBMIT', value);
+    },
+  });
+
+  useEffect(() => {
+    if (dash?.profile) {
+      form.setFieldValue('full_name', String(dash.profile.full_name || ''));
+      form.setFieldValue('dob', String(dash.profile.dob || '2008-05-14'));
+      form.setFieldValue('phone', String(dash.profile.phone || ''));
+      form.setFieldValue('guardian_name', String(dash.profile.guardian_name || ''));
+      form.setFieldValue('address', String(dash.profile.address || ''));
+      form.setFieldValue('category', String(dash.profile.category || 'UNRESERVED') as CategoryType);
+      form.setFieldValue('board_x_pct', Number(dash.profile.board_x_pct || 85));
+      form.setFieldValue('board_xii_pct', Number(dash.profile.board_xii_pct || 88));
+      form.setFieldValue('board_xii_core_pct', Number(dash.profile.board_xii_core_pct || 88));
+      form.setFieldValue('entrance_roll_no', String(dash.profile.entrance_roll_no || ''));
+      form.setFieldValue('entrance_pct', Number(dash.profile.entrance_pct || 90));
+    }
+    if (dash?.application) {
+      form.setFieldValue('pref1_prog_id', Number(dash.application.pref1_prog_id));
+      form.setFieldValue('pref2_prog_id', dash.application.pref2_prog_id ? Number(dash.application.pref2_prog_id) : null);
+      form.setFieldValue('pref3_prog_id', dash.application.pref3_prog_id ? Number(dash.application.pref3_prog_id) : null);
+    } else if (programs.length > 0) {
+      form.setFieldValue('pref1_prog_id', programs[0].program_id);
+    }
+  }, [dash, programs.length]);
+
+  const validateFormValues = (vals: typeof form.state.values, isSubmit: boolean) => {
+    const errs: Record<string, string> = {};
+    if (vals.full_name.trim().length < 2) errs.full_name = 'Full name must be at least 2 characters.';
+    if (!vals.dob) errs.dob = 'Date of birth is required.';
+    const phoneErr = validatePhone(vals.phone);
+    if (phoneErr) errs.phone = phoneErr;
+
+    const eX = validatePercentage(vals.board_x_pct, 'Class X %');
+    if (eX) errs.board_x_pct = eX;
+    const eXii = validatePercentage(vals.board_xii_pct, 'Class XII %');
+    if (eXii) errs.board_xii_pct = eXii;
+    const eCore = validatePercentage(vals.board_xii_core_pct, 'PCM Core %');
+    if (eCore) errs.board_xii_core_pct = eCore;
+    const eEnt = validatePercentage(vals.entrance_pct, 'Entrance Percentile');
+    if (eEnt) errs.entrance_pct = eEnt;
+
+    if (!vals.pref1_prog_id) errs.pref1_prog_id = 'Preference #1 is required.';
+    if (
+      (vals.pref2_prog_id && vals.pref2_prog_id === vals.pref1_prog_id) ||
+      (vals.pref3_prog_id &&
+        (vals.pref3_prog_id === vals.pref1_prog_id || vals.pref3_prog_id === vals.pref2_prog_id))
+    ) {
+      errs.prefs = 'Ranked program preferences #1, #2, and #3 must be distinct branches.';
+    }
+
+    if (isSubmit && !vals.declaration_accepted) {
+      errs.declaration_accepted = 'Please accept the statutory DPDP declaration before submitting.';
+    }
+    setFieldErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
+
+  const saveApplication = async (action: 'DRAFT' | 'SUBMIT', vals = form.state.values) => {
+    setFeedback(null);
+    if (!validateFormValues(vals, action === 'SUBMIT')) {
+      setFeedback({ type: 'err', msg: 'Please correct the highlighted validation errors before saving.' });
+      return;
+    }
+
+    try {
+      const res = await apiFetch<{ application: { app_id: number; application_no: string; status: string } }>(
+        '/api/v1/applications',
+        {
+          method: 'POST',
+          body: JSON.stringify({ ...vals, action }),
+        }
+      );
+      await queryClient.invalidateQueries({ queryKey: ['applicant-dashboard'] });
+      setFeedback({
+        type: 'ok',
+        msg:
+          action === 'DRAFT'
+            ? `Draft auto-saved (${res.application.application_no}).`
+            : `Application ${res.application.application_no} locked and submitted for verification!`,
+      });
+      if (action === 'SUBMIT') {
+        setTimeout(() => navigate({ to: '/applicant/dashboard' }), 900);
+      }
+    } catch (err) {
+      setFeedback({
+        type: 'err',
+        msg: err instanceof ApiError ? err.message : 'Failed to save application.',
+      });
+    }
+  };
+
+  const handleFileUpload = async (docType: DocTypeType, file: File) => {
+    setFeedback(null);
+    const fileErr = validateUploadFile(file);
+    if (fileErr) {
+      setFeedback({ type: 'err', msg: fileErr });
+      return;
+    }
+
+    let appId = dash?.application?.app_id;
+    if (!appId) {
+      try {
+        const draftRes = await apiFetch<{ application: { app_id: number } }>('/api/v1/applications', {
+          method: 'POST',
+          body: JSON.stringify({ ...form.state.values, action: 'DRAFT' }),
+        });
+        appId = draftRes.application.app_id;
+      } catch (err) {
+        setFeedback({ type: 'err', msg: err instanceof ApiError ? err.message : 'Save draft first failed.' });
+        return;
+      }
+    }
+
+    setUploadingType(docType);
+    try {
+      const fd = new FormData();
+      fd.append('doc_type', docType);
+      fd.append('file', file);
+      await apiFetch(`/api/v1/applications/${appId}/documents`, {
+        method: 'POST',
+        body: fd,
+      });
+      await queryClient.invalidateQueries({ queryKey: ['applicant-dashboard'] });
+      setFeedback({ type: 'ok', msg: `${DOC_TYPE_LABELS[docType]} uploaded & SHA-256 checksum verified.` });
+    } catch (err) {
+      setFeedback({ type: 'err', msg: err instanceof ApiError ? err.message : 'Upload rejected.' });
+    } finally {
+      setUploadingType(null);
+    }
+  };
+
+  if (isLoading) {
+    return <SkeletonTable rows={6} cols={4} />;
+  }
+
+  const docTypesToShow: DocTypeType[] = [
+    ...MANDATORY_DOC_TYPES,
+    ...(form.state.values.category !== 'UNRESERVED' ? (['CATEGORY_CERTIFICATE'] as DocTypeType[]) : []),
+  ];
+
+  return (
+    <motion.div
+      variants={pageVariants}
+      initial="initial"
+      animate="animate"
+      exit="exit"
+      className="space-y-6 max-w-5xl mx-auto"
+    >
+      <PageHeader
+        title={`Online Admission Application Form (${dash?.application?.application_no ?? 'New Draft'})`}
+        subtitle="4-step guided intake with live validation, cutoff screening, and SHA-256 document vault"
+        badge={dash?.application ? <StatusBadge status={dash.application.status} /> : undefined}
+        actions={
+          <button
+            type="button"
+            disabled={isFinalSubmitted}
+            onClick={() => saveApplication('DRAFT')}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 text-xs font-bold text-slate-700"
+          >
+            <Save className="w-3.5 h-3.5" /> Save Draft
+          </button>
+        }
+      />
+
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        {[
+          { num: 1, label: 'Step 1: Personal Info' },
+          { num: 2, label: 'Step 2: Academics & Prefs' },
+          { num: 3, label: 'Step 3: Document Vault' },
+          { num: 4, label: 'Step 4: Declaration & Lock' },
+        ].map((s) => (
+          <button
+            key={s.num}
+            type="button"
+            onClick={() => setStep(s.num)}
+            className={`px-3 py-2.5 rounded-xl text-xs font-bold border transition-all ${
+              step === s.num
+                ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm'
+                : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+            }`}
+          >
+            {s.label}
+          </button>
+        ))}
+      </div>
+
+      {feedback && <AlertBanner type={feedback.type} message={feedback.msg} />}
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          form.handleSubmit();
+        }}
+        className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm"
+      >
+        <AnimatePresence mode="wait">
+          {step === 1 && (
+            <motion.div
+              key="step1"
+              initial={{ opacity: 0, x: 16 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -16 }}
+              className="space-y-4"
+            >
+              <h2 className="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2">
+                Personal &amp; Guardian Particulars
+              </h2>
+              <div className="grid sm:grid-cols-2 gap-4">
+                <form.Field name="full_name">
+                  {(field) => (
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-600 mb-1">Full Name *</label>
+                      <input
+                        value={field.state.value}
+                        onChange={(e) => field.handleChange(e.target.value)}
+                        className={`w-full px-3 py-2 rounded-xl border text-sm ${
+                          fieldErrors.full_name ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                        }`}
+                      />
+                      {fieldErrors.full_name && (
+                        <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.full_name}</p>
+                      )}
+                    </div>
+                  )}
+                </form.Field>
+                <form.Field name="dob">
+                  {(field) => (
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-600 mb-1">Date of Birth *</label>
+                      <input
+                        type="date"
+                        value={field.state.value}
+                        onChange={(e) => field.handleChange(e.target.value)}
+                        className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                      />
+                    </div>
+                  )}
+                </form.Field>
+                <form.Field name="category">
+                  {(field) => (
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-600 mb-1">
+                        Statutory Category *
+                      </label>
+                      <select
+                        value={field.state.value}
+                        onChange={(e) => field.handleChange(e.target.value as CategoryType)}
+                        className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"
+                      >
+                        {Object.entries(CATEGORY_LABELS).map(([k, lbl]) => (
+                          <option key={k} value={k}>
+                            {lbl}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+                </form.Field>
+                <form.Field name="phone">
+                  {(field) => (
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-600 mb-1">Mobile Number</label>
+                      <input
+                        value={field.state.value}
+                        onChange={(e) => field.handleChange(e.target.value)}
+                        placeholder="+91-9876543210"
+                        className={`w-full px-3 py-2 rounded-xl border text-sm ${
+                          fieldErrors.phone ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                        }`}
+                      />
+                      {fieldErrors.phone && (
+                        <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.phone}</p>
+                      )}
+                    </div>
+                  )}
+                </form.Field>
+                <form.Field name="guardian_name">
+                  {(field) => (
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-600 mb-1">Guardian Name</label>
+                      <input
+                        value={field.state.value}
+                        onChange={(e) => field.handleChange(e.target.value)}
+                        className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                      />
+                    </div>
+                  )}
+                </form.Field>
+                <form.Field name="address">
+                  {(field) => (
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-600 mb-1">City / Address</label>
+                      <input
+                        value={field.state.value}
+                        onChange={(e) => field.handleChange(e.target.value)}
+                        className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                      />
+                    </div>
+                  )}
+                </form.Field>
+              </div>
+            </motion.div>
+          )}
+
+          {step === 2 && (
+            <motion.div
+              key="step2"
+              initial={{ opacity: 0, x: 16 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -16 }}
+              className="grid lg:grid-cols-12 gap-6"
+            >
+              <div className="lg:col-span-7 space-y-4">
+                <h2 className="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2">
+                  Secondary &amp; Higher Secondary Academic Records
+                </h2>
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <form.Field name="board_x_pct">
+                    {(field) => (
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-600 mb-1">Class X % *</label>
+                        <input
+                          type="number"
+                          step="0.01"
+                          value={field.state.value}
+                          onChange={(e) => field.handleChange(Number(e.target.value))}
+                          className={`w-full px-3 py-2 rounded-xl border text-sm font-mono ${
+                            fieldErrors.board_x_pct ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                          }`}
+                        />
+                        {fieldErrors.board_x_pct && (
+                          <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.board_x_pct}</p>
+                        )}
+                      </div>
+                    )}
+                  </form.Field>
+                  <form.Field name="board_xii_pct">
+                    {(field) => (
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-600 mb-1">
+                          Class XII Aggregate % *
+                        </label>
+                        <input
+                          type="number"
+                          step="0.01"
+                          value={field.state.value}
+                          onChange={(e) => field.handleChange(Number(e.target.value))}
+                          className={`w-full px-3 py-2 rounded-xl border text-sm font-mono ${
+                            fieldErrors.board_xii_pct ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                          }`}
+                        />
+                        {fieldErrors.board_xii_pct && (
+                          <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.board_xii_pct}</p>
+                        )}
+                      </div>
+                    )}
+                  </form.Field>
+                  <form.Field name="board_xii_core_pct">
+                    {(field) => (
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-600 mb-1">
+                          PCM Core % (Tie-Breaker)
+                        </label>
+                        <input
+                          type="number"
+                          step="0.01"
+                          value={field.state.value}
+                          onChange={(e) => field.handleChange(Number(e.target.value))}
+                          className={`w-full px-3 py-2 rounded-xl border text-sm font-mono ${
+                            fieldErrors.board_xii_core_pct ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                          }`}
+                        />
+                        {fieldErrors.board_xii_core_pct && (
+                          <p className="text-[11px] font-semibold text-rose-600 mt-1">
+                            {fieldErrors.board_xii_core_pct}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </form.Field>
+                  <form.Field name="entrance_pct">
+                    {(field) => (
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-600 mb-1">
+                          Entrance Percentile (JEE/OJEE) *
+                        </label>
+                        <input
+                          type="number"
+                          step="0.01"
+                          value={field.state.value}
+                          onChange={(e) => field.handleChange(Number(e.target.value))}
+                          className={`w-full px-3 py-2 rounded-xl border text-sm font-mono ${
+                            fieldErrors.entrance_pct ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                          }`}
+                        />
+                        {fieldErrors.entrance_pct && (
+                          <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.entrance_pct}</p>
+                        )}
+                      </div>
+                    )}
+                  </form.Field>
+                  <form.Field name="entrance_roll_no">
+                    {(field) => (
+                      <div className="sm:col-span-2">
+                        <label className="block text-xs font-semibold text-slate-600 mb-1">
+                          Entrance Roll Number
+                        </label>
+                        <input
+                          value={field.state.value}
+                          onChange={(e) => field.handleChange(e.target.value)}
+                          className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono"
+                        />
+                      </div>
+                    )}
+                  </form.Field>
+                </div>
+              </div>
+
+              <div className="lg:col-span-5 space-y-3">
+                <h2 className="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2">
+                  Ranked Program Preferences (Max 3 Distinct)
+                </h2>
+                {fieldErrors.prefs && (
+                  <p className="text-[11px] font-semibold text-rose-600">{fieldErrors.prefs}</p>
+                )}
+                {(['pref1_prog_id', 'pref2_prog_id', 'pref3_prog_id'] as const).map((prefKey, idx) => (
+                  <form.Field key={prefKey} name={prefKey}>
+                    {(field) => (
+                      <div className="p-3 rounded-xl bg-indigo-50/50 border border-indigo-100">
+                        <label className="block text-[11px] font-bold uppercase text-indigo-700 mb-1">
+                          Preference #{idx + 1} {idx === 0 ? '(Top Choice)' : '(Optional)'}
+                        </label>
+                        <select
+                          value={field.state.value ?? ''}
+                          onChange={(e) =>
+                            field.handleChange(e.target.value ? Number(e.target.value) : (null as never))
+                          }
+                          className="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs font-semibold bg-white"
+                        >
+                          {idx > 0 && <option value="">None</option>}
+                          {programs.map((p) => (
+                            <option key={p.program_id} value={p.program_id}>
+                              {p.code} — {p.title} (Min {p.min_cutoff_pct}%)
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
+                  </form.Field>
+                ))}
+              </div>
+            </motion.div>
+          )}
+
+          {step === 3 && (
+            <motion.div
+              key="step3"
+              initial={{ opacity: 0, x: 16 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -16 }}
+              className="space-y-4"
+            >
+              <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                <h2 className="text-sm font-bold text-slate-900">
+                  Certificate &amp; Document Vault (PDF / JPEG / PNG • Max 2 MB • Magic-Byte Verified)
+                </h2>
+              </div>
+
+              <div className="grid sm:grid-cols-2 gap-4">
+                {docTypesToShow.map((dt) => {
+                  const uploaded = dash?.documents?.find((d) => d.doc_type === dt);
+                  const canReupload = !uploaded || uploaded.verify_status === 'QUERY_RAISED' || uploaded.verify_status === 'PENDING';
+                  return (
+                    <div
+                      key={dt}
+                      className={`p-4 rounded-xl border ${
+                        uploaded?.verify_status === 'QUERY_RAISED'
+                          ? 'bg-amber-50 border-amber-300'
+                          : uploaded?.verify_status === 'VERIFIED'
+                          ? 'bg-emerald-50/60 border-emerald-200'
+                          : 'bg-slate-50 border-slate-200'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <FileText className="w-4 h-4 text-indigo-600 shrink-0" />
+                          <div className="text-xs font-bold text-slate-900">{DOC_TYPE_LABELS[dt]}</div>
+                        </div>
+                        {uploaded && <StatusBadge status={uploaded.verify_status} />}
+                      </div>
+
+                      {uploaded && (
+                        <div className="mt-2 text-[11px] text-slate-600 space-y-0.5">
+                          <div className="truncate font-medium">{uploaded.file_name}</div>
+                          <div className="font-mono text-[10px] text-slate-400 truncate">
+                            SHA-256: {uploaded.sha256_hash.slice(0, 24)}...
+                          </div>
+                          {uploaded.verifier_remarks && (
+                            <div className="text-amber-800 font-semibold mt-1">
+                              Remark: {uploaded.verifier_remarks}
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {canReupload && !isLocked && (
+                        <label className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 cursor-pointer text-xs font-semibold text-slate-700">
+                          <Upload className="w-3.5 h-3.5" />
+                          {uploadingType === dt ? 'Checking Binary...' : uploaded ? 'Replace File' : 'Upload File'}
+                          <input
+                            type="file"
+                            accept=".pdf,.jpg,.jpeg,.png"
+                            className="hidden"
+                            onChange={(e) => {
+                              const f = e.target.files?.[0];
+                              if (f) handleFileUpload(dt, f);
+                            }}
+                          />
+                        </label>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </motion.div>
+          )}
+
+          {step === 4 && (
+            <motion.div
+              key="step4"
+              initial={{ opacity: 0, x: 16 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -16 }}
+              className="space-y-4"
+            >
+              <h2 className="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2">
+                Declaration &amp; Final Application Lock
+              </h2>
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-2">
+                <p>
+                  • Category: <strong>{form.state.values.category}</strong> • Class XII:{' '}
+                  <strong>{form.state.values.board_xii_pct}%</strong> • Entrance:{' '}
+                  <strong>{form.state.values.entrance_pct}%ile</strong>
+                </p>
+                <p>
+                  • Once submitted, academic scores and program preferences are locked against duplicate edits
+                  under the active cycle (HTTP 409 guard).
+                </p>
+              </div>
+
+              <form.Field name="declaration_accepted">
+                {(field) => (
+                  <div>
+                    <label className="flex items-start gap-2.5 text-xs text-slate-700 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={field.state.value}
+                        onChange={(e) => field.handleChange(e.target.checked)}
+                        className="mt-0.5 rounded"
+                      />
+                      <span>
+                        I solemnly declare that all uploaded certificates and academic marks are genuine, and I
+                        consent to institutional verification under the India DPDP Act 2023.
+                      </span>
+                    </label>
+                    {fieldErrors.declaration_accepted && (
+                      <p className="text-[11px] font-semibold text-rose-600 mt-1">
+                        {fieldErrors.declaration_accepted}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </form.Field>
+
+              <button
+                type="submit"
+                disabled={isFinalSubmitted}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-sm font-bold shadow-sm"
+              >
+                <Lock className="w-4 h-4" />
+                {isFinalSubmitted ? 'Application Already Locked' : 'Lock & Final Submit Application'}
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
+          <button
+            type="button"
+            disabled={step === 1}
+            onClick={() => setStep((s) => Math.max(1, s - 1))}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 disabled:opacity-40"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" /> Previous
+          </button>
+          <button
+            type="button"
+            disabled={step === 4}
+            onClick={() => setStep((s) => Math.min(4, s + 1))}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold disabled:opacity-40"
+          >
+            Next Step <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </form>
+    </motion.div>
+  );
+}
