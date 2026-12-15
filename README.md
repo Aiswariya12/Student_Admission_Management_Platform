@@ -1,5 +1,7 @@
 # EduAdmit — Student Admission Management Platform
 
+**Live Deployment:** https://studentadmissionmanagementplatform-production.up.railway.app
+
 A full-stack, role-based student admission management platform designed to unify program eligibility screening, 4-step online applications, faculty split-pane document verification, deterministic merit ranking with optimistic seat locking, Razorpay HMAC-SHA256 fee reconciliation, provisional offer letters with QR digital IDs, and executive analytics.
 
 ## Tech Stack
