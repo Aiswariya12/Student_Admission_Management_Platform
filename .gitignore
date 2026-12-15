@@ -1,0 +1,30 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+backend/target/
+backend/src/main/resources/static/
+
+# Local secrets & runtime data
+.env
+.env.*
+!.env.example
+backend/src/main/resources/application-local.properties
+data/
+backend/data/
+
+# IDE & OS artifacts
+.vscode/
+.idea/
+*.iml
+.settings/
+.classpath
+.project
+.factorypath
+.github/modernize/
+*.log
+.DS_Store
+Thumbs.db
+
+# Early local prototype (production backend is in backend/)
+server/
+tests/
