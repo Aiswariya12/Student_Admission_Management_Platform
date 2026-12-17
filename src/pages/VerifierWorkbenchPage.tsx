@@ -191,8 +191,8 @@ export function VerifierWorkbenchPage() {
                     SHA-256: {activeDoc.sha256_hash.slice(0, 28)}...
                   </div>
                 </div>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold shrink-0">
-                  <ShieldCheck className="w-3 h-3" /> MIME Checked
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-mono font-bold shrink-0">
+                  <ShieldCheck className="w-3 h-3" /> {activeDoc.mime_type}
                 </span>
               </div>
 

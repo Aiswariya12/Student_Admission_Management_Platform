@@ -135,6 +135,10 @@ export function AdminCyclesPage() {
 
   const quotaCols = useMemo(
     () => [
+      quotaColHelper.accessor('quota_id', {
+        header: 'ID',
+        cell: (info) => <span className="font-mono text-xs text-slate-500">#{info.getValue()}</span>,
+      }),
       quotaColHelper.accessor('program_code', {
         header: 'Program',
         cell: (info) => (

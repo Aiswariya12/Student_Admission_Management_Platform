@@ -47,7 +47,10 @@ export function PublicPortalPage() {
           <div className="lg:col-span-8 space-y-5">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/15 border border-teal-400/30 text-teal-200 text-xs font-semibold">
               <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-              ADMISSIONS OPEN • {data?.cycle.year_label ?? 'AY 2026-27'} • ROUND 1
+              ADMISSIONS OPEN • {data?.cycle.year_label ?? 'AY 2026-27'}
+              {data?.cycle.open_date && data?.cycle.close_date
+                ? ` • ${data.cycle.open_date} to ${data.cycle.close_date}`
+                : ''}
             </span>
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight">
               Unified Paperless Admission, Merit Ranking &amp; Seat Allocation
