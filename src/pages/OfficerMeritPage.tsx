@@ -134,6 +134,10 @@ export function OfficerMeritPage() {
           </span>
         ),
       }),
+      columnHelper.accessor('pref1_code', {
+        header: 'Pref #1',
+        cell: (info) => <span className="font-mono text-xs text-slate-700">{info.getValue()}</span>,
+      }),
       columnHelper.display({
         id: 'allotted',
         header: 'Allotted Quota / Branch',
@@ -145,7 +149,7 @@ export function OfficerMeritPage() {
               {r.waitlist_no ? ` • WL #${r.waitlist_no}` : ''}
             </span>
           ) : (
-            <span className="text-xs text-slate-400">Pref: {r.pref1_code}</span>
+            <span className="text-xs text-slate-400">Pending</span>
           );
         },
       }),
@@ -178,7 +182,7 @@ export function OfficerMeritPage() {
       className="space-y-6"
     >
       <PageHeader
-        title="Automated Merit Ranking & Seat Allocation Engine (Algorithm 5.1)"
+        title={`Automated Merit Ranking & Seat Allocation Engine (${data?.cycle.year_label ?? 'AY 2026-27'})`}
         subtitle="Formula: 0.40 × Class XII + 0.60 × Entrance • 4-Tier Deterministic Tie-Breaker • Optimistic @Version Lock"
         actions={
           <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">

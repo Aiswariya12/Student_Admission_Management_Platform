@@ -69,9 +69,22 @@ export function EligibilityCheckerPage() {
           </div>
         ),
       }),
+      columnHelper.accessor('total_intake', {
+        header: 'Intake',
+        cell: (info) => <span className="font-mono text-xs">{info.getValue()}</span>,
+      }),
       columnHelper.accessor('effective_cutoff_pct', {
-        header: 'Min %',
-        cell: (info) => <span className="font-mono text-xs font-semibold">{info.getValue()}%</span>,
+        header: 'Cutoff %',
+        cell: (info) => (
+          <div>
+            <span className="font-mono text-xs font-semibold">{info.getValue()}%</span>
+            {info.row.original.min_cutoff_pct !== info.getValue() && (
+              <div className="text-[10px] text-slate-400 font-mono">
+                Base {info.row.original.min_cutoff_pct}%
+              </div>
+            )}
+          </div>
+        ),
       }),
       ...(['UNRESERVED', 'OBC', 'SC', 'ST', 'EWS'] as CategoryType[]).map((cat) =>
         columnHelper.display({

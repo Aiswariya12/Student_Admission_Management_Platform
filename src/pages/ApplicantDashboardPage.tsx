@@ -186,6 +186,12 @@ export function ApplicantDashboardPage() {
                   <div className="font-semibold text-slate-800 mt-0.5">{data.profile.category}</div>
                 </div>
                 <div className="p-2.5 rounded-xl bg-slate-50">
+                  <div className="text-[10px] uppercase text-slate-400 font-bold">Address</div>
+                  <div className="font-semibold text-slate-800 mt-0.5 truncate">
+                    {data.profile.address || '—'}
+                  </div>
+                </div>
+                <div className="p-2.5 rounded-xl bg-slate-50">
                   <div className="text-[10px] uppercase text-slate-400 font-bold">Class X ({data.profile.board_x_name})</div>
                   <div className="font-mono font-bold text-slate-900 mt-0.5">{data.profile.board_x_pct}%</div>
                 </div>
@@ -201,7 +207,15 @@ export function ApplicantDashboardPage() {
                   <div className="text-[10px] uppercase text-slate-400 font-bold">{data.profile.entrance_exam}</div>
                   <div className="font-mono font-bold text-teal-700 mt-0.5">
                     {data.profile.entrance_pct}%ile
+                    {data.profile.entrance_roll_no ? ` • Roll ${data.profile.entrance_roll_no}` : ''}
                     {data.profile.all_india_rank ? ` • AIR #${data.profile.all_india_rank}` : ''}
+                  </div>
+                </div>
+                <div className="p-2.5 rounded-xl bg-slate-50">
+                  <div className="text-[10px] uppercase text-slate-400 font-bold">DPDP Consent</div>
+                  <div className="font-semibold text-slate-800 mt-0.5">
+                    {data.profile.dpdp_consent ? 'Accepted' : 'Pending'}
+                    {app?.submitted_at ? ` • Submitted ${new Date(app.submitted_at).toLocaleDateString()}` : ''}
                   </div>
                 </div>
               </div>
