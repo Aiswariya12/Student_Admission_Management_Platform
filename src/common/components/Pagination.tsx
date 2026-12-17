@@ -55,7 +55,7 @@ export function Pagination({
                 onPageSizeChange(Number(e.target.value));
                 onPageChange(0);
               }}
-              className="px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500"
             >
               {pageSizeOptions.map((opt) => (
                 <option key={opt} value={opt}>
@@ -99,8 +99,8 @@ export function Pagination({
               onClick={() => onPageChange(p)}
               className={`min-w-[28px] h-7 px-2 rounded-lg text-xs font-bold transition-all ${
                 p === safePage
-                  ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-200'
-                  : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
+                  ? 'bg-teal-600 text-white shadow-sm shadow-teal-200'
+                  : 'bg-white border border-slate-200 text-slate-700 hover:bg-teal-50'
               }`}
             >
               {p + 1}

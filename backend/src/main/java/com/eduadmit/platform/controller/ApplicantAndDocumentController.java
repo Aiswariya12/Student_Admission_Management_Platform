@@ -145,6 +145,18 @@ public class ApplicantAndDocumentController {
         double xPct = dbl(body.get("board_x_pct"), 0.0);
         double xiiCorePct = dbl(body.get("board_xii_core_pct"), xiiPct);
         double entrancePct = dbl(body.get("entrance_pct"), 0.0);
+        Integer allIndiaRank = null;
+        if (body.get("all_india_rank") != null && !String.valueOf(body.get("all_india_rank")).isBlank()) {
+            try {
+                int parsedRank = Integer.parseInt(String.valueOf(body.get("all_india_rank")).trim());
+                if (parsedRank < 1) {
+                    return ResponseEntity.badRequest().body(Map.of("error", "All India Rank must be a positive integer (>= 1)."));
+                }
+                allIndiaRank = parsedRank;
+            } catch (NumberFormatException ex) {
+                return ResponseEntity.badRequest().body(Map.of("error", "All India Rank must be a valid integer."));
+            }
+        }
         Long pref1Id = lng(body.get("pref1_prog_id"));
         Long pref2Id = lng(body.get("pref2_prog_id"));
         Long pref3Id = lng(body.get("pref3_prog_id"));
@@ -188,16 +200,40 @@ public class ApplicantAndDocumentController {
                 return ResponseEntity.badRequest().body(Map.of("error", "Invalid Date of Birth format (expected YYYY-MM-DD)."));
             }
         }
+        if (str(body.get("gender")) != null && !str(body.get("gender")).isBlank()) {
+            profile.setGender(SecurityUtils.sanitizeHtml(str(body.get("gender")).trim()));
+        }
         if (str(body.get("phone")) != null) profile.setPhone(SecurityUtils.sanitizeHtml(str(body.get("phone"))));
         if (str(body.get("address")) != null) profile.setAddress(SecurityUtils.sanitizeHtml(str(body.get("address"))));
         if (str(body.get("guardian_name")) != null) profile.setGuardianName(SecurityUtils.sanitizeHtml(str(body.get("guardian_name"))));
         profile.setCategory(category);
+        if (str(body.get("board_x_name")) != null && !str(body.get("board_x_name")).isBlank()) {
+            profile.setBoardXName(SecurityUtils.sanitizeHtml(str(body.get("board_x_name")).trim()));
+        }
         profile.setBoardXPct(xPct);
+        if (str(body.get("board_xii_name")) != null && !str(body.get("board_xii_name")).isBlank()) {
+            profile.setBoardXiiName(SecurityUtils.sanitizeHtml(str(body.get("board_xii_name")).trim()));
+        }
         profile.setBoardXiiPct(xiiPct);
         profile.setBoardXiiCorePct(xiiCorePct);
+        if (str(body.get("stream")) != null && !str(body.get("stream")).isBlank()) {
+            profile.setStream(SecurityUtils.sanitizeHtml(str(body.get("stream")).trim()));
+        }
+        if (str(body.get("entrance_exam")) != null && !str(body.get("entrance_exam")).isBlank()) {
+            profile.setEntranceExam(SecurityUtils.sanitizeHtml(str(body.get("entrance_exam")).trim()));
+        }
         profile.setEntrancePct(entrancePct);
         if (str(body.get("entrance_roll_no")) != null) {
             profile.setEntranceRollNo(SecurityUtils.sanitizeHtml(str(body.get("entrance_roll_no"))));
+        }
+        if (body.containsKey("all_india_rank")) {
+            profile.setAllIndiaRank(allIndiaRank);
+        }
+        if (body.containsKey("dpdp_consent")) {
+            boolean consent = Boolean.TRUE.equals(body.get("dpdp_consent")) || "true".equalsIgnoreCase(str(body.get("dpdp_consent")));
+            profile.setDpdpConsent(consent);
+        } else if ("SUBMIT".equals(action)) {
+            profile.setDpdpConsent(declared);
         }
         profileRepo.save(profile);
 
@@ -426,6 +462,7 @@ public class ApplicantAndDocumentController {
         m.put("user_id", p.getUser().getUserId());
         m.put("full_name", p.getFullName());
         m.put("dob", p.getDob().toString());
+        m.put("gender", p.getGender());
         m.put("phone", p.getPhone());
         m.put("address", p.getAddress());
         m.put("guardian_name", p.getGuardianName());
@@ -440,6 +477,7 @@ public class ApplicantAndDocumentController {
         m.put("entrance_roll_no", p.getEntranceRollNo());
         m.put("entrance_pct", p.getEntrancePct());
         m.put("all_india_rank", p.getAllIndiaRank());
+        m.put("dpdp_consent", p.isDpdpConsent());
         return m;
     }
 
@@ -451,6 +489,9 @@ public class ApplicantAndDocumentController {
         m.put("composite_score", a.getCompositeScore());
         m.put("merit_rank", a.getMeritRank());
         m.put("declaration_accepted", a.isDeclarationAccepted());
+        m.put("submitted_at", a.getSubmittedAt() != null ? a.getSubmittedAt().toString() : null);
+        m.put("created_at", a.getCreatedAt().toString());
+        m.put("updated_at", a.getUpdatedAt().toString());
         m.put("pref1_prog_id", a.getPref1Prog().getProgramId());
         m.put("pref1_code", a.getPref1Prog().getCode());
         m.put("pref1_title", a.getPref1Prog().getTitle());

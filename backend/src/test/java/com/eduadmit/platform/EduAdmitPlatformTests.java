@@ -176,15 +176,22 @@ class EduAdmitPlatformTests {
         MvcResult save = mockMvc.perform(post("/api/v1/applications")
                 .header("Authorization", "Bearer " + newApplicantToken)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(Map.of(
-                    "action", "DRAFT",
-                    "category", "OBC",
-                    "board_x_pct", 89,
-                    "board_xii_pct", 91,
-                    "board_xii_core_pct", 90,
-                    "entrance_pct", 93,
-                    "pref1_prog_id", 1,
-                    "pref2_prog_id", 2
+                .content(objectMapper.writeValueAsString(Map.ofEntries(
+                    Map.entry("action", "DRAFT"),
+                    Map.entry("gender", "Female"),
+                    Map.entry("category", "OBC"),
+                    Map.entry("board_x_name", "ICSE"),
+                    Map.entry("board_x_pct", 89),
+                    Map.entry("board_xii_name", "CBSE"),
+                    Map.entry("board_xii_pct", 91),
+                    Map.entry("board_xii_core_pct", 90),
+                    Map.entry("stream", "PCM"),
+                    Map.entry("entrance_exam", "JEE Main 2026"),
+                    Map.entry("entrance_pct", 93),
+                    Map.entry("all_india_rank", 24500),
+                    Map.entry("pref1_prog_id", 1),
+                    Map.entry("pref2_prog_id", 2),
+                    Map.entry("dpdp_consent", true)
                 ))))
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.application.status").value("DRAFT"))
@@ -197,7 +204,14 @@ class EduAdmitPlatformTests {
                 .header("Authorization", "Bearer " + newApplicantToken))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.application.app_id").value(newApplicantAppId))
-            .andExpect(jsonPath("$.application.status").value("DRAFT"));
+            .andExpect(jsonPath("$.application.status").value("DRAFT"))
+            .andExpect(jsonPath("$.profile.gender").value("Female"))
+            .andExpect(jsonPath("$.profile.board_x_name").value("ICSE"))
+            .andExpect(jsonPath("$.profile.board_xii_name").value("CBSE"))
+            .andExpect(jsonPath("$.profile.stream").value("PCM"))
+            .andExpect(jsonPath("$.profile.entrance_exam").value("JEE Main 2026"))
+            .andExpect(jsonPath("$.profile.all_india_rank").value(24500))
+            .andExpect(jsonPath("$.profile.dpdp_consent").value(true));
     }
 
     @Test @Order(7)

@@ -107,7 +107,7 @@ export function PaymentAndOfferPage() {
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-xs font-bold"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#061E24] hover:bg-teal-700 text-white text-xs font-bold transition-colors"
               >
                 <Printer className="w-4 h-4" /> Print Offer Letter &amp; QR ID
               </button>
@@ -128,40 +128,37 @@ export function PaymentAndOfferPage() {
           a seat, your fee breakdown and offer letter will appear here.
         </div>
       ) : (
-        <div className="grid lg:grid-cols-12 gap-6">
-          <div className="no-print lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="no-print lg:col-span-5 bg-white rounded-2xl border border-teal-900/10 p-5 sm:p-6 shadow-sm space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold text-slate-900">Allotted Seat &amp; Fee Breakdown</h2>
-              <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-bold">
+              <span className="px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200 text-[11px] font-bold">
                 Round {activeAlloc.round_no}
               </span>
             </div>
 
-            <div className="p-4 rounded-xl bg-indigo-50/70 border border-indigo-100">
-              <div className="text-[11px] font-bold uppercase text-indigo-600">Confirmed Program</div>
-              <div className="text-base font-extrabold text-slate-900 mt-0.5">{activeAlloc.program_title}</div>
-              <div className="text-xs text-slate-600 mt-1">
-                Quota: {activeAlloc.quota_category} • Merit Rank #{app?.merit_rank}
+            <div className="p-4 rounded-xl bg-teal-50/70 border border-teal-200/80 space-y-1">
+              <div className="text-[11px] font-bold uppercase text-teal-700">
+                {activeAlloc.program_code} • {activeAlloc.status}
               </div>
+              <div className="text-base font-extrabold text-slate-900">{activeAlloc.program_title}</div>
+              <div className="text-xs text-slate-600">
+                Quota: {activeAlloc.quota_category} (@Version v{activeAlloc.quota_version}) • Merit Rank #{app?.merit_rank ?? '—'}
+              </div>
+              {activeAlloc.expires_at && (
+                <div className="text-[11px] font-mono text-slate-500">
+                  Offer Expires: {new Date(activeAlloc.expires_at).toLocaleString()}
+                </div>
+              )}
             </div>
 
             <div className="space-y-2 text-xs border-t border-b border-slate-100 py-3">
               <div className="flex justify-between">
-                <span className="text-slate-500">Admission Processing Fee</span>
-                <span className="font-mono font-semibold">₹2,500</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Semester 1 Tuition Fee</span>
-                <span className="font-mono font-semibold">
-                  ₹{(activeAlloc.annual_fee - 7500).toLocaleString('en-IN')}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Refundable Caution Deposit</span>
-                <span className="font-mono font-semibold">₹5,000</span>
+                <span className="text-slate-500">Program Annual Fee</span>
+                <span className="font-mono font-semibold">₹{activeAlloc.annual_fee.toLocaleString('en-IN')}.00</span>
               </div>
               <div className="flex justify-between pt-2 border-t border-slate-100 text-sm font-extrabold text-slate-900">
-                <span>Total Admission Fee</span>
+                <span>Payable Admission Fee</span>
                 <span className="font-mono">₹{activeAlloc.annual_fee.toLocaleString('en-IN')}.00</span>
               </div>
             </div>
@@ -172,14 +169,19 @@ export function PaymentAndOfferPage() {
                   <ShieldCheck className="w-4 h-4" /> Fee Payment Verified &amp; Seat Locked
                 </div>
                 <div className="text-emerald-700 font-mono">Receipt No: {verifiedPayment.receipt_no}</div>
-                <div className="text-emerald-700">HMAC-SHA256 Signature Verified</div>
+                <div className="text-emerald-700 font-mono text-[11px]">
+                  Order: {verifiedPayment.gateway_order_id} • Payment: {verifiedPayment.gateway_payment_id}
+                </div>
+                <div className="text-emerald-700 font-semibold">
+                  Amount Paid: ₹{verifiedPayment.amount.toLocaleString('en-IN')}.00 ({verifiedPayment.status})
+                </div>
               </div>
             ) : (
               <button
                 type="button"
                 disabled={processing || activeAlloc.status === 'WAITLISTED'}
                 onClick={handleConfirmSeat}
-                className="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm"
+                className="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm"
               >
                 <Lock className="w-4 h-4" />
                 {activeAlloc.status === 'WAITLISTED'
@@ -191,10 +193,10 @@ export function PaymentAndOfferPage() {
             )}
           </div>
 
-          <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
-            <div className="flex items-start justify-between border-b border-slate-200 pb-4">
+          <div className="lg:col-span-7 bg-white rounded-2xl border border-teal-900/10 p-5 sm:p-8 shadow-sm space-y-6">
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-4">
               <div>
-                <div className="text-[11px] font-bold uppercase tracking-widest text-indigo-600">
+                <div className="text-[11px] font-bold uppercase tracking-widest text-teal-700">
                   BPUT • HI-TECH INSTITUTE OF TECHNOLOGY
                 </div>
                 <h2 className="text-xl font-extrabold text-slate-900 mt-1">
@@ -239,16 +241,16 @@ export function PaymentAndOfferPage() {
                 </div>
               </div>
 
-              <div className="sm:col-span-4 bg-slate-950 text-white rounded-2xl p-4 flex flex-col items-center text-center shadow-lg">
-                <div className="text-[10px] font-bold uppercase tracking-widest text-emerald-400 mb-2">
+              <div className="sm:col-span-4 bg-[#061E24] text-white rounded-2xl p-4 flex flex-col items-center text-center shadow-lg border border-teal-800/50">
+                <div className="text-[10px] font-bold uppercase tracking-widest text-amber-400 mb-2">
                   Digital Student ID
                 </div>
                 <div className="bg-white p-2 rounded-xl">
                   <QRCodeSVG value={qrPayload} size={108} level="M" />
                 </div>
                 <div className="mt-2.5 text-xs font-bold truncate max-w-full">{profile?.full_name}</div>
-                <div className="text-[10px] font-mono text-slate-400">{app?.application_no}</div>
-                <div className="mt-1 px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[10px] font-semibold">
+                <div className="text-[10px] font-mono text-teal-200/75">{app?.application_no}</div>
+                <div className="mt-1 px-2 py-0.5 rounded bg-teal-500/20 text-teal-200 text-[10px] font-semibold">
                   {activeAlloc.program_code}
                 </div>
               </div>
@@ -269,7 +271,7 @@ export function PaymentAndOfferPage() {
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <CreditCard className="w-5 h-5 text-indigo-600" />
+                  <CreditCard className="w-5 h-5 text-teal-600" />
                   <h3 className="text-base font-bold text-slate-900">Razorpay Gateway Checkout</h3>
                 </div>
                 <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-600">
@@ -284,7 +286,7 @@ export function PaymentAndOfferPage() {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500">Payable Tuition:</span>
-                  <span className="font-mono font-extrabold text-indigo-600 text-sm">
+                  <span className="font-mono font-extrabold text-teal-700 text-sm">
                     ₹{checkoutOrder.amount.toLocaleString('en-IN')}.00
                   </span>
                 </div>

@@ -8,11 +8,20 @@ import { apiFetch } from '../lib/api.ts';
 import { pageVariants, staggerContainer } from '../lib/motion.ts';
 import type { AnalyticsResponseModel } from '../common/models.ts';
 import { DataTable } from '../common/components/DataTable.tsx';
+import { DonutRingChart, GroupedBarChart } from '../common/components/Charts.tsx';
 import { SkeletonKpiGrid, SkeletonTable } from '../common/components/Skeleton.tsx';
 import { KpiCard, PageHeader } from '../common/components/UiPrimitives.tsx';
 
 type ProgramRow = AnalyticsResponseModel['programBreakdown'][number];
 const colHelper = createColumnHelper<ProgramRow>();
+
+const CATEGORY_COLORS: Record<string, string> = {
+  UNRESERVED: '#0D9488',
+  OBC: '#0891B2',
+  SC: '#D97706',
+  ST: '#059669',
+  EWS: '#475569',
+};
 
 export function OfficerAnalyticsPage() {
   const { data, isLoading } = useQuery({
@@ -62,7 +71,7 @@ export function OfficerAnalyticsPage() {
       colHelper.accessor('avg_merit', {
         header: 'Avg Merit',
         cell: (info) => (
-          <span className="font-mono text-xs font-bold text-indigo-600">{info.getValue() ?? '—'}</span>
+          <span className="font-mono text-xs font-bold text-teal-700">{info.getValue() ?? '—'}</span>
         ),
       }),
     ],
@@ -78,14 +87,47 @@ export function OfficerAnalyticsPage() {
     );
   }
 
-  const maxFunnel = Math.max(1, data.funnel.registered_accounts);
-  const funnelStages = [
-    { label: '1. Registered Accounts', count: data.funnel.registered_accounts, color: 'bg-indigo-600' },
-    { label: '2. Submitted Applications', count: data.funnel.submitted_applications, color: 'bg-blue-500' },
-    { label: '3. Documents Verified', count: data.funnel.docs_verified, color: 'bg-cyan-500' },
-    { label: '4. Seats Allotted', count: data.funnel.seats_allotted, color: 'bg-emerald-500' },
-    { label: '5. Fee Paid & Enrolled', count: data.funnel.fee_paid_enrolled, color: 'bg-emerald-700' },
+  const funnelChartData = [
+    {
+      label: 'Registered',
+      values: [{ key: 'count', label: 'Accounts', value: data.funnel.registered_accounts, color: '#061E24' }],
+    },
+    {
+      label: 'Submitted',
+      values: [{ key: 'count', label: 'Accounts', value: data.funnel.submitted_applications, color: '#0891B2' }],
+    },
+    {
+      label: 'Verified',
+      values: [{ key: 'count', label: 'Accounts', value: data.funnel.docs_verified, color: '#0D9488' }],
+    },
+    {
+      label: 'Allotted',
+      values: [{ key: 'count', label: 'Accounts', value: data.funnel.seats_allotted, color: '#D97706' }],
+    },
+    {
+      label: 'Enrolled',
+      values: [{ key: 'count', label: 'Accounts', value: data.funnel.fee_paid_enrolled, color: '#059669' }],
+    },
   ];
+
+  const programChartData = data.programBreakdown.map((p) => ({
+    label: p.code,
+    subLabel: p.avg_merit !== null ? `Avg Merit: ${p.avg_merit}` : 'Awaiting Merit Run',
+    values: [
+      { key: 'intake', label: 'Sanctioned Intake', value: p.total_intake, color: '#CBD5E1' },
+      { key: 'filled', label: 'Filled Seats', value: p.filled_seats, color: '#0D9488' },
+    ],
+  }));
+
+  const categoryRows = data.categoryDistribution ?? [];
+  const totalCatAlloc = categoryRows.reduce((s, c) => s + c.allocated, 0);
+  const totalCatFilled = categoryRows.reduce((s, c) => s + c.filled, 0);
+  const categorySegments = categoryRows.map((c) => ({
+    label: c.category,
+    value: c.filled,
+    total: c.allocated,
+    color: CATEGORY_COLORS[c.category] ?? '#0D9488',
+  }));
 
   return (
     <motion.div
@@ -104,14 +146,14 @@ export function OfficerAnalyticsPage() {
               <button
                 type="button"
                 onClick={handleExportCsv}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-teal-50 text-xs font-bold text-slate-700"
               >
                 <Download className="w-3.5 h-3.5" /> Export CSV
               </button>
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-xs font-bold"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#061E24] hover:bg-teal-700 text-white text-xs font-bold transition-colors"
               >
                 <Printer className="w-3.5 h-3.5" /> Download Report PDF
               </button>
@@ -124,7 +166,7 @@ export function OfficerAnalyticsPage() {
         variants={staggerContainer}
         initial="initial"
         animate="animate"
-        className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4"
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
       >
         <KpiCard
           label="Total Applications"
@@ -138,7 +180,7 @@ export function OfficerAnalyticsPage() {
           value={data.funnel.docs_verified}
           sub="Split-pane approved"
           icon={FileCheck2}
-          accent="indigo"
+          accent="teal"
         />
         <KpiCard
           label="Confirmed Enrollments"
@@ -152,54 +194,36 @@ export function OfficerAnalyticsPage() {
           value={`₹${data.funnel.total_revenue.toLocaleString('en-IN')}`}
           sub="100% HMAC reconciled"
           icon={IndianRupee}
-          accent="emerald"
+          accent="amber"
         />
       </motion.div>
 
-      <div className="grid lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-          <h2 className="text-sm font-bold text-slate-900">Admission Conversion Funnel (Stage Drop-Off)</h2>
-          <div className="space-y-3">
-            {funnelStages.map((st) => {
-              const pct = Math.round((st.count / maxFunnel) * 100);
-              return (
-                <div key={st.label} className="space-y-1">
-                  <div className="flex justify-between text-xs font-semibold text-slate-700">
-                    <span>{st.label}</span>
-                    <span className="font-mono">
-                      {st.count} ({pct}%)
-                    </span>
-                  </div>
-                  <div className="h-3 rounded-full bg-slate-100 overflow-hidden">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      animate={{ width: `${pct}%` }}
-                      transition={{ duration: 0.7 }}
-                      className={`h-full rounded-full ${st.color}`}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-6">
+          <GroupedBarChart
+            title="Admission Conversion Funnel"
+            subtitle="Stage-by-stage applicant progression from registration to enrollment"
+            data={funnelChartData}
+          />
+        </div>
+        <div className="lg:col-span-6">
+          <GroupedBarChart
+            title="Program Intake vs. Filled Seats"
+            subtitle="Hover any branch to inspect sanctioned seats, filled count, and average merit"
+            data={programChartData}
+          />
+        </div>
+      </div>
 
-          {data.categoryDistribution && data.categoryDistribution.length > 0 && (
-            <div className="pt-4 border-t border-slate-100 space-y-2.5">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                Statutory Category Seat Fill
-              </h3>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {data.categoryDistribution.map((c) => (
-                  <div key={c.category} className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
-                    <div className="text-[10px] font-bold text-slate-500">{c.category}</div>
-                    <div className="text-sm font-extrabold font-mono text-slate-900 mt-0.5">
-                      {c.filled}/{c.allocated}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-5">
+          <DonutRingChart
+            title="Statutory Category Quota Utilization"
+            subtitle="Live filled vs. allocated seats across reservation categories"
+            segments={categorySegments}
+            centerLabel="Seats Filled"
+            centerValue={`${totalCatFilled}/${totalCatAlloc}`}
+          />
         </div>
 
         <div className="lg:col-span-7">
@@ -212,26 +236,6 @@ export function OfficerAnalyticsPage() {
             pageSizeOptions={[4, 6, 10]}
             searchPlaceholder="Search program..."
           />
-        </div>
-      </div>
-
-      <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-        <h2 className="text-sm font-bold text-slate-900">
-          Operational Performance Benchmark: Legacy Manual Workflow vs. EduAdmit
-        </h2>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {[
-            { metric: 'Merit List Compilation (2,000 rows)', legacy: '480 min (8 hrs)', edu: '< 0.05 min (3s)' },
-            { metric: 'Document Verification Cycle', legacy: '72 Hours (3-5 days)', edu: '4.2 Hours Avg' },
-            { metric: 'Data Entry Error Rate', legacy: '12.4% Manual', edu: '0.0% Schema Lock' },
-            { metric: 'Overselling / Concurrency Risk', legacy: 'High Manual Risk', edu: '0% (@Version Lock)' },
-          ].map((b) => (
-            <div key={b.metric} className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
-              <div className="text-xs font-bold text-slate-800">{b.metric}</div>
-              <div className="text-[11px] text-rose-600">Legacy: {b.legacy}</div>
-              <div className="text-xs font-extrabold text-emerald-700">EduAdmit: {b.edu}</div>
-            </div>
-          ))}
         </div>
       </div>
     </motion.div>
