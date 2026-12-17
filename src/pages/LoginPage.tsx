@@ -2,7 +2,15 @@ import React, { useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Lock, Mail, UserCheck, Shield, CheckCircle2, KeyRound, Eye, EyeOff } from 'lucide-react';
-import { apiFetch, setAuthSession, ApiError, type AuthSessionUser } from '../lib/api.ts';
+import { toast } from 'react-toastify';
+import {
+  apiFetch,
+  clearAuthSession,
+  getRoleHomePath,
+  setAuthSession,
+  ApiError,
+  type AuthSessionUser,
+} from '../lib/api.ts';
 import { pageVariants } from '../lib/motion.ts';
 import { CATEGORY_LABELS, type CategoryType } from '../../shared/types.ts';
 import { validateEmail, validatePassword } from '../common/models.ts';
@@ -51,20 +59,7 @@ export function LoginPage() {
   const [loading, setLoading] = useState(false);
 
   const routeAfterLogin = (user: AuthSessionUser) => {
-    switch (user.role) {
-      case 'APPLICANT':
-        navigate({ to: '/applicant/dashboard' });
-        break;
-      case 'DOC_VERIFIER':
-        navigate({ to: '/verifier/workbench' });
-        break;
-      case 'ADMISSION_OFFICER':
-        navigate({ to: '/officer/merit' });
-        break;
-      case 'SUPER_ADMIN':
-        navigate({ to: '/admin/cycles' });
-        break;
-    }
+    navigate({ to: getRoleHomePath(user.role) });
   };
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -76,7 +71,10 @@ export function LoginPage() {
     const passErr = validatePassword(password, 1);
     if (passErr) errs.password = passErr;
     setFieldErrors(errs);
-    if (Object.keys(errs).length > 0) return;
+    if (Object.keys(errs).length > 0) {
+      toast.error('Please fix the highlighted login fields.');
+      return;
+    }
 
     setLoading(true);
     try {
@@ -85,9 +83,12 @@ export function LoginPage() {
         body: JSON.stringify({ email: email.trim(), password }),
       });
       setAuthSession(res.token, res.user);
+      toast.success(`Signed in as ${res.user.full_name} (${res.user.role.replace('_', ' ')})`);
       routeAfterLogin(res.user);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Login failed.');
+      const msg = err instanceof ApiError ? err.message : 'Login failed.';
+      setError(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
@@ -108,7 +109,10 @@ export function LoginPage() {
       if (Number.isNaN(age) || age < 14) errs.dob = 'Applicant must be at least 14 years old.';
     }
     setFieldErrors(errs);
-    if (Object.keys(errs).length > 0) return;
+    if (Object.keys(errs).length > 0) {
+      toast.error('Please fix the highlighted registration fields.');
+      return;
+    }
 
     setLoading(true);
     try {
@@ -124,9 +128,12 @@ export function LoginPage() {
       });
       setOtpPreview(res.otp_preview);
       setOtp(res.otp_preview);
+      toast.success('Account created! Please verify the OTP to continue to Sign In.');
       setMode('otp');
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Registration failed.');
+      const msg = err instanceof ApiError ? err.message : 'Registration failed.';
+      setError(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
@@ -137,19 +144,28 @@ export function LoginPage() {
     setError(null);
     if (otp.trim().length !== 6) {
       setFieldErrors({ otp: 'Enter the 6-digit OTP code.' });
+      toast.error('Enter the 6-digit OTP code.');
       return;
     }
     setFieldErrors({});
     setLoading(true);
     try {
-      const res = await apiFetch<{ token: string; user: AuthSessionUser }>('/api/v1/auth/verify-otp', {
+      await apiFetch<{ token: string; user: AuthSessionUser }>('/api/v1/auth/verify-otp', {
         method: 'POST',
         body: JSON.stringify({ email: email.trim(), otp: otp.trim() }),
       });
-      setAuthSession(res.token, res.user);
-      routeAfterLogin(res.user);
+      // Redirect to Login page after registration/OTP verification without auto-logging in
+      clearAuthSession();
+      setPassword('');
+      setOtp('');
+      setOtpPreview(null);
+      setMode('login');
+      toast.success('Registration verified! Please sign in with your credentials.');
+      navigate({ to: '/login' });
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'OTP verification failed.');
+      const msg = err instanceof ApiError ? err.message : 'OTP verification failed.';
+      setError(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
@@ -495,7 +511,7 @@ export function LoginPage() {
                   disabled={loading}
                   className="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold"
                 >
-                  {loading ? 'Verifying...' : 'Verify OTP & Enter Workspace'}
+                  {loading ? 'Verifying...' : 'Verify OTP & Go to Sign In'}
                 </button>
               </motion.form>
             )}

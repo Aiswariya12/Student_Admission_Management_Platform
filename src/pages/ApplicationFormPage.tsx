@@ -4,6 +4,7 @@ import { useForm } from '@tanstack/react-form';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Save, Upload, Lock, ArrowRight, ArrowLeft, FileText } from 'lucide-react';
+import { toast } from 'react-toastify';
 import { apiFetch, ApiError } from '../lib/api.ts';
 import { pageVariants } from '../lib/motion.ts';
 import {
@@ -129,7 +130,9 @@ export function ApplicationFormPage() {
   const saveApplication = async (action: 'DRAFT' | 'SUBMIT', vals = form.state.values) => {
     setFeedback(null);
     if (!validateFormValues(vals, action === 'SUBMIT')) {
-      setFeedback({ type: 'err', msg: 'Please correct the highlighted validation errors before saving.' });
+      const msg = 'Please correct the highlighted validation errors before saving.';
+      setFeedback({ type: 'err', msg });
+      toast.error(msg);
       return;
     }
 
@@ -142,21 +145,19 @@ export function ApplicationFormPage() {
         }
       );
       await queryClient.invalidateQueries({ queryKey: ['applicant-dashboard'] });
-      setFeedback({
-        type: 'ok',
-        msg:
-          action === 'DRAFT'
-            ? `Draft auto-saved (${res.application.application_no}).`
-            : `Application ${res.application.application_no} locked and submitted for verification!`,
-      });
+      const okMsg =
+        action === 'DRAFT'
+          ? `Draft auto-saved (${res.application.application_no}).`
+          : `Application ${res.application.application_no} locked and submitted for verification!`;
+      setFeedback({ type: 'ok', msg: okMsg });
+      toast.success(okMsg);
       if (action === 'SUBMIT') {
         setTimeout(() => navigate({ to: '/applicant/dashboard' }), 900);
       }
     } catch (err) {
-      setFeedback({
-        type: 'err',
-        msg: err instanceof ApiError ? err.message : 'Failed to save application.',
-      });
+      const errMsg = err instanceof ApiError ? err.message : 'Failed to save application.';
+      setFeedback({ type: 'err', msg: errMsg });
+      toast.error(errMsg);
     }
   };
 
@@ -165,6 +166,7 @@ export function ApplicationFormPage() {
     const fileErr = validateUploadFile(file);
     if (fileErr) {
       setFeedback({ type: 'err', msg: fileErr });
+      toast.error(fileErr);
       return;
     }
 
@@ -177,7 +179,9 @@ export function ApplicationFormPage() {
         });
         appId = draftRes.application.app_id;
       } catch (err) {
-        setFeedback({ type: 'err', msg: err instanceof ApiError ? err.message : 'Save draft first failed.' });
+        const errMsg = err instanceof ApiError ? err.message : 'Save draft first failed.';
+        setFeedback({ type: 'err', msg: errMsg });
+        toast.error(errMsg);
         return;
       }
     }
@@ -192,9 +196,13 @@ export function ApplicationFormPage() {
         body: fd,
       });
       await queryClient.invalidateQueries({ queryKey: ['applicant-dashboard'] });
-      setFeedback({ type: 'ok', msg: `${DOC_TYPE_LABELS[docType]} uploaded & SHA-256 checksum verified.` });
+      const okMsg = `${DOC_TYPE_LABELS[docType]} uploaded & SHA-256 checksum verified.`;
+      setFeedback({ type: 'ok', msg: okMsg });
+      toast.success(okMsg);
     } catch (err) {
-      setFeedback({ type: 'err', msg: err instanceof ApiError ? err.message : 'Upload rejected.' });
+      const errMsg = err instanceof ApiError ? err.message : 'Upload rejected.';
+      setFeedback({ type: 'err', msg: errMsg });
+      toast.error(errMsg);
     } finally {
       setUploadingType(null);
     }

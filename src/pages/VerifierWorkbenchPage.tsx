@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { CheckCircle2, XCircle, Search, ShieldCheck, FileText } from 'lucide-react';
+import { toast } from 'react-toastify';
 import { apiFetch, ApiError, getStoredUser } from '../lib/api.ts';
 import { pageVariants } from '../lib/motion.ts';
 import { DOC_TYPE_LABELS } from '../../shared/types.ts';
@@ -58,7 +59,9 @@ export function VerifierWorkbenchPage() {
     setFeedback(null);
     setRemarksError(null);
     if (status === 'QUERY_RAISED' && remarks.trim().length < 5) {
-      setRemarksError('Please provide clear remarks (min 5 chars) explaining what needs to be re-uploaded.');
+      const errMsg = 'Please provide clear remarks (min 5 chars) explaining what needs to be re-uploaded.';
+      setRemarksError(errMsg);
+      toast.warning(errMsg);
       return;
     }
     try {
@@ -70,12 +73,14 @@ export function VerifierWorkbenchPage() {
         }
       );
       await queryClient.invalidateQueries({ queryKey: ['verifier-queue'] });
-      setFeedback({
-        type: 'ok',
-        msg: `Document marked ${status}. Application status is now ${res.application_status}.`,
-      });
+      const okMsg = `Document marked ${status}. Application status is now ${res.application_status}.`;
+      setFeedback({ type: 'ok', msg: okMsg });
+      if (status === 'VERIFIED') toast.success(okMsg);
+      else toast.info(okMsg);
     } catch (err) {
-      setFeedback({ type: 'err', msg: err instanceof ApiError ? err.message : 'Action failed.' });
+      const errMsg = err instanceof ApiError ? err.message : 'Action failed.';
+      setFeedback({ type: 'err', msg: errMsg });
+      toast.error(errMsg);
     }
   };
 

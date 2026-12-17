@@ -2,10 +2,12 @@ import {
   createRootRoute,
   createRoute,
   createRouter,
+  Link,
   Outlet,
   redirect,
 } from '@tanstack/react-router';
 import { AnimatePresence } from 'framer-motion';
+import { toast } from 'react-toastify';
 import { AppShell } from './components/Layout.tsx';
 import { PublicPortalPage } from './pages/PublicPortalPage.tsx';
 import { LoginPage } from './pages/LoginPage.tsx';
@@ -17,16 +19,26 @@ import { VerifierWorkbenchPage } from './pages/VerifierWorkbenchPage.tsx';
 import { OfficerMeritPage } from './pages/OfficerMeritPage.tsx';
 import { OfficerAnalyticsPage } from './pages/OfficerAnalyticsPage.tsx';
 import { AdminCyclesPage, AuditLogsPage } from './pages/AdminConsolePage.tsx';
-import { getStoredUser } from './lib/api.ts';
+import { clearAuthSession, getRoleHomePath, getStoredUser } from './lib/api.ts';
 import type { UserRoleType } from '../shared/types.ts';
 
 function requireAuthRole(...roles: UserRoleType[]) {
   const user = getStoredUser();
   if (!user) {
+    clearAuthSession();
+    toast.warning('Please sign in to access that workspace.', { toastId: 'auth-required' });
     throw redirect({ to: '/login' });
   }
   if (roles.length > 0 && !roles.includes(user.role)) {
-    throw redirect({ to: '/login' });
+    toast.error(`Access denied for ${user.role.replace('_', ' ')} role.`, { toastId: 'rbac-denied' });
+    throw redirect({ to: getRoleHomePath(user.role) });
+  }
+}
+
+function redirectIfAuthenticated() {
+  const user = getStoredUser();
+  if (user) {
+    throw redirect({ to: getRoleHomePath(user.role) });
   }
 }
 
@@ -37,6 +49,18 @@ const rootRoute = createRootRoute({
         <Outlet />
       </AnimatePresence>
     </AppShell>
+  ),
+  notFoundComponent: () => (
+    <div className="max-w-md mx-auto my-12 bg-white rounded-2xl border border-slate-200 p-8 text-center shadow-sm space-y-4">
+      <div className="text-3xl font-extrabold text-slate-900">404</div>
+      <div className="text-sm text-slate-600">The requested admission portal page was not found.</div>
+      <Link
+        to="/"
+        className="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold"
+      >
+        Return to Admission Portal
+      </Link>
+    </div>
   ),
 });
 
@@ -49,6 +73,7 @@ const indexRoute = createRoute({
 const loginRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/login',
+  beforeLoad: () => redirectIfAuthenticated(),
   component: LoginPage,
 });
 
