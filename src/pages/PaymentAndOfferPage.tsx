@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import { QRCodeSVG } from 'qrcode.react';
 import { CreditCard, ShieldCheck, Printer, Lock } from 'lucide-react';
+import { toast } from 'react-toastify';
 import { apiFetch, ApiError } from '../lib/api.ts';
 import { pageVariants, springDrawer } from '../lib/motion.ts';
 import type { ApplicantDashboardModel } from '../common/models.ts';
@@ -46,9 +47,12 @@ export function PaymentAndOfferPage() {
         body: JSON.stringify({ version: activeAlloc.quota_version }),
       });
       setCheckoutOrder(res.order);
+      toast.info('Seat locked optimistically! Complete Razorpay payment to enroll.');
       await queryClient.invalidateQueries({ queryKey: ['applicant-dashboard'] });
     } catch (err) {
-      setFeedback({ type: 'err', msg: err instanceof ApiError ? err.message : 'Seat lock failed.' });
+      const msg = err instanceof ApiError ? err.message : 'Seat lock failed.';
+      setFeedback({ type: 'err', msg });
+      toast.error(msg);
     } finally {
       setProcessing(false);
     }
@@ -65,12 +69,13 @@ export function PaymentAndOfferPage() {
       });
       setCheckoutOrder(null);
       await queryClient.invalidateQueries({ queryKey: ['applicant-dashboard'] });
-      setFeedback({
-        type: 'ok',
-        msg: `HMAC-SHA256 Webhook Verified! GST Receipt ${res.receipt_no} issued & Enrollment Confirmed.`,
-      });
+      const msg = `HMAC-SHA256 Webhook Verified! GST Receipt ${res.receipt_no} issued & Enrollment Confirmed.`;
+      setFeedback({ type: 'ok', msg });
+      toast.success(msg);
     } catch (err) {
-      setFeedback({ type: 'err', msg: err instanceof ApiError ? err.message : 'Payment webhook failed.' });
+      const msg = err instanceof ApiError ? err.message : 'Payment webhook failed.';
+      setFeedback({ type: 'err', msg });
+      toast.error(msg);
     } finally {
       setProcessing(false);
     }

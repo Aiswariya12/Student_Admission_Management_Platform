@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { createColumnHelper } from '@tanstack/react-table';
 import { motion } from 'framer-motion';
 import { Download, Printer, FileCheck2, Users, CheckCircle2, IndianRupee } from 'lucide-react';
+import { toast } from 'react-toastify';
 import { apiFetch } from '../lib/api.ts';
 import { pageVariants, staggerContainer } from '../lib/motion.ts';
 import type { AnalyticsResponseModel } from '../common/models.ts';
@@ -28,6 +29,7 @@ export function OfficerAnalyticsPage() {
     a.download = 'eduadmit_analytics_roster.csv';
     a.click();
     URL.revokeObjectURL(url);
+    toast.success('Analytics roster CSV exported.');
   };
 
   const columns = useMemo(

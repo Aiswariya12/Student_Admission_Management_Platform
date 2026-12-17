@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { createColumnHelper } from '@tanstack/react-table';
 import { motion } from 'framer-motion';
 import { ShieldCheck, Save, Lock, Unlock } from 'lucide-react';
+import { toast } from 'react-toastify';
 import { apiFetch, ApiError } from '../lib/api.ts';
 import { pageVariants } from '../lib/motion.ts';
 import type { UserRoleType } from '../../shared/types.ts';
@@ -55,11 +56,15 @@ export function AdminCyclesPage() {
         value.weight_entrance < 0 ||
         Math.abs(value.weight_xii + value.weight_entrance - 1.0) > 0.001
       ) {
-        setMsg({ type: 'err', text: 'Class XII weight and Entrance weight must sum to exactly 1.00.' });
+        const errText = 'Class XII weight and Entrance weight must sum to exactly 1.00.';
+        setMsg({ type: 'err', text: errText });
+        toast.error(errText);
         return;
       }
       if (value.close_date <= value.open_date) {
-        setMsg({ type: 'err', text: 'Close date must be after Open date.' });
+        const errText = 'Close date must be after Open date.';
+        setMsg({ type: 'err', text: errText });
+        toast.error(errText);
         return;
       }
       try {
@@ -68,9 +73,13 @@ export function AdminCyclesPage() {
           body: JSON.stringify(value),
         });
         await queryClient.invalidateQueries({ queryKey: ['admin-cycles'] });
-        setMsg({ type: 'ok', text: 'Academic cycle deadlines & merit weights published.' });
+        const okText = 'Academic cycle deadlines & merit weights published.';
+        setMsg({ type: 'ok', text: okText });
+        toast.success(okText);
       } catch (err) {
-        setMsg({ type: 'err', text: err instanceof ApiError ? err.message : 'Update failed.' });
+        const errText = err instanceof ApiError ? err.message : 'Update failed.';
+        setMsg({ type: 'err', text: errText });
+        toast.error(errText);
       }
     },
   });
@@ -94,9 +103,13 @@ export function AdminCyclesPage() {
         body: JSON.stringify({ role }),
       });
       await queryClient.invalidateQueries({ queryKey: ['admin-users'] });
-      setMsg({ type: 'ok', text: `Updated RBAC role for user #${userId} to ${role}.` });
+      const okText = `Updated RBAC role for user #${userId} to ${role}.`;
+      setMsg({ type: 'ok', text: okText });
+      toast.success(okText);
     } catch (err) {
-      setMsg({ type: 'err', text: err instanceof ApiError ? err.message : 'Role update failed.' });
+      const errText = err instanceof ApiError ? err.message : 'Role update failed.';
+      setMsg({ type: 'err', text: errText });
+      toast.error(errText);
     }
   };
 
@@ -105,9 +118,13 @@ export function AdminCyclesPage() {
     try {
       await apiFetch(`/api/v1/admin/users/${userId}/unlock`, { method: 'PATCH' });
       await queryClient.invalidateQueries({ queryKey: ['admin-users'] });
-      setMsg({ type: 'ok', text: `Cleared login lockout for user #${userId}.` });
+      const okText = `Cleared login lockout for user #${userId}.`;
+      setMsg({ type: 'ok', text: okText });
+      toast.success(okText);
     } catch (err) {
-      setMsg({ type: 'err', text: err instanceof ApiError ? err.message : 'Unlock failed.' });
+      const errText = err instanceof ApiError ? err.message : 'Unlock failed.';
+      setMsg({ type: 'err', text: errText });
+      toast.error(errText);
     }
   };
 

@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { createColumnHelper } from '@tanstack/react-table';
 import { motion } from 'framer-motion';
 import { Play, RefreshCw, Download, Users, Layers, Award, Clock } from 'lucide-react';
+import { toast } from 'react-toastify';
 import { apiFetch, ApiError } from '../lib/api.ts';
 import { pageVariants, staggerContainer } from '../lib/motion.ts';
 import type { MeritLedgerResponseModel, MeritLedgerRowModel } from '../common/models.ts';
@@ -40,12 +41,13 @@ export function OfficerMeritPage() {
         body: JSON.stringify({ roundNo, convertUnfilledCategories: convertSeats }),
       });
       await queryClient.invalidateQueries({ queryKey: ['officer-merit'] });
-      setBanner({
-        type: 'ok',
-        msg: `Algorithm 5.1 (Round ${roundNo}) completed in ${res.executionMs}ms: ${res.totalVerified} verified processed, ${res.allottedCount} seats allotted, ${res.waitlistedCount} waitlisted, ${res.convertedSeatsCount} unfilled seats converted.`,
-      });
+      const okMsg = `Algorithm 5.1 (Round ${roundNo}) completed in ${res.executionMs}ms: ${res.totalVerified} verified processed, ${res.allottedCount} seats allotted, ${res.waitlistedCount} waitlisted, ${res.convertedSeatsCount} unfilled seats converted.`;
+      setBanner({ type: 'ok', msg: okMsg });
+      toast.success(`Merit Engine R${roundNo} complete: ${res.allottedCount} allotted!`);
     } catch (err) {
-      setBanner({ type: 'err', msg: err instanceof ApiError ? err.message : 'Merit run failed.' });
+      const errMsg = err instanceof ApiError ? err.message : 'Merit run failed.';
+      setBanner({ type: 'err', msg: errMsg });
+      toast.error(errMsg);
     } finally {
       setRunning(false);
     }
@@ -60,12 +62,13 @@ export function OfficerMeritPage() {
         { method: 'POST' }
       );
       await queryClient.invalidateQueries({ queryKey: ['officer-merit'] });
-      setBanner({
-        type: 'ok',
-        msg: `72h Expiry Job finished: ${res.expiredCount} expired offers cleared, ${res.promotedCount} waitlisted candidates promoted.`,
-      });
+      const okMsg = `72h Expiry Job finished: ${res.expiredCount} expired offers cleared, ${res.promotedCount} waitlisted candidates promoted.`;
+      setBanner({ type: 'ok', msg: okMsg });
+      toast.info(okMsg);
     } catch (err) {
-      setBanner({ type: 'err', msg: err instanceof ApiError ? err.message : 'Waitlist job failed.' });
+      const errMsg = err instanceof ApiError ? err.message : 'Waitlist job failed.';
+      setBanner({ type: 'err', msg: errMsg });
+      toast.error(errMsg);
     } finally {
       setRunning(false);
     }
@@ -80,6 +83,7 @@ export function OfficerMeritPage() {
     a.download = 'eduadmit_merit_roster_2026.csv';
     a.click();
     URL.revokeObjectURL(url);
+    toast.success('Merit roster CSV downloaded.');
   };
 
   const filteredLedger = useMemo(

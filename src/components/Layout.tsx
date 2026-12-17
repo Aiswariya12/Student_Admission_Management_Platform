@@ -18,6 +18,7 @@ import {
   X,
   GraduationCap,
 } from 'lucide-react';
+import { toast } from 'react-toastify';
 import { clearAuthSession, getStoredUser } from '../lib/api.ts';
 
 interface NavItem {
@@ -75,6 +76,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const handleLogout = () => {
     clearAuthSession();
+    toast.info('Signed out safely.');
     navigate({ to: '/login' });
   };
 

@@ -14,13 +14,46 @@ export function getStoredToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
 }
 
+export function isTokenValid(token: string | null): boolean {
+  if (!token) return false;
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return false;
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const payload = JSON.parse(atob(base64)) as { exp?: number };
+    if (typeof payload.exp === 'number' && payload.exp * 1000 <= Date.now()) {
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function getStoredUser(): AuthSessionUser | null {
+  const token = getStoredToken();
+  if (!isTokenValid(token)) {
+    return null;
+  }
   const raw = localStorage.getItem(USER_KEY);
   if (!raw) return null;
   try {
     return JSON.parse(raw) as AuthSessionUser;
   } catch {
     return null;
+  }
+}
+
+export function getRoleHomePath(role: UserRoleType): string {
+  switch (role) {
+    case 'APPLICANT':
+      return '/applicant/dashboard';
+    case 'DOC_VERIFIER':
+      return '/verifier/workbench';
+    case 'ADMISSION_OFFICER':
+      return '/officer/merit';
+    case 'SUPER_ADMIN':
+      return '/admin/cycles';
   }
 }
 
@@ -50,7 +83,7 @@ export async function apiFetch<T = unknown>(
 ): Promise<T> {
   const token = getStoredToken();
   const headers = new Headers(options.headers || {});
-  if (token) {
+  if (token && isTokenValid(token)) {
     headers.set('Authorization', `Bearer ${token}`);
   }
   if (!(options.body instanceof FormData) && !headers.has('Content-Type')) {
@@ -58,6 +91,11 @@ export async function apiFetch<T = unknown>(
   }
 
   const res = await fetch(url, { ...options, headers });
+
+  if (res.status === 401 && !url.includes('/auth/login')) {
+    clearAuthSession();
+  }
+
   const contentType = res.headers.get('content-type') || '';
   if (contentType.includes('application/json')) {
     const data = (await res.json()) as Record<string, unknown>;
