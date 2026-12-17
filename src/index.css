@@ -6,9 +6,25 @@
   }
 }
 
+:root {
+  --brand-dark: #061E24;
+  --brand-dark-elevated: #0B2E36;
+  --brand-primary: #0D9488;
+  --brand-primary-hover: #0F766E;
+  --brand-secondary: #0891B2;
+  --brand-gold: #D97706;
+  --surface-canvas: #F3F6F6;
+}
+
 @layer base {
+  html, body {
+    background-color: var(--surface-canvas);
+    color: #0F172A;
+    overflow-x: hidden;
+  }
   body {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
   }
   code, pre, .font-mono {
     font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;

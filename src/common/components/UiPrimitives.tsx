@@ -15,15 +15,15 @@ export function PageHeader({
   badge?: React.ReactNode;
 }) {
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-      <div className="space-y-1">
+    <div className="bg-white rounded-2xl border border-teal-900/10 p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="space-y-1 min-w-0">
         <div className="flex flex-wrap items-center gap-2.5">
-          <h1 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">{title}</h1>
+          <h1 className="text-base sm:text-xl font-extrabold text-slate-900 tracking-tight">{title}</h1>
           {badge}
         </div>
-        {subtitle && <p className="text-xs text-slate-500">{subtitle}</p>}
+        {subtitle && <p className="text-xs text-slate-500 leading-relaxed">{subtitle}</p>}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2.5">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2.5 shrink-0">{actions}</div>}
     </div>
   );
 }
@@ -33,32 +33,34 @@ export function KpiCard({
   value,
   sub,
   icon: Icon,
-  accent = 'indigo',
+  accent = 'teal',
 }: {
   label: string;
   value: string | number;
   sub?: string;
   icon?: React.ComponentType<{ className?: string }>;
-  accent?: 'indigo' | 'emerald' | 'amber' | 'slate' | 'rose';
+  accent?: 'teal' | 'cyan' | 'emerald' | 'amber' | 'slate' | 'rose' | 'indigo';
 }) {
   const accentMap = {
-    indigo: { val: 'text-indigo-700', iconBg: 'bg-indigo-50 text-indigo-600 border-indigo-100' },
-    emerald: { val: 'text-emerald-700', iconBg: 'bg-emerald-50 text-emerald-600 border-emerald-100' },
-    amber: { val: 'text-amber-600', iconBg: 'bg-amber-50 text-amber-600 border-amber-100' },
+    teal: { val: 'text-teal-700', iconBg: 'bg-teal-50 text-teal-700 border-teal-200/80' },
+    cyan: { val: 'text-cyan-700', iconBg: 'bg-cyan-50 text-cyan-700 border-cyan-200/80' },
+    indigo: { val: 'text-teal-700', iconBg: 'bg-teal-50 text-teal-700 border-teal-200/80' },
+    emerald: { val: 'text-emerald-700', iconBg: 'bg-emerald-50 text-emerald-700 border-emerald-200/80' },
+    amber: { val: 'text-amber-700', iconBg: 'bg-amber-50 text-amber-700 border-amber-200/80' },
     slate: { val: 'text-slate-900', iconBg: 'bg-slate-100 text-slate-700 border-slate-200' },
-    rose: { val: 'text-rose-700', iconBg: 'bg-rose-50 text-rose-600 border-rose-100' },
+    rose: { val: 'text-rose-700', iconBg: 'bg-rose-50 text-rose-700 border-rose-200/80' },
   }[accent];
 
   return (
     <motion.div
       variants={staggerItem}
       whileHover={{ y: -2 }}
-      className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm hover:shadow-md transition-shadow"
+      className="bg-white rounded-2xl border border-teal-900/10 p-4 sm:p-5 shadow-sm hover:shadow-md transition-shadow"
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{label}</span>
+        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{label}</span>
         {Icon && (
-          <div className={`w-8 h-8 rounded-xl border flex items-center justify-center ${accentMap.iconBg}`}>
+          <div className={`w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 ${accentMap.iconBg}`}>
             <Icon className="w-4 h-4" />
           </div>
         )}
@@ -79,7 +81,7 @@ export function StatusBadge({ status }: { status: string }) {
   } else if (['REJECTED', 'EXPIRED', 'FAILED'].includes(s)) {
     cls = 'bg-rose-50 text-rose-700 border-rose-200';
   } else if (['SUBMITTED', 'CREATED'].includes(s)) {
-    cls = 'bg-indigo-50 text-indigo-700 border-indigo-200';
+    cls = 'bg-teal-50 text-teal-800 border-teal-200';
   }
   return (
     <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${cls}`}>
@@ -133,8 +135,8 @@ export function FilterChips<T extends string>({
           onClick={() => onChange(opt.value)}
           className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
             value === opt.value
-              ? 'bg-slate-900 text-white shadow-sm'
-              : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
+              ? 'bg-[#061E24] text-white shadow-sm'
+              : 'bg-slate-100 hover:bg-teal-50 text-slate-600 hover:text-teal-800'
           }`}
         >
           {opt.label}

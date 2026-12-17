@@ -137,7 +137,12 @@ export function AdminCyclesPage() {
     () => [
       quotaColHelper.accessor('program_code', {
         header: 'Program',
-        cell: (info) => <span className="font-mono text-xs font-bold text-slate-800">{info.getValue()}</span>,
+        cell: (info) => (
+          <div>
+            <div className="font-mono text-xs font-bold text-slate-800">{info.getValue()}</div>
+            <div className="text-[11px] text-slate-500">{info.row.original.program_title}</div>
+          </div>
+        ),
       }),
       quotaColHelper.accessor('category', {
         header: 'Category',
@@ -157,7 +162,7 @@ export function AdminCyclesPage() {
       }),
       quotaColHelper.accessor('version', {
         header: '@Version',
-        cell: (info) => <span className="font-mono text-xs text-indigo-600">v{info.getValue()}</span>,
+        cell: (info) => <span className="font-mono text-xs text-teal-700">v{info.getValue()}</span>,
       }),
     ],
     []
@@ -192,6 +197,22 @@ export function AdminCyclesPage() {
           </select>
         ),
       }),
+      userColHelper.accessor('active', {
+        header: 'Account',
+        cell: (info) => (
+          <span
+            className={`px-2 py-0.5 rounded font-mono text-[10px] font-bold ${
+              info.getValue() ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'
+            }`}
+          >
+            {info.getValue() ? 'ACTIVE' : 'DISABLED'}
+          </span>
+        ),
+      }),
+      userColHelper.accessor('created_at', {
+        header: 'Created',
+        cell: (info) => <span className="font-mono text-[11px] text-slate-500">{info.getValue().slice(0, 10)}</span>,
+      }),
       userColHelper.display({
         id: 'lockState',
         header: 'Lockout Status',
@@ -207,7 +228,7 @@ export function AdminCyclesPage() {
               <Unlock className="w-3 h-3" /> Unlock
             </button>
           ) : (
-            <span className="text-[11px] font-semibold text-emerald-700">Active</span>
+            <span className="text-[11px] font-semibold text-emerald-700">Unlocked</span>
           );
         },
       }),
@@ -231,7 +252,7 @@ export function AdminCyclesPage() {
         title="Academic Cycle, Category Quotas & RBAC Governance Console"
         subtitle="Super Admin configuration mapped to academic_cycles, program_quotas, and users"
         badge={
-          <span className="px-3 py-1 rounded-full bg-slate-900 text-white text-xs font-bold">
+          <span className="px-3 py-1 rounded-full bg-[#061E24] text-white text-xs font-bold">
             {activeCycle.year_label}
           </span>
         }
@@ -340,7 +361,7 @@ export function AdminCyclesPage() {
 
         <button
           type="submit"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold"
         >
           <Save className="w-4 h-4" /> Save &amp; Publish Cycle Rules
         </button>
@@ -421,7 +442,16 @@ export function AuditLogsPage() {
       }),
       auditColHelper.accessor('action', {
         header: 'Action Type',
-        cell: (info) => <span className="font-mono text-xs font-bold text-indigo-700">{info.getValue()}</span>,
+        cell: (info) => <span className="font-mono text-xs font-bold text-teal-700">{info.getValue()}</span>,
+      }),
+      auditColHelper.display({
+        id: 'entity',
+        header: 'Entity',
+        cell: (info) => (
+          <span className="font-mono text-[11px] text-slate-700">
+            {info.row.original.entity_name}:{info.row.original.entity_id}
+          </span>
+        ),
       }),
       auditColHelper.accessor('details', {
         header: 'Event Details',

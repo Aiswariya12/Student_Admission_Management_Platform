@@ -8,6 +8,7 @@ import { apiFetch, ApiError } from '../lib/api.ts';
 import { pageVariants, staggerContainer } from '../lib/motion.ts';
 import type { MeritLedgerResponseModel, MeritLedgerRowModel } from '../common/models.ts';
 import { DataTable } from '../common/components/DataTable.tsx';
+import { DonutRingChart } from '../common/components/Charts.tsx';
 import { SkeletonKpiGrid } from '../common/components/Skeleton.tsx';
 import { AlertBanner, FilterChips, KpiCard, PageHeader, StatusBadge } from '../common/components/UiPrimitives.tsx';
 
@@ -128,7 +129,7 @@ export function OfficerMeritPage() {
       columnHelper.accessor('composite_score', {
         header: 'Merit Score',
         cell: (info) => (
-          <span className="font-mono text-xs font-extrabold text-indigo-700">
+          <span className="font-mono text-xs font-extrabold text-teal-700">
             {info.getValue() ?? '—'}
           </span>
         ),
@@ -141,6 +142,7 @@ export function OfficerMeritPage() {
           return r.allotted_program_code ? (
             <span className="text-xs font-semibold text-slate-700">
               {r.allotted_program_code} ({r.allotted_quota_category})
+              {r.waitlist_no ? ` • WL #${r.waitlist_no}` : ''}
             </span>
           ) : (
             <span className="text-xs text-slate-400">Pref: {r.pref1_code}</span>
@@ -155,6 +157,18 @@ export function OfficerMeritPage() {
     []
   );
 
+  const statusCounts = useMemo(() => {
+    const counts = { enrolled: 0, allotted: 0, waitlisted: 0, verified: 0, pending: 0 };
+    for (const r of data?.ledger ?? []) {
+      if (r.status === 'ENROLLED') counts.enrolled++;
+      else if (r.status === 'SEAT_ALLOTTED') counts.allotted++;
+      else if (r.status === 'WAITLISTED') counts.waitlisted++;
+      else if (r.status === 'VERIFIED') counts.verified++;
+      else counts.pending++;
+    }
+    return counts;
+  }, [data?.ledger]);
+
   return (
     <motion.div
       variants={pageVariants}
@@ -167,7 +181,7 @@ export function OfficerMeritPage() {
         title="Automated Merit Ranking & Seat Allocation Engine (Algorithm 5.1)"
         subtitle="Formula: 0.40 × Class XII + 0.60 × Entrance • 4-Tier Deterministic Tie-Breaker • Optimistic @Version Lock"
         actions={
-          <>
+          <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
             <select
               value={roundNo}
               onChange={(e) => setRoundNo(Number(e.target.value))}
@@ -176,12 +190,12 @@ export function OfficerMeritPage() {
               <option value={1}>Counseling Round 1</option>
               <option value={2}>Counseling Round 2</option>
             </select>
-            <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-700 cursor-pointer">
+            <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-teal-50/70 border border-teal-200 text-xs font-medium text-slate-700 cursor-pointer">
               <input
                 type="checkbox"
                 checked={convertSeats}
                 onChange={(e) => setConvertSeats(e.target.checked)}
-                className="rounded"
+                className="rounded accent-teal-600"
               />
               Convert Unfilled Quota Seats
             </label>
@@ -189,14 +203,14 @@ export function OfficerMeritPage() {
               type="button"
               disabled={running}
               onClick={handlePromoteWaitlist}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-teal-50 text-xs font-bold text-slate-700"
             >
               <RefreshCw className="w-3.5 h-3.5" /> Promote Waitlist (72h SLA)
             </button>
             <button
               type="button"
               onClick={handleDownloadCsv}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-teal-50 text-xs font-bold text-slate-700"
             >
               <Download className="w-3.5 h-3.5" /> Export BOM CSV
             </button>
@@ -204,11 +218,11 @@ export function OfficerMeritPage() {
               type="button"
               disabled={running}
               onClick={handleRunMerit}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm"
             >
               <Play className="w-3.5 h-3.5" /> {running ? 'Executing...' : `Execute Merit Engine (R${roundNo})`}
             </button>
-          </>
+          </div>
         }
       />
 
@@ -221,13 +235,29 @@ export function OfficerMeritPage() {
           variants={staggerContainer}
           initial="initial"
           animate="animate"
-          className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
         >
           <KpiCard label="Verified Eligible Pool" value={data?.summary.verified_pool ?? 0} icon={Users} accent="slate" />
-          <KpiCard label="Sanctioned Seats (All)" value={data?.summary.sanctioned_seats ?? 690} icon={Layers} accent="indigo" />
+          <KpiCard label="Sanctioned Seats (All)" value={data?.summary.sanctioned_seats ?? 690} icon={Layers} accent="teal" />
           <KpiCard label="Seats Allotted" value={data?.summary.seats_allotted ?? 0} icon={Award} accent="emerald" />
           <KpiCard label="Waitlisted Pool" value={data?.summary.waitlisted_pool ?? 0} icon={Clock} accent="amber" />
         </motion.div>
+      )}
+
+      {!isLoading && (data?.ledger?.length ?? 0) > 0 && (
+        <DonutRingChart
+          title="Merit Pool & Allotment Status Distribution"
+          subtitle="Live distribution across submitted applications in the current academic cycle"
+          centerLabel="Total Pool"
+          centerValue={data?.ledger?.length ?? 0}
+          segments={[
+            { label: 'Enrolled', value: statusCounts.enrolled, color: '#059669' },
+            { label: 'Seat Allotted', value: statusCounts.allotted, color: '#0D9488' },
+            { label: 'Verified (Eligible)', value: statusCounts.verified, color: '#0891B2' },
+            { label: 'Waitlisted', value: statusCounts.waitlisted, color: '#D97706' },
+            { label: 'Pending / Verification', value: statusCounts.pending, color: '#64748B' },
+          ]}
+        />
       )}
 
       <DataTable

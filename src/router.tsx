@@ -56,7 +56,7 @@ const rootRoute = createRootRoute({
       <div className="text-sm text-slate-600">The requested admission portal page was not found.</div>
       <Link
         to="/"
-        className="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold"
+        className="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold"
       >
         Return to Admission Portal
       </Link>

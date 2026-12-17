@@ -39,6 +39,7 @@ export interface ApplicantProfileModel {
   user_id: number;
   full_name: string;
   dob: string;
+  gender: string;
   phone: string;
   address: string;
   guardian_name: string;
@@ -53,6 +54,7 @@ export interface ApplicantProfileModel {
   entrance_roll_no: string;
   entrance_pct: number;
   all_india_rank: number | null;
+  dpdp_consent: boolean;
 }
 
 export interface ApplicationModel {
@@ -62,6 +64,9 @@ export interface ApplicationModel {
   composite_score: number | null;
   merit_rank: number | null;
   declaration_accepted: boolean | number;
+  submitted_at?: string | null;
+  created_at?: string;
+  updated_at?: string;
   pref1_prog_id: number;
   pref1_code: string;
   pref1_title: string;
@@ -251,6 +256,12 @@ export function validatePassword(password: string, minLen = 6): string | null {
 export function validatePercentage(val: number, label: string): string | null {
   if (Number.isNaN(val)) return `${label} must be a valid number.`;
   if (val < 0 || val > 100) return `${label} must be between 0% and 100%.`;
+  return null;
+}
+
+export function validateRank(val: number | null, label = 'All India Rank'): string | null {
+  if (val === null || val === undefined) return null;
+  if (!Number.isInteger(val) || val < 1) return `${label} must be a positive whole number.`;
   return null;
 }
 

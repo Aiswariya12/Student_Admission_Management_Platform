@@ -88,46 +88,46 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="min-h-screen bg-[#F3F6F6] flex flex-col overflow-x-hidden">
       {/* Top Institutional Telemetry Bar */}
-      <header className="no-print sticky top-0 z-40 h-14 bg-slate-950 text-white border-b border-slate-800 px-4 lg:px-6 flex items-center justify-between shadow-sm">
-        <div className="flex items-center gap-3">
+      <header className="no-print sticky top-0 z-40 h-14 bg-[#061E24] text-white border-b border-teal-900/60 px-3 sm:px-4 lg:px-6 flex items-center justify-between gap-2 shadow-sm">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
           <button
             type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="lg:hidden p-1.5 rounded-lg text-slate-300 hover:bg-slate-800"
+            className="lg:hidden p-1.5 rounded-lg text-teal-100 hover:bg-[#0B2E36] shrink-0"
             aria-label="Toggle Menu"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
-          <Link to="/" className="flex items-center gap-2.5 group">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center font-extrabold text-xs tracking-tight shadow-md shadow-indigo-900/40">
+          <Link to="/" className="flex items-center gap-2.5 group min-w-0">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-teal-500 to-amber-500 flex items-center justify-center font-extrabold text-xs tracking-tight shadow-md shadow-teal-950/50 shrink-0 text-white">
               EA
             </div>
-            <div>
-              <div className="text-sm font-bold tracking-tight leading-none">EduAdmit Platform</div>
-              <div className="text-[10px] text-slate-400 font-medium mt-0.5">
+            <div className="min-w-0">
+              <div className="text-sm font-bold tracking-tight leading-none truncate">EduAdmit Platform</div>
+              <div className="hidden sm:block text-[10px] text-teal-200/75 font-medium mt-0.5 truncate">
                 BPUT • Hi-Tech Institute of Technology
               </div>
             </div>
           </Link>
         </div>
 
-        <div className="flex items-center gap-3">
-          <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-[11px] font-medium text-emerald-400">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <span className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0B2E36] border border-teal-800/70 text-[11px] font-medium text-teal-300">
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
             EduAdmit v2.4 • Academic Cycle 2026-27
           </span>
 
           {user ? (
             <div className="flex items-center gap-2">
-              <span className="hidden md:inline-block px-2.5 py-1 rounded-md bg-indigo-500/20 border border-indigo-400/30 text-[11px] font-semibold text-indigo-200">
+              <span className="hidden sm:inline-block px-2.5 py-1 rounded-md bg-teal-500/20 border border-teal-400/30 text-[11px] font-semibold text-teal-200">
                 {user.role.replace('_', ' ')}
               </span>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-rose-600/90 text-slate-200 hover:text-white transition-colors"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#0B2E36] hover:bg-rose-600/90 text-teal-100 hover:text-white transition-colors"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Sign Out</span>
@@ -136,10 +136,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           ) : (
             <Link
               to="/login"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-white transition-colors"
             >
               <LogIn className="w-3.5 h-3.5" />
-              Portal Login
+              <span className="hidden sm:inline">Portal Login</span>
+              <span className="sm:hidden">Login</span>
             </Link>
           )}
         </div>
@@ -147,9 +148,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <div className="flex flex-1">
         {/* Desktop Sidebar */}
-        <aside className="no-print hidden lg:flex w-64 shrink-0 bg-slate-900 text-slate-200 flex-col justify-between border-r border-slate-800">
+        <aside className="no-print hidden lg:flex w-64 shrink-0 bg-[#08242B] text-slate-200 flex-col justify-between border-r border-teal-900/50">
           <div className="p-4">
-            <div className="px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+            <div className="px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-teal-300/70">
               {user ? roleLabels[user.role] : 'PUBLIC ADMISSIONS'}
             </div>
             <nav className="mt-2 space-y-1">
@@ -161,14 +162,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     key={item.to}
                     to={item.to}
                     className={`relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
-                      isActive ? 'text-white' : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/60'
+                      isActive ? 'text-white' : 'text-teal-100/70 hover:text-white hover:bg-[#0D353E]'
                     }`}
                   >
                     {isActive && (
                       <motion.div
                         layoutId="sidebarActivePill"
                         transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                        className="absolute inset-0 bg-indigo-600 rounded-xl shadow-md shadow-indigo-950/50"
+                        className="absolute inset-0 bg-teal-600 rounded-xl shadow-md shadow-teal-950/60"
                       />
                     )}
                     <Icon className="w-4 h-4 relative z-10 shrink-0" />
@@ -180,9 +181,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
 
           {user && (
-            <div className="p-4 border-t border-slate-800">
-              <div className="flex items-center gap-3 px-2 py-2 rounded-xl bg-slate-800/60">
-                <div className="w-9 h-9 rounded-full bg-indigo-500/30 border border-indigo-400/40 flex items-center justify-center text-xs font-bold text-indigo-200">
+            <div className="p-4 border-t border-teal-900/60">
+              <div className="flex items-center gap-3 px-2 py-2 rounded-xl bg-[#0B2E36]">
+                <div className="w-9 h-9 rounded-full bg-teal-500/25 border border-teal-400/40 flex items-center justify-center text-xs font-bold text-teal-200 shrink-0">
                   {user.full_name
                     .split(' ')
                     .map((n) => n[0])
@@ -191,48 +192,68 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </div>
                 <div className="min-w-0">
                   <div className="text-xs font-semibold text-white truncate">{user.full_name}</div>
-                  <div className="text-[11px] text-slate-400 truncate">{user.email}</div>
+                  <div className="text-[11px] text-teal-200/70 truncate">{user.email}</div>
                 </div>
               </div>
             </div>
           )}
         </aside>
 
-        {/* Mobile Drawer */}
+        {/* Mobile Drawer Backdrop + Drawer */}
         <AnimatePresence>
           {mobileOpen && (
-            <motion.div
-              initial={{ opacity: 0, x: -260 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -260 }}
-              transition={{ type: 'spring', stiffness: 320, damping: 30 }}
-              className="no-print fixed inset-y-14 left-0 z-30 w-64 bg-slate-900 text-slate-200 p-4 border-r border-slate-800 lg:hidden shadow-2xl"
-            >
-              <nav className="space-y-1">
-                {navItems.map((item) => {
-                  const Icon = item.icon;
-                  const isActive = pathname === item.to;
-                  return (
-                    <Link
-                      key={item.to}
-                      to={item.to}
-                      onClick={() => setMobileOpen(false)}
-                      className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium ${
-                        isActive ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-800'
-                      }`}
-                    >
-                      <Icon className="w-4 h-4" />
-                      <span>{item.label}</span>
-                    </Link>
-                  );
-                })}
-              </nav>
-            </motion.div>
+            <>
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setMobileOpen(false)}
+                className="no-print fixed inset-0 top-14 z-20 bg-slate-950/50 backdrop-blur-[1px] lg:hidden"
+              />
+              <motion.div
+                initial={{ opacity: 0, x: -260 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -260 }}
+                transition={{ type: 'spring', stiffness: 320, damping: 30 }}
+                className="no-print fixed inset-y-14 left-0 z-30 w-64 bg-[#08242B] text-slate-200 p-4 border-r border-teal-900/60 lg:hidden shadow-2xl flex flex-col justify-between overflow-y-auto"
+              >
+                <div>
+                  <div className="px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-teal-300/70">
+                    {user ? roleLabels[user.role] : 'PUBLIC ADMISSIONS'}
+                  </div>
+                  <nav className="mt-2 space-y-1">
+                    {navItems.map((item) => {
+                      const Icon = item.icon;
+                      const isActive = pathname === item.to;
+                      return (
+                        <Link
+                          key={item.to}
+                          to={item.to}
+                          onClick={() => setMobileOpen(false)}
+                          className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium ${
+                            isActive ? 'bg-teal-600 text-white' : 'text-teal-100/80 hover:bg-[#0D353E]'
+                          }`}
+                        >
+                          <Icon className="w-4 h-4 shrink-0" />
+                          <span>{item.label}</span>
+                        </Link>
+                      );
+                    })}
+                  </nav>
+                </div>
+                {user && (
+                  <div className="pt-4 mt-4 border-t border-teal-900/60">
+                    <div className="text-xs font-semibold text-white truncate">{user.full_name}</div>
+                    <div className="text-[11px] text-teal-200/70 truncate">{user.email}</div>
+                  </div>
+                )}
+              </motion.div>
+            </>
           )}
         </AnimatePresence>
 
         {/* Main Workspace Content */}
-        <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+        <main className="flex-1 min-w-0 p-3 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
           {children}
         </main>
       </div>

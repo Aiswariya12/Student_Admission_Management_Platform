@@ -66,7 +66,7 @@ export function DataTable<TData>({
   const filteredCount = table.getFilteredRowModel().rows.length;
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+    <div className="bg-white rounded-2xl border border-teal-900/10 shadow-sm overflow-hidden">
       <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
           <h2 className="text-sm font-bold text-slate-900">{title}</h2>
@@ -82,7 +82,7 @@ export function DataTable<TData>({
               value={globalFilter ?? ''}
               onChange={(e) => table.setGlobalFilter(e.target.value)}
               placeholder={searchPlaceholder}
-              className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500"
             />
           </div>
         </div>
@@ -119,7 +119,7 @@ export function DataTable<TData>({
               </tr>
             ) : (
               table.getRowModel().rows.map((row) => (
-                <tr key={row.id} className="hover:bg-indigo-50/30 transition-colors">
+                <tr key={row.id} className="hover:bg-teal-50/40 transition-colors">
                   {row.getVisibleCells().map((cell) => (
                     <td key={cell.id} className="px-4 py-3 align-middle">
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
