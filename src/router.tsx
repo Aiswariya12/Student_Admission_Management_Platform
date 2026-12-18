@@ -74,7 +74,14 @@ const loginRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/login',
   beforeLoad: () => redirectIfAuthenticated(),
-  component: LoginPage,
+  component: () => <LoginPage initialMode="login" />,
+});
+
+const registerRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/register',
+  beforeLoad: () => redirectIfAuthenticated(),
+  component: () => <LoginPage initialMode="register" />,
 });
 
 const eligibilityRoute = createRoute({
@@ -142,6 +149,7 @@ const adminAuditRoute = createRoute({
 const routeTree = rootRoute.addChildren([
   indexRoute,
   loginRoute,
+  registerRoute,
   eligibilityRoute,
   applicantDashboardRoute,
   applicantApplyRoute,

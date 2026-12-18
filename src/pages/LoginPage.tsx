@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Lock, Mail, UserCheck, Shield, CheckCircle2, KeyRound, Eye, EyeOff } from 'lucide-react';
@@ -43,11 +43,11 @@ const DEMO_ACCOUNTS = [
   },
 ];
 
-export function LoginPage() {
+export function LoginPage({ initialMode = 'login' }: { initialMode?: 'login' | 'register' }) {
   const navigate = useNavigate();
-  const [mode, setMode] = useState<'login' | 'register' | 'otp'>('login');
-  const [email, setEmail] = useState('aarav.sharma2026@student.edu');
-  const [password, setPassword] = useState('EduAdmit@2026');
+  const [mode, setMode] = useState<'login' | 'register' | 'otp'>(initialMode);
+  const [email, setEmail] = useState(initialMode === 'register' ? '' : 'aarav.sharma2026@student.edu');
+  const [password, setPassword] = useState(initialMode === 'register' ? '' : 'EduAdmit@2026');
   const [showPassword, setShowPassword] = useState(false);
   const [fullName, setFullName] = useState('');
   const [dob, setDob] = useState('2008-05-15');
@@ -57,6 +57,16 @@ export function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    setMode(initialMode);
+    setError(null);
+    setFieldErrors({});
+    if (initialMode === 'register') {
+      setEmail('');
+      setPassword('');
+    }
+  }, [initialMode]);
 
   const routeAfterLogin = (user: AuthSessionUser) => {
     navigate({ to: getRoleHomePath(user.role) });
@@ -241,6 +251,7 @@ export function LoginPage() {
                   setMode('login');
                   setError(null);
                   setFieldErrors({});
+                  navigate({ to: '/login' });
                 }}
                 className={`px-3.5 py-1.5 rounded-lg transition-all ${
                   mode === 'login' ? 'glass-btn-primary shadow-sm' : 'text-slate-600 hover:text-blue-700'
@@ -256,6 +267,7 @@ export function LoginPage() {
                   setPassword('');
                   setError(null);
                   setFieldErrors({});
+                  navigate({ to: '/register' });
                 }}
                 className={`px-3.5 py-1.5 rounded-lg transition-all ${
                   mode === 'register' ? 'glass-btn-primary shadow-sm' : 'text-slate-600 hover:text-blue-700'

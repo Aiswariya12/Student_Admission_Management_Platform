@@ -144,7 +144,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           ) : (
             <Link
-              to="/login"
+              to="/register"
               className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold glass-btn-primary transition-transform active:scale-95"
             >
               <LogIn className="w-3.5 h-3.5" />
