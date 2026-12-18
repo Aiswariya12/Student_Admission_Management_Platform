@@ -33,6 +33,9 @@ export function PaymentAndOfferPage() {
   const profile = data?.profile;
   const activeAlloc = data?.allocations?.[0];
   const verifiedPayment = data?.payments?.find((p) => p.status === 'VERIFIED');
+  const pendingPayment = data?.payments?.find(
+    (p) => p.status === 'CREATED' && (!activeAlloc || p.alloc_id === activeAlloc.alloc_id)
+  );
 
   const handleConfirmSeat = async () => {
     if (!activeAlloc) return;
@@ -107,7 +110,7 @@ export function PaymentAndOfferPage() {
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#061E24] hover:bg-teal-700 text-white text-xs font-bold transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl glass-btn-primary text-xs font-bold transition-transform active:scale-95"
               >
                 <Printer className="w-4 h-4" /> Print Offer Letter &amp; QR ID
               </button>
@@ -123,22 +126,22 @@ export function PaymentAndOfferPage() {
       )}
 
       {!activeAlloc ? (
-        <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">
+        <div className="glass-panel rounded-2xl p-8 text-center text-sm text-slate-500">
           No seat has been allotted yet. Once the Admission Officer executes the merit engine and you are allotted
           a seat, your fee breakdown and offer letter will appear here.
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="no-print lg:col-span-5 bg-white rounded-2xl border border-teal-900/10 p-5 sm:p-6 shadow-sm space-y-4">
+          <div className="no-print lg:col-span-5 glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold text-slate-900">Allotted Seat &amp; Fee Breakdown</h2>
-              <span className="px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200 text-[11px] font-bold">
+              <span className="px-2.5 py-0.5 rounded-full glass-pill text-blue-700 text-[11px] font-bold">
                 Round {activeAlloc.round_no}
               </span>
             </div>
 
-            <div className="p-4 rounded-xl bg-teal-50/70 border border-teal-200/80 space-y-1">
-              <div className="text-[11px] font-bold uppercase text-teal-700">
+            <div className="p-4 rounded-xl bg-blue-50/70 border border-blue-200/80 space-y-1">
+              <div className="text-[11px] font-bold uppercase text-blue-700">
                 {activeAlloc.program_code} • {activeAlloc.status}
               </div>
               <div className="text-base font-extrabold text-slate-900">{activeAlloc.program_title}</div>
@@ -164,7 +167,7 @@ export function PaymentAndOfferPage() {
             </div>
 
             {verifiedPayment ? (
-              <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1.5 text-xs">
+              <div className="p-4 rounded-xl bg-emerald-50/85 border border-emerald-200 space-y-1.5 text-xs">
                 <div className="flex items-center gap-1.5 font-bold text-emerald-800">
                   <ShieldCheck className="w-4 h-4" /> Fee Payment Verified &amp; Seat Locked
                 </div>
@@ -176,12 +179,28 @@ export function PaymentAndOfferPage() {
                   Amount Paid: ₹{verifiedPayment.amount.toLocaleString('en-IN')}.00 ({verifiedPayment.status})
                 </div>
               </div>
+            ) : pendingPayment ? (
+              <button
+                type="button"
+                disabled={processing}
+                onClick={() =>
+                  setCheckoutOrder({
+                    gateway_order_id: pendingPayment.gateway_order_id,
+                    amount: pendingPayment.amount,
+                    alloc_id: pendingPayment.alloc_id,
+                  })
+                }
+                className="w-full py-3 rounded-xl glass-btn-primary text-xs font-bold flex items-center justify-center gap-2"
+              >
+                <CreditCard className="w-4 h-4" />
+                Resume Pending Razorpay Payment ({pendingPayment.gateway_order_id})
+              </button>
             ) : (
               <button
                 type="button"
                 disabled={processing || activeAlloc.status === 'WAITLISTED'}
                 onClick={handleConfirmSeat}
-                className="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm"
+                className="w-full py-3 rounded-xl glass-btn-primary disabled:opacity-50 text-xs font-bold flex items-center justify-center gap-2"
               >
                 <Lock className="w-4 h-4" />
                 {activeAlloc.status === 'WAITLISTED'
@@ -193,10 +212,10 @@ export function PaymentAndOfferPage() {
             )}
           </div>
 
-          <div className="lg:col-span-7 bg-white rounded-2xl border border-teal-900/10 p-5 sm:p-8 shadow-sm space-y-6">
-            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-4">
+          <div className="lg:col-span-7 glass-panel rounded-2xl p-5 sm:p-8 space-y-6">
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-blue-100 pb-4">
               <div>
-                <div className="text-[11px] font-bold uppercase tracking-widest text-teal-700">
+                <div className="text-[11px] font-bold uppercase tracking-widest text-blue-700">
                   BPUT • HI-TECH INSTITUTE OF TECHNOLOGY
                 </div>
                 <h2 className="text-xl font-extrabold text-slate-900 mt-1">
@@ -241,16 +260,16 @@ export function PaymentAndOfferPage() {
                 </div>
               </div>
 
-              <div className="sm:col-span-4 bg-[#061E24] text-white rounded-2xl p-4 flex flex-col items-center text-center shadow-lg border border-teal-800/50">
-                <div className="text-[10px] font-bold uppercase tracking-widest text-amber-400 mb-2">
+              <div className="sm:col-span-4 bg-gradient-to-br from-blue-700 via-blue-800 to-indigo-900 text-white rounded-2xl p-4 flex flex-col items-center text-center shadow-lg border border-blue-300/40">
+                <div className="text-[10px] font-bold uppercase tracking-widest text-sky-200 mb-2">
                   Digital Student ID
                 </div>
-                <div className="bg-white p-2 rounded-xl">
+                <div className="bg-white p-2 rounded-xl shadow-inner">
                   <QRCodeSVG value={qrPayload} size={108} level="M" />
                 </div>
                 <div className="mt-2.5 text-xs font-bold truncate max-w-full">{profile?.full_name}</div>
-                <div className="text-[10px] font-mono text-teal-200/75">{app?.application_no}</div>
-                <div className="mt-1 px-2 py-0.5 rounded bg-teal-500/20 text-teal-200 text-[10px] font-semibold">
+                <div className="text-[10px] font-mono text-blue-200/80">{app?.application_no}</div>
+                <div className="mt-1 px-2 py-0.5 rounded bg-white/15 text-white text-[10px] font-semibold">
                   {activeAlloc.program_code}
                 </div>
               </div>
@@ -267,26 +286,26 @@ export function PaymentAndOfferPage() {
               initial="initial"
               animate="animate"
               exit="exit"
-              className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4"
+              className="glass-panel bg-white/90 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <CreditCard className="w-5 h-5 text-teal-600" />
+                  <CreditCard className="w-5 h-5 text-blue-600" />
                   <h3 className="text-base font-bold text-slate-900">Razorpay Gateway Checkout</h3>
                 </div>
-                <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-600">
+                <span className="font-mono text-[11px] px-2 py-0.5 rounded glass-pill text-slate-600">
                   HMAC-SHA256
                 </span>
               </div>
 
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs">
+              <div className="p-4 rounded-2xl glass-pill space-y-1.5 text-xs">
                 <div className="flex justify-between">
                   <span className="text-slate-500">Order ID:</span>
                   <span className="font-mono font-bold text-slate-800">{checkoutOrder.gateway_order_id}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500">Payable Tuition:</span>
-                  <span className="font-mono font-extrabold text-teal-700 text-sm">
+                  <span className="font-mono font-extrabold text-blue-700 text-sm">
                     ₹{checkoutOrder.amount.toLocaleString('en-IN')}.00
                   </span>
                 </div>
@@ -302,7 +321,7 @@ export function PaymentAndOfferPage() {
                 <button
                   type="button"
                   onClick={() => setCheckoutOrder(null)}
-                  className="flex-1 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600"
+                  className="flex-1 py-2.5 rounded-xl glass-pill text-xs font-bold text-slate-600 hover:text-slate-900"
                 >
                   Cancel
                 </button>

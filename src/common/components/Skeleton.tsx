@@ -1,10 +1,10 @@
 export function SkeletonBox({ className = '' }: { className?: string }) {
   return (
     <div
-      className={`relative overflow-hidden rounded-xl bg-slate-200/80 ${className}`}
+      className={`relative overflow-hidden rounded-xl bg-blue-100/70 ${className}`}
       aria-hidden="true"
     >
-      <div className="absolute inset-0 -translate-x-full animate-[shimmer_1.4s_infinite] bg-gradient-to-r from-transparent via-white/60 to-transparent" />
+      <div className="absolute inset-0 -translate-x-full animate-[shimmer_1.4s_infinite] bg-gradient-to-r from-transparent via-white/80 to-transparent" />
     </div>
   );
 }
@@ -13,7 +13,7 @@ export function SkeletonKpiGrid({ count = 4 }: { count?: number }) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+        <div key={i} className="glass-card rounded-2xl p-5 space-y-3">
           <div className="flex items-center justify-between">
             <SkeletonBox className="h-3.5 w-28" />
             <SkeletonBox className="h-7 w-7 rounded-lg" />
@@ -28,8 +28,8 @@ export function SkeletonKpiGrid({ count = 4 }: { count?: number }) {
 
 export function SkeletonTable({ rows = 6, cols = 6 }: { rows?: number; cols?: number }) {
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div className="p-4 border-b border-slate-100 flex items-center justify-between gap-4">
+    <div className="glass-panel rounded-2xl overflow-hidden">
+      <div className="p-4 border-b border-blue-100/70 flex items-center justify-between gap-4">
         <SkeletonBox className="h-5 w-48" />
         <SkeletonBox className="h-8 w-56" />
       </div>
@@ -49,14 +49,14 @@ export function SkeletonTable({ rows = 6, cols = 6 }: { rows?: number; cols?: nu
 export function SkeletonDashboard() {
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-2xl border border-slate-200 p-5 flex items-center justify-between gap-4">
+      <div className="glass-panel rounded-2xl p-5 flex items-center justify-between gap-4">
         <div className="space-y-2">
           <SkeletonBox className="h-6 w-64" />
           <SkeletonBox className="h-3.5 w-44" />
         </div>
         <SkeletonBox className="h-9 w-48" />
       </div>
-      <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+      <div className="glass-panel rounded-2xl p-5 space-y-4">
         <SkeletonBox className="h-4 w-52" />
         <div className="grid grid-cols-2 sm:grid-cols-7 gap-3">
           {Array.from({ length: 7 }).map((_, i) => (

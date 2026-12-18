@@ -56,7 +56,7 @@ export function ApplicantDashboardPage() {
             {activeAlloc && (activeAlloc.status === 'OFFERED' || activeAlloc.status === 'CONFIRMED') && !paidPayment && (
               <Link
                 to="/applicant/payments"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white text-xs font-bold shadow-md shadow-emerald-500/30"
               >
                 SEAT ALLOTTED ({activeAlloc.program_code}) • Accept &amp; Pay Fee
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -65,7 +65,7 @@ export function ApplicantDashboardPage() {
             {paidPayment && (
               <Link
                 to="/applicant/payments"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl glass-btn-primary text-xs font-bold"
               >
                 Download Offer Letter &amp; QR ID
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -74,7 +74,7 @@ export function ApplicantDashboardPage() {
             {(!app || app.status === 'DRAFT' || app.status === 'QUERY_RAISED') && (
               <Link
                 to="/applicant/apply"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl glass-btn-primary text-xs font-bold"
               >
                 {app?.status === 'QUERY_RAISED' ? 'Resolve Document Query' : 'Continue 4-Step Application'}
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -85,7 +85,7 @@ export function ApplicantDashboardPage() {
       />
 
       {queryDocs.length > 0 && (
-        <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 flex items-start gap-3">
+        <div className="rounded-2xl bg-amber-50/85 backdrop-blur-md border border-amber-200 p-4 flex items-start gap-3 shadow-sm">
           <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
           <div className="text-xs text-amber-900 space-y-1">
             <div className="font-bold">Action Required: Faculty Verifier raised a document re-upload query</div>
@@ -118,7 +118,7 @@ export function ApplicantDashboardPage() {
           value={app?.merit_rank ? `#${app.merit_rank}` : 'Pending'}
           sub={`Composite Score: ${app?.composite_score ?? 'Awaiting Merit Run'}`}
           icon={Award}
-          accent="teal"
+          accent="blue"
         />
         <KpiCard
           label="Allotted Program"
@@ -136,7 +136,7 @@ export function ApplicantDashboardPage() {
               : 'Pending / Under Scrutiny'
           }
           icon={FileCheck2}
-          accent="slate"
+          accent="violet"
         />
         <KpiCard
           label="Seat Lock Window"
@@ -154,48 +154,48 @@ export function ApplicantDashboardPage() {
               title="Academic Credentials & Merit Score Profile"
               subtitle="Comparison across your Class X, Class XII, Core PCM, Entrance Percentile & Composite Score"
               items={[
-                { label: `Class X (${data.profile.board_x_name})`, value: data.profile.board_x_pct, color: '#475569' },
-                { label: `Class XII (${data.profile.board_xii_name})`, value: data.profile.board_xii_pct, color: '#0891B2' },
-                { label: `Class XII Core (${data.profile.stream})`, value: data.profile.board_xii_core_pct, color: '#0D9488' },
-                { label: `${data.profile.entrance_exam}`, value: data.profile.entrance_pct, hint: '%ile', color: '#D97706' },
+                { label: `Class X (${data.profile.board_x_name})`, value: data.profile.board_x_pct, color: '#2563EB' },
+                { label: `Class XII (${data.profile.board_xii_name})`, value: data.profile.board_xii_pct, color: '#0EA5E9' },
+                { label: `Class XII Core (${data.profile.stream})`, value: data.profile.board_xii_core_pct, color: '#7C3AED' },
+                { label: `${data.profile.entrance_exam}`, value: data.profile.entrance_pct, hint: '%ile', color: '#F59E0B' },
                 ...(app?.composite_score !== null && app?.composite_score !== undefined
-                  ? [{ label: 'Composite Merit Score', value: app.composite_score, hint: 'pts', color: '#059669' }]
+                  ? [{ label: 'Composite Merit Score', value: app.composite_score, hint: 'pts', color: '#10B981' }]
                   : []),
               ]}
             />
           )}
 
           {data?.profile && (
-            <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div className="glass-panel rounded-2xl p-5">
               <h3 className="text-sm font-bold text-slate-900 mb-3">Applicant Profile Summary</h3>
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
-                <div className="p-2.5 rounded-xl bg-slate-50">
+                <div className="p-2.5 rounded-xl glass-pill">
                   <div className="text-[10px] uppercase text-slate-400 font-bold">DOB / Gender</div>
                   <div className="font-semibold text-slate-800 mt-0.5">
                     {data.profile.dob} • {data.profile.gender}
                   </div>
                 </div>
-                <div className="p-2.5 rounded-xl bg-slate-50">
+                <div className="p-2.5 rounded-xl glass-pill">
                   <div className="text-[10px] uppercase text-slate-400 font-bold">Phone / Guardian</div>
                   <div className="font-semibold text-slate-800 mt-0.5 truncate">
                     {data.profile.phone || '—'} • {data.profile.guardian_name || '—'}
                   </div>
                 </div>
-                <div className="p-2.5 rounded-xl bg-slate-50">
+                <div className="p-2.5 rounded-xl glass-pill">
                   <div className="text-[10px] uppercase text-slate-400 font-bold">Category</div>
                   <div className="font-semibold text-slate-800 mt-0.5">{data.profile.category}</div>
                 </div>
-                <div className="p-2.5 rounded-xl bg-slate-50">
+                <div className="p-2.5 rounded-xl glass-pill">
                   <div className="text-[10px] uppercase text-slate-400 font-bold">Address</div>
                   <div className="font-semibold text-slate-800 mt-0.5 truncate">
                     {data.profile.address || '—'}
                   </div>
                 </div>
-                <div className="p-2.5 rounded-xl bg-slate-50">
+                <div className="p-2.5 rounded-xl glass-pill">
                   <div className="text-[10px] uppercase text-slate-400 font-bold">Class X ({data.profile.board_x_name})</div>
                   <div className="font-mono font-bold text-slate-900 mt-0.5">{data.profile.board_x_pct}%</div>
                 </div>
-                <div className="p-2.5 rounded-xl bg-slate-50">
+                <div className="p-2.5 rounded-xl glass-pill">
                   <div className="text-[10px] uppercase text-slate-400 font-bold">
                     Class XII ({data.profile.board_xii_name} • {data.profile.stream})
                   </div>
@@ -203,15 +203,15 @@ export function ApplicantDashboardPage() {
                     {data.profile.board_xii_pct}% (Core: {data.profile.board_xii_core_pct}%)
                   </div>
                 </div>
-                <div className="p-2.5 rounded-xl bg-slate-50">
+                <div className="p-2.5 rounded-xl glass-pill">
                   <div className="text-[10px] uppercase text-slate-400 font-bold">{data.profile.entrance_exam}</div>
-                  <div className="font-mono font-bold text-teal-700 mt-0.5">
+                  <div className="font-mono font-bold text-blue-700 mt-0.5">
                     {data.profile.entrance_pct}%ile
                     {data.profile.entrance_roll_no ? ` • Roll ${data.profile.entrance_roll_no}` : ''}
                     {data.profile.all_india_rank ? ` • AIR #${data.profile.all_india_rank}` : ''}
                   </div>
                 </div>
-                <div className="p-2.5 rounded-xl bg-slate-50">
+                <div className="p-2.5 rounded-xl glass-pill">
                   <div className="text-[10px] uppercase text-slate-400 font-bold">DPDP Consent</div>
                   <div className="font-semibold text-slate-800 mt-0.5">
                     {data.profile.dpdp_consent ? 'Accepted' : 'Pending'}
@@ -222,7 +222,7 @@ export function ApplicantDashboardPage() {
             </div>
           )}
 
-          <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div className="glass-panel rounded-2xl p-5">
             <h3 className="text-sm font-bold text-slate-900 mb-3">Program Preferences &amp; Allotment Status</h3>
           {app ? (
             <div className="overflow-x-auto">
@@ -263,7 +263,7 @@ export function ApplicantDashboardPage() {
           ) : (
             <div className="py-6 text-center text-xs text-slate-500">
               No application draft created yet.{' '}
-              <Link to="/applicant/apply" className="text-teal-700 font-bold underline">
+              <Link to="/applicant/apply" className="text-blue-700 font-bold underline">
                 Start Application
               </Link>
             </div>
@@ -271,18 +271,18 @@ export function ApplicantDashboardPage() {
           </div>
         </div>
 
-        <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col justify-between">
+        <div className="lg:col-span-5 glass-panel rounded-2xl overflow-hidden flex flex-col justify-between">
           <div className="p-5">
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-sm font-bold text-slate-900">Recent System Notifications</h3>
-              <Bell className="w-4 h-4 text-teal-600" />
+              <Bell className="w-4 h-4 text-blue-600" />
             </div>
             <div className="space-y-2.5">
               {pagedNotifs.items.length === 0 ? (
                 <div className="text-xs text-slate-400 py-4 text-center">No notifications yet.</div>
               ) : (
                 pagedNotifs.items.map((n) => (
-                  <div key={n.notif_id} className="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+                  <div key={n.notif_id} className="p-3 rounded-xl glass-pill">
                     <div className="flex items-center justify-between gap-2">
                       <div className="text-xs font-bold text-slate-800">{n.subject}</div>
                       <span className="text-[10px] font-mono text-slate-400 shrink-0">

@@ -141,8 +141,8 @@ export function EligibilityCheckerPage() {
         label: p.code,
         subLabel: p.eligible ? 'Eligible' : 'Below Cutoff',
         values: [
-          { key: 'eff', label: 'Min Qualifying %', value: p.effective_cutoff_pct, color: '#0D9488' },
-          { key: 'prev', label: 'Prev Year Cutoff %', value: p.prev_year_cutoff, color: '#0891B2' },
+          { key: 'eff', label: 'Min Qualifying %', value: p.effective_cutoff_pct, color: '#2563EB' },
+          { key: 'prev', label: 'Prev Year Cutoff %', value: p.prev_year_cutoff, color: '#7C3AED' },
         ],
       })),
     [filteredPrograms]
@@ -160,14 +160,14 @@ export function EligibilityCheckerPage() {
         title="Program Eligibility Checker & Category Seat Matrix"
         subtitle="Inspect live statutory reservation seats (vacant/allocated) and preview your composite merit score"
         badge={
-          <span className="px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 text-xs font-bold border border-teal-200">
+          <span className="px-3 py-1 rounded-full glass-pill text-emerald-700 text-xs font-bold border-emerald-200/80">
             {eligibleCount} Eligible
           </span>
         }
         actions={
           <Link
             to="/applicant/apply"
-            className="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm"
+            className="inline-flex items-center justify-center px-4 py-2 rounded-xl glass-btn-primary text-xs font-bold transition-transform active:scale-95"
           >
             Start 4-Step Application
           </Link>
@@ -176,7 +176,7 @@ export function EligibilityCheckerPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-4 space-y-4">
-          <div className="bg-white rounded-2xl border border-teal-900/10 p-4 sm:p-5 shadow-sm space-y-4">
+          <div className="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold text-slate-900">Enter Academic Profile</h2>
               <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-bold">
@@ -195,8 +195,8 @@ export function EligibilityCheckerPage() {
                 max={100}
                 value={xiiPct}
                 onChange={(e) => setXiiPct(Number(e.target.value))}
-                className={`w-full px-3 py-2 rounded-xl border text-sm font-mono ${
-                  xiiError ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                className={`w-full px-3 py-2 rounded-xl glass-input text-sm font-mono ${
+                  xiiError ? 'border-rose-400 bg-rose-50/60' : ''
                 }`}
               />
               {xiiError && <p className="text-[11px] font-semibold text-rose-600 mt-1">{xiiError}</p>}
@@ -213,8 +213,8 @@ export function EligibilityCheckerPage() {
                 max={100}
                 value={entrancePct}
                 onChange={(e) => setEntrancePct(Number(e.target.value))}
-                className={`w-full px-3 py-2 rounded-xl border text-sm font-mono ${
-                  entranceError ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                className={`w-full px-3 py-2 rounded-xl glass-input text-sm font-mono ${
+                  entranceError ? 'border-rose-400 bg-rose-50/60' : ''
                 }`}
               />
               {entranceError && (
@@ -229,7 +229,7 @@ export function EligibilityCheckerPage() {
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as CategoryType)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"
+                className="w-full px-3 py-2 rounded-xl glass-input text-sm"
               >
                 {Object.entries(CATEGORY_LABELS).map(([k, lbl]) => (
                   <option key={k} value={k}>
@@ -241,14 +241,14 @@ export function EligibilityCheckerPage() {
 
             <motion.div
               layout
-              className="rounded-2xl bg-gradient-to-br from-teal-700 via-[#0B2E36] to-[#061E24] text-white p-4 space-y-1 shadow-md"
+              className="rounded-2xl bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-700 text-white p-4 space-y-1 shadow-lg shadow-blue-500/25 border border-blue-300/40"
             >
-              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-teal-200">
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-sky-100">
                 <Calculator className="w-3.5 h-3.5" />
                 Predicted Composite Merit Score
               </div>
               <div className="text-3xl font-extrabold font-mono">{predictedScore} / 100</div>
-              <div className="text-[11px] text-teal-100/80 font-mono">
+              <div className="text-[11px] text-blue-100/90 font-mono">
                 Formula: ({data?.cycle.weight_xii ?? 0.4} × {validXii}) + ({data?.cycle.weight_entrance ?? 0.6}{' '}
                 × {validEnt})
               </div>
@@ -285,10 +285,10 @@ export function EligibilityCheckerPage() {
             data={cutoffChartData}
             maxVal={100}
             valueSuffix="%"
-            referenceLine={{ value: validXii, label: `Your Class XII (${validXii}%)`, color: '#D97706' }}
+            referenceLine={{ value: validXii, label: `Your Class XII (${validXii}%)`, color: '#F59E0B' }}
           />
 
-          <div className="bg-white rounded-2xl border border-teal-900/10 p-4 sm:p-5 shadow-sm">
+          <div className="glass-panel rounded-2xl p-4 sm:p-5">
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-sm font-bold text-slate-900">
                 Mandatory Document Checklist (Max File Size 2 MB • PDF/JPEG/PNG)
@@ -297,9 +297,9 @@ export function EligibilityCheckerPage() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {Object.entries(DOC_TYPE_LABELS).map(([k, label]) => (
-                <div key={k} className="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div key={k} className="p-3 rounded-xl glass-pill">
                   <div className="text-xs font-bold text-slate-800">{label}</div>
-                  <div className="text-[11px] text-teal-700 font-semibold mt-1">
+                  <div className="text-[11px] text-blue-700 font-semibold mt-1">
                     {k === 'CATEGORY_CERTIFICATE' ? 'Conditional (OBC/SC/ST/EWS)' : 'Mandatory'}
                   </div>
                 </div>

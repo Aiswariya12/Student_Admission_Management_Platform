@@ -124,7 +124,7 @@ export function VerifierWorkbenchPage() {
                   setQueuePage(0);
                 }}
                 placeholder="Search candidate or EDU-2026..."
-                className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-xs"
+                className="w-full pl-9 pr-3 py-2 rounded-xl glass-input text-xs"
               />
             </div>
           </div>
@@ -134,7 +134,7 @@ export function VerifierWorkbenchPage() {
       {feedback && <AlertBanner type={feedback.type} message={feedback.msg} />}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <div className="lg:col-span-3 bg-white rounded-2xl border border-teal-900/10 shadow-sm overflow-hidden">
+        <div className="lg:col-span-3 glass-panel rounded-2xl overflow-hidden">
           <div className="p-3 space-y-2 max-h-[300px] lg:max-h-none overflow-y-auto">
             <div className="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
               Queue ({filteredQueue.length})
@@ -154,12 +154,12 @@ export function VerifierWorkbenchPage() {
                     }}
                     className={`w-full text-left p-3 rounded-xl border transition-all ${
                       isSelected
-                        ? 'bg-teal-50 border-teal-500 shadow-sm'
-                        : 'bg-white border-slate-100 hover:bg-slate-50'
+                        ? 'bg-blue-50/90 border-blue-400 shadow-sm'
+                        : 'bg-white/60 border-white/80 hover:bg-white/90'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1">
-                      <span className="font-mono text-[11px] font-bold text-teal-800">
+                      <span className="font-mono text-[11px] font-bold text-blue-700">
                         {app.application_no}
                       </span>
                       <StatusBadge status={app.status} />
@@ -181,27 +181,27 @@ export function VerifierWorkbenchPage() {
           />
         </div>
 
-        <div className="lg:col-span-5 bg-white rounded-2xl border border-teal-900/10 p-4 shadow-sm space-y-3">
+        <div className="lg:col-span-5 glass-panel rounded-2xl p-4 space-y-3">
           {activeDoc ? (
             <>
-              <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div className="flex items-center justify-between gap-2 border-b border-blue-100/80 pb-3">
                 <div className="min-w-0">
                   <div className="text-xs font-bold text-slate-900 truncate">{activeDoc.file_name}</div>
                   <div className="text-[10px] font-mono text-slate-400 truncate">
                     SHA-256: {activeDoc.sha256_hash.slice(0, 28)}...
                   </div>
                 </div>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-mono font-bold shrink-0">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50/90 text-emerald-700 text-[10px] font-mono font-bold shrink-0">
                   <ShieldCheck className="w-3 h-3" /> {activeDoc.mime_type}
                 </span>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-slate-50 overflow-hidden min-h-[260px] sm:min-h-[380px] flex items-center justify-center">
+              <div className="rounded-xl border border-blue-100 bg-white/60 overflow-hidden min-h-[260px] sm:min-h-[380px] flex items-center justify-center">
                 {activeDoc.mime_type === 'application/pdf' && !activeDoc.file_url.includes('preview-sample') ? (
                   <object data={activeDoc.file_url} type="application/pdf" className="w-full h-[320px] sm:h-[420px]">
                     <div className="p-6 text-xs text-slate-500 text-center">
                       PDF uploaded ({activeDoc.file_name}).{' '}
-                      <a href={activeDoc.file_url} target="_blank" rel="noreferrer" className="text-teal-700 underline">
+                      <a href={activeDoc.file_url} target="_blank" rel="noreferrer" className="text-blue-700 underline">
                         Open PDF
                       </a>
                     </div>
@@ -222,10 +222,10 @@ export function VerifierWorkbenchPage() {
           )}
         </div>
 
-        <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4">
+        <div className="lg:col-span-4 glass-panel rounded-2xl p-4 space-y-4">
           {activeApp ? (
             <>
-              <div className="border-b border-slate-100 pb-3">
+              <div className="border-b border-blue-100/80 pb-3">
                 <h2 className="text-sm font-bold text-slate-900">Claim vs. Document Check</h2>
                 <p className="text-[11px] text-slate-500">
                   {activeApp.full_name} • <span className="font-mono">{activeApp.email}</span>
@@ -233,21 +233,21 @@ export function VerifierWorkbenchPage() {
               </div>
 
               <div className="space-y-2 text-xs">
-                <div className="flex justify-between p-2.5 rounded-xl bg-slate-50">
+                <div className="flex justify-between p-2.5 rounded-xl glass-pill">
                   <span className="text-slate-500">Claimed Class X %</span>
                   <span className="font-mono font-bold text-slate-800">{activeApp.board_x_pct}%</span>
                 </div>
-                <div className="flex justify-between p-2.5 rounded-xl bg-slate-50">
+                <div className="flex justify-between p-2.5 rounded-xl glass-pill">
                   <span className="text-slate-500">Claimed Class XII %</span>
                   <span className="font-mono font-bold text-emerald-700">{activeApp.board_xii_pct}%</span>
                 </div>
-                <div className="flex justify-between p-2.5 rounded-xl bg-slate-50">
+                <div className="flex justify-between p-2.5 rounded-xl glass-pill">
                   <span className="text-slate-500">Claimed PCM Core %</span>
                   <span className="font-mono font-bold text-emerald-700">{activeApp.board_xii_core_pct}%</span>
                 </div>
-                <div className="flex justify-between p-2.5 rounded-xl bg-slate-50">
+                <div className="flex justify-between p-2.5 rounded-xl glass-pill">
                   <span className="text-slate-500">Entrance Percentile</span>
-                  <span className="font-mono font-bold text-teal-700">{activeApp.entrance_pct} %ile</span>
+                  <span className="font-mono font-bold text-blue-700">{activeApp.entrance_pct} %ile</span>
                 </div>
                 {activeDoc?.verifier_remarks && (
                   <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
@@ -268,8 +268,8 @@ export function VerifierWorkbenchPage() {
                       onClick={() => setSelectedDocId(doc.doc_id)}
                       className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs border transition-colors ${
                         activeDoc?.doc_id === doc.doc_id
-                          ? 'bg-teal-50 border-teal-400 font-bold text-teal-900'
-                          : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                          ? 'bg-blue-50/90 border-blue-400 font-bold text-blue-900 shadow-sm'
+                          : 'bg-white/60 border-white/80 text-slate-700 hover:bg-white/90'
                       }`}
                     >
                       <span className="flex items-center gap-1.5 truncate">

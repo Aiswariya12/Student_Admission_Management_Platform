@@ -39,8 +39,8 @@ export function Pagination({
   })();
 
   return (
-    <div className="px-4 py-3 border-t border-slate-100 bg-slate-50/70 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-      <div className="flex items-center gap-3 text-slate-600">
+    <div className="px-4 py-3 border-t border-blue-100/80 bg-blue-50/40 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+      <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 text-slate-600">
         <span>
           Showing <strong className="font-mono text-slate-900">{startItem}</strong>–
           <strong className="font-mono text-slate-900">{endItem}</strong> of{' '}
@@ -55,7 +55,7 @@ export function Pagination({
                 onPageSizeChange(Number(e.target.value));
                 onPageChange(0);
               }}
-              className="px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500"
+              className="px-2 py-1 rounded-lg glass-input text-xs font-semibold text-slate-800"
             >
               {pageSizeOptions.map((opt) => (
                 <option key={opt} value={opt}>
@@ -67,13 +67,13 @@ export function Pagination({
         )}
       </div>
 
-      <div className="flex items-center gap-1">
+      <div className="flex flex-wrap items-center justify-center gap-1">
         <button
           type="button"
           disabled={safePage === 0}
           onClick={() => onPageChange(0)}
           aria-label="First page"
-          className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition-colors"
+          className="p-1.5 rounded-lg glass-pill text-slate-600 hover:text-blue-700 disabled:opacity-40 disabled:pointer-events-none transition-colors"
         >
           <ChevronsLeft className="w-3.5 h-3.5" />
         </button>
@@ -82,7 +82,7 @@ export function Pagination({
           disabled={safePage === 0}
           onClick={() => onPageChange(safePage - 1)}
           aria-label="Previous page"
-          className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition-colors"
+          className="p-1.5 rounded-lg glass-pill text-slate-600 hover:text-blue-700 disabled:opacity-40 disabled:pointer-events-none transition-colors"
         >
           <ChevronLeft className="w-3.5 h-3.5" />
         </button>
@@ -99,8 +99,8 @@ export function Pagination({
               onClick={() => onPageChange(p)}
               className={`min-w-[28px] h-7 px-2 rounded-lg text-xs font-bold transition-all ${
                 p === safePage
-                  ? 'bg-teal-600 text-white shadow-sm shadow-teal-200'
-                  : 'bg-white border border-slate-200 text-slate-700 hover:bg-teal-50'
+                  ? 'glass-btn-primary'
+                  : 'glass-pill text-slate-700 hover:text-blue-700'
               }`}
             >
               {p + 1}
@@ -113,7 +113,7 @@ export function Pagination({
           disabled={safePage >= totalPages - 1}
           onClick={() => onPageChange(safePage + 1)}
           aria-label="Next page"
-          className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition-colors"
+          className="p-1.5 rounded-lg glass-pill text-slate-600 hover:text-blue-700 disabled:opacity-40 disabled:pointer-events-none transition-colors"
         >
           <ChevronRight className="w-3.5 h-3.5" />
         </button>
@@ -122,7 +122,7 @@ export function Pagination({
           disabled={safePage >= totalPages - 1}
           onClick={() => onPageChange(totalPages - 1)}
           aria-label="Last page"
-          className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition-colors"
+          className="p-1.5 rounded-lg glass-pill text-slate-600 hover:text-blue-700 disabled:opacity-40 disabled:pointer-events-none transition-colors"
         >
           <ChevronsRight className="w-3.5 h-3.5" />
         </button>

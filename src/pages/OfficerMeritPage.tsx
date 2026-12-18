@@ -76,15 +76,19 @@ export function OfficerMeritPage() {
   };
 
   const handleDownloadCsv = async () => {
-    const csv = await apiFetch<string>('/api/v1/officer/export/csv');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'eduadmit_merit_roster_2026.csv';
-    a.click();
-    URL.revokeObjectURL(url);
-    toast.success('Merit roster CSV downloaded.');
+    try {
+      const csv = await apiFetch<string>('/api/v1/officer/export/csv');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'eduadmit_merit_roster_2026.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success('Merit roster CSV downloaded.');
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : 'Failed to export CSV.');
+    }
   };
 
   const filteredLedger = useMemo(
@@ -113,7 +117,7 @@ export function OfficerMeritPage() {
       columnHelper.accessor('category', {
         header: 'Cat',
         cell: (info) => (
-          <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-[10px] font-bold">
+          <span className="px-2 py-0.5 rounded-full glass-pill text-slate-700 font-mono text-[10px] font-bold">
             {info.getValue()}
           </span>
         ),
@@ -129,7 +133,7 @@ export function OfficerMeritPage() {
       columnHelper.accessor('composite_score', {
         header: 'Merit Score',
         cell: (info) => (
-          <span className="font-mono text-xs font-extrabold text-teal-700">
+          <span className="font-mono text-xs font-extrabold text-blue-700">
             {info.getValue() ?? '—'}
           </span>
         ),
@@ -189,17 +193,17 @@ export function OfficerMeritPage() {
             <select
               value={roundNo}
               onChange={(e) => setRoundNo(Number(e.target.value))}
-              className="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700"
+              className="px-3 py-2 rounded-xl glass-input text-xs font-bold text-slate-700"
             >
               <option value={1}>Counseling Round 1</option>
               <option value={2}>Counseling Round 2</option>
             </select>
-            <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-teal-50/70 border border-teal-200 text-xs font-medium text-slate-700 cursor-pointer">
+            <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl glass-pill text-xs font-medium text-slate-700 cursor-pointer">
               <input
                 type="checkbox"
                 checked={convertSeats}
                 onChange={(e) => setConvertSeats(e.target.checked)}
-                className="rounded accent-teal-600"
+                className="rounded accent-blue-600"
               />
               Convert Unfilled Quota Seats
             </label>
@@ -207,14 +211,14 @@ export function OfficerMeritPage() {
               type="button"
               disabled={running}
               onClick={handlePromoteWaitlist}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-teal-50 text-xs font-bold text-slate-700"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl glass-pill text-xs font-bold text-slate-700 hover:text-blue-700 transition-colors"
             >
               <RefreshCw className="w-3.5 h-3.5" /> Promote Waitlist (72h SLA)
             </button>
             <button
               type="button"
               onClick={handleDownloadCsv}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-teal-50 text-xs font-bold text-slate-700"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl glass-pill text-xs font-bold text-slate-700 hover:text-blue-700 transition-colors"
             >
               <Download className="w-3.5 h-3.5" /> Export BOM CSV
             </button>
@@ -222,7 +226,7 @@ export function OfficerMeritPage() {
               type="button"
               disabled={running}
               onClick={handleRunMerit}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl glass-btn-primary text-xs font-bold transition-transform active:scale-95"
             >
               <Play className="w-3.5 h-3.5" /> {running ? 'Executing...' : `Execute Merit Engine (R${roundNo})`}
             </button>
@@ -241,8 +245,8 @@ export function OfficerMeritPage() {
           animate="animate"
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
         >
-          <KpiCard label="Verified Eligible Pool" value={data?.summary.verified_pool ?? 0} icon={Users} accent="slate" />
-          <KpiCard label="Sanctioned Seats (All)" value={data?.summary.sanctioned_seats ?? 690} icon={Layers} accent="teal" />
+          <KpiCard label="Verified Eligible Pool" value={data?.summary.verified_pool ?? 0} icon={Users} accent="blue" />
+          <KpiCard label="Sanctioned Seats (All)" value={data?.summary.sanctioned_seats ?? 690} icon={Layers} accent="violet" />
           <KpiCard label="Seats Allotted" value={data?.summary.seats_allotted ?? 0} icon={Award} accent="emerald" />
           <KpiCard label="Waitlisted Pool" value={data?.summary.waitlisted_pool ?? 0} icon={Clock} accent="amber" />
         </motion.div>
@@ -255,11 +259,11 @@ export function OfficerMeritPage() {
           centerLabel="Total Pool"
           centerValue={data?.ledger?.length ?? 0}
           segments={[
-            { label: 'Enrolled', value: statusCounts.enrolled, color: '#059669' },
-            { label: 'Seat Allotted', value: statusCounts.allotted, color: '#0D9488' },
-            { label: 'Verified (Eligible)', value: statusCounts.verified, color: '#0891B2' },
-            { label: 'Waitlisted', value: statusCounts.waitlisted, color: '#D97706' },
-            { label: 'Pending / Verification', value: statusCounts.pending, color: '#64748B' },
+            { label: 'Enrolled', value: statusCounts.enrolled, color: '#10B981' },
+            { label: 'Seat Allotted', value: statusCounts.allotted, color: '#2563EB' },
+            { label: 'Verified (Eligible)', value: statusCounts.verified, color: '#0EA5E9' },
+            { label: 'Waitlisted', value: statusCounts.waitlisted, color: '#F59E0B' },
+            { label: 'Pending / Verification', value: statusCounts.pending, color: '#7C3AED' },
           ]}
         />
       )}

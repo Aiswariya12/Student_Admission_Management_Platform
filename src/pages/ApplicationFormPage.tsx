@@ -44,11 +44,14 @@ export function ApplicationFormPage() {
   });
 
   const programs = progData?.programs ?? [];
-  const isLocked = Boolean(
+  const isDocsLocked = Boolean(
     dash?.application?.status &&
-      !['DRAFT', 'QUERY_RAISED', 'DOC_PENDING', 'SUBMITTED'].includes(dash.application.status)
+      ['VERIFIED', 'SEAT_ALLOTTED', 'WAITLISTED', 'ENROLLED', 'REJECTED'].includes(dash.application.status)
   );
-  const isFinalSubmitted = dash?.application?.status === 'SUBMITTED' || isLocked;
+  const isFinalSubmitted = Boolean(
+    dash?.application?.status &&
+      !['DRAFT', 'QUERY_RAISED'].includes(dash.application.status)
+  );
 
   const form = useForm({
     defaultValues: {
@@ -204,6 +207,12 @@ export function ApplicationFormPage() {
 
     let appId = dash?.application?.app_id;
     if (!appId) {
+      if (!validateFormValues(form.state.values, false)) {
+        const msg = 'Please complete required personal/academic fields (Step 1 & 2) before uploading documents.';
+        setFeedback({ type: 'err', msg });
+        toast.error(msg);
+        return;
+      }
       try {
         const draftRes = await apiFetch<{ application: { app_id: number } }>('/api/v1/applications', {
           method: 'POST',
@@ -266,7 +275,7 @@ export function ApplicationFormPage() {
             type="button"
             disabled={isFinalSubmitted}
             onClick={() => saveApplication('DRAFT')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 text-xs font-bold text-slate-700"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl glass-pill hover:text-blue-700 disabled:opacity-40 text-xs font-bold text-slate-700"
           >
             <Save className="w-3.5 h-3.5" /> Save Draft
           </button>
@@ -284,10 +293,10 @@ export function ApplicationFormPage() {
             key={s.num}
             type="button"
             onClick={() => setStep(s.num)}
-            className={`px-3 py-2.5 rounded-xl text-xs font-bold border transition-all ${
+            className={`px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
               step === s.num
-                ? 'bg-teal-600 border-teal-600 text-white shadow-sm'
-                : 'bg-white border-slate-200 text-slate-600 hover:bg-teal-50'
+                ? 'glass-btn-primary'
+                : 'glass-pill text-slate-600 hover:text-blue-700'
             }`}
           >
             {s.label}
@@ -302,7 +311,7 @@ export function ApplicationFormPage() {
           e.preventDefault();
           form.handleSubmit();
         }}
-        className="bg-white rounded-2xl border border-teal-900/10 p-4 sm:p-6 shadow-sm"
+        className="glass-panel rounded-2xl p-4 sm:p-6"
       >
         <AnimatePresence mode="wait">
           {step === 1 && (
@@ -629,8 +638,8 @@ export function ApplicationFormPage() {
                 {(['pref1_prog_id', 'pref2_prog_id', 'pref3_prog_id'] as const).map((prefKey, idx) => (
                   <form.Field key={prefKey} name={prefKey}>
                     {(field) => (
-                      <div className="p-3 rounded-xl bg-teal-50/60 border border-teal-100">
-                        <label className="block text-[11px] font-bold uppercase text-teal-800 mb-1">
+                      <div className="p-3 rounded-xl glass-pill border-blue-200/70">
+                        <label className="block text-[11px] font-bold uppercase text-blue-700 mb-1">
                           Preference #{idx + 1} {idx === 0 ? '(Top Choice)' : '(Optional)'}
                         </label>
                         <select
@@ -686,7 +695,7 @@ export function ApplicationFormPage() {
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <FileText className="w-4 h-4 text-teal-600 shrink-0" />
+                          <FileText className="w-4 h-4 text-blue-600 shrink-0" />
                           <div className="text-xs font-bold text-slate-900">{DOC_TYPE_LABELS[dt]}</div>
                         </div>
                         {uploaded && <StatusBadge status={uploaded.verify_status} />}
@@ -709,7 +718,7 @@ export function ApplicationFormPage() {
                         </div>
                       )}
 
-                      {canReupload && !isLocked && (
+                      {canReupload && !isDocsLocked && (
                         <label className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 cursor-pointer text-xs font-semibold text-slate-700">
                           <Upload className="w-3.5 h-3.5" />
                           {uploadingType === dt ? 'Checking Binary...' : uploaded ? 'Replace File' : 'Upload File'}
@@ -825,7 +834,7 @@ export function ApplicationFormPage() {
             type="button"
             disabled={step === 4}
             onClick={() => setStep((s) => Math.min(4, s + 1))}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#061E24] hover:bg-teal-700 text-white text-xs font-semibold disabled:opacity-40 transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl glass-btn-primary text-xs font-semibold disabled:opacity-40 transition-colors"
           >
             Next Step <ArrowRight className="w-3.5 h-3.5" />
           </button>

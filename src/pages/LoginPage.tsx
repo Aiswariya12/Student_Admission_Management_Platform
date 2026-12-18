@@ -21,25 +21,25 @@ const DEMO_ACCOUNTS = [
     role: 'APPLICANT',
     label: 'Applicant (Aarav Sharma)',
     email: 'aarav.sharma2026@student.edu',
-    color: 'bg-teal-600 text-white',
+    color: 'glass-btn-primary text-white',
   },
   {
     role: 'DOC_VERIFIER',
     label: 'Verifier (Dr. Meera Rao)',
     email: 'dr.meera.rao@edu.in',
-    color: 'bg-emerald-600 text-white',
+    color: 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-md shadow-emerald-500/30',
   },
   {
     role: 'ADMISSION_OFFICER',
     label: 'Officer (Prof. Deshmukh)',
     email: 'prof.deshmukh@edu.in',
-    color: 'bg-amber-600 text-white',
+    color: 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-md shadow-amber-500/30',
   },
   {
     role: 'SUPER_ADMIN',
     label: 'Super Admin (Dr. Kulkarni)',
     email: 'dr.kulkarni@edu.in',
-    color: 'bg-[#061E24] text-white',
+    color: 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/30',
   },
 ];
 
@@ -179,36 +179,41 @@ export function LoginPage() {
       exit="exit"
       className="max-w-5xl mx-auto py-4"
     >
-      <div className="grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden shadow-xl border border-teal-900/15 bg-white">
-        <div className="lg:col-span-5 bg-gradient-to-br from-[#061E24] via-[#08242B] to-[#0B2E36] text-white p-6 sm:p-9 flex flex-col justify-between">
-          <div className="space-y-5">
-            <span className="inline-block px-3 py-1 rounded-full bg-teal-500/20 border border-teal-400/30 text-[11px] font-bold tracking-wider text-teal-200">
+      <div className="grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden shadow-[0_20px_50px_-14px_rgba(37,99,235,0.22)] border border-white/90 glass-panel">
+        <div className="lg:col-span-5 bg-gradient-to-br from-[#EFF6FF]/95 via-[#DCEBFF]/90 to-[#BFD9FF]/90 text-slate-900 p-6 sm:p-9 flex flex-col justify-between relative overflow-hidden border-b lg:border-b-0 lg:border-r border-white/80">
+          <div className="pointer-events-none absolute -top-16 -right-16 w-56 h-56 rounded-full bg-blue-400/25 blur-3xl" />
+          <div className="space-y-5 relative z-10">
+            <span className="inline-block px-3 py-1 rounded-full glass-pill text-[11px] font-bold tracking-wider text-blue-700">
               REPLACING LEGACY PAPER WORKFLOWS
             </span>
             <h1 className="text-2xl sm:text-3xl font-extrabold leading-tight">
-              Centralized, Transparent &amp; Tamper-Proof Admission Lifecycle
+              Centralized, Transparent &amp;{' '}
+              <span className="bg-gradient-to-r from-blue-700 to-indigo-600 bg-clip-text text-transparent">
+                Tamper-Proof
+              </span>{' '}
+              Admission Lifecycle
             </h1>
-            <p className="text-xs sm:text-sm text-teal-100/75 leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
               EduAdmit enforces least-privilege Role-Based Access Control (RBAC), BCrypt password
               hashing, 15-minute brute-force lockout protection, and immutable audit trails.
             </p>
 
             <div className="grid grid-cols-2 gap-3 pt-2">
               {[
-                { val: '92% Faster', lbl: 'Merit Turnaround' },
-                { val: '0% Errors', lbl: 'Duplicate Checks' },
-                { val: '4 Roles', lbl: 'RBAC Workspaces' },
-                { val: '100%', lbl: 'Immutable Audits' },
+                { val: '92% Faster', lbl: 'Merit Turnaround', cls: 'text-blue-700' },
+                { val: '0% Errors', lbl: 'Duplicate Checks', cls: 'text-emerald-700' },
+                { val: '4 Roles', lbl: 'RBAC Workspaces', cls: 'text-violet-700' },
+                { val: '100%', lbl: 'Immutable Audits', cls: 'text-amber-700' },
               ].map((s) => (
-                <div key={s.lbl} className="rounded-xl bg-[#061E24]/80 border border-teal-800/60 p-3">
-                  <div className="text-base font-extrabold text-amber-400">{s.val}</div>
-                  <div className="text-[11px] text-teal-100/70">{s.lbl}</div>
+                <div key={s.lbl} className="rounded-xl glass-card p-3">
+                  <div className={`text-base font-extrabold ${s.cls}`}>{s.val}</div>
+                  <div className="text-[11px] text-slate-600">{s.lbl}</div>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="mt-8 pt-4 border-t border-teal-900/60 text-[11px] text-teal-200/70">
+          <div className="mt-8 pt-4 border-t border-blue-200/70 text-[11px] text-slate-600 relative z-10">
             Secured with JWT Bearer RBAC • DPDP Act 2023 Compliant • 5-Attempt Lockout Guard
           </div>
         </div>
@@ -229,7 +234,7 @@ export function LoginPage() {
                   : 'Register a new applicant profile for Academic Cycle 2026-27'}
               </p>
             </div>
-            <div className="flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+            <div className="flex rounded-xl glass-pill p-1 text-xs font-semibold">
               <button
                 type="button"
                 onClick={() => {
@@ -237,8 +242,8 @@ export function LoginPage() {
                   setError(null);
                   setFieldErrors({});
                 }}
-                className={`px-3 py-1.5 rounded-lg transition-colors ${
-                  mode === 'login' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'
+                className={`px-3.5 py-1.5 rounded-lg transition-all ${
+                  mode === 'login' ? 'glass-btn-primary shadow-sm' : 'text-slate-600 hover:text-blue-700'
                 }`}
               >
                 Sign In
@@ -252,8 +257,8 @@ export function LoginPage() {
                   setError(null);
                   setFieldErrors({});
                 }}
-                className={`px-3 py-1.5 rounded-lg transition-colors ${
-                  mode === 'register' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'
+                className={`px-3.5 py-1.5 rounded-lg transition-all ${
+                  mode === 'register' ? 'glass-btn-primary shadow-sm' : 'text-slate-600 hover:text-blue-700'
                 }`}
               >
                 Register
@@ -279,8 +284,8 @@ export function LoginPage() {
                     }}
                     className={`px-3 py-2 rounded-xl text-xs font-semibold text-left transition-transform active:scale-95 flex items-center justify-between ${
                       email === acc.email
-                        ? `${acc.color} shadow-sm`
-                        : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                        ? `${acc.color}`
+                        : 'glass-pill text-slate-700 hover:text-blue-700'
                     }`}
                   >
                     <span className="truncate">{acc.label}</span>
@@ -314,8 +319,8 @@ export function LoginPage() {
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className={`w-full pl-10 pr-4 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 ${
-                        fieldErrors.email ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                      className={`w-full pl-10 pr-4 py-2.5 rounded-xl glass-input text-sm ${
+                        fieldErrors.email ? 'border-rose-400 bg-rose-50/50' : ''
                       }`}
                     />
                   </div>
@@ -334,8 +339,8 @@ export function LoginPage() {
                       type={showPassword ? 'text' : 'password'}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className={`w-full pl-10 pr-10 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 ${
-                        fieldErrors.password ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                      className={`w-full pl-10 pr-10 py-2.5 rounded-xl glass-input text-sm ${
+                        fieldErrors.password ? 'border-rose-400 bg-rose-50/50' : ''
                       }`}
                     />
                     <button
@@ -355,7 +360,7 @@ export function LoginPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white text-sm font-bold transition-colors shadow-md shadow-teal-200"
+                  className="w-full py-3 rounded-xl glass-btn-primary disabled:opacity-50 text-sm font-bold transition-transform active:scale-98"
                 >
                   {loading ? 'Authenticating...' : 'Sign In & Issue JWT Token'}
                 </button>
@@ -509,7 +514,7 @@ export function LoginPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold"
+                  className="w-full py-3 rounded-xl glass-btn-primary text-sm font-bold transition-transform active:scale-98"
                 >
                   {loading ? 'Verifying...' : 'Verify OTP & Go to Sign In'}
                 </button>

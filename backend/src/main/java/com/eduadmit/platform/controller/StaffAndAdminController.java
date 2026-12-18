@@ -489,7 +489,17 @@ public class StaffAndAdminController {
             "Updated cycle rules (weights: " + c.getWeightXii() + "/" + c.getWeightEntrance() + ").",
             200, SecurityUtils.getClientIp(req));
 
-        return ResponseEntity.ok(Map.of("cycle", c));
+        Map<String, Object> cycleMap = new LinkedHashMap<>();
+        cycleMap.put("cycle_id", c.getCycleId());
+        cycleMap.put("year_label", c.getYearLabel());
+        cycleMap.put("open_date", c.getOpenDate().toString());
+        cycleMap.put("close_date", c.getCloseDate().toString());
+        cycleMap.put("merit_publish_date", c.getMeritPublishDate().toString());
+        cycleMap.put("fee_cutoff_date", c.getFeeCutoffDate().toString());
+        cycleMap.put("weight_xii", c.getWeightXii());
+        cycleMap.put("weight_entrance", c.getWeightEntrance());
+
+        return ResponseEntity.ok(Map.of("cycle", cycleMap));
     }
 
     @GetMapping("/api/v1/admin/users")

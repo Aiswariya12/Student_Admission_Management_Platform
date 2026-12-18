@@ -166,7 +166,7 @@ export function AdminCyclesPage() {
       }),
       quotaColHelper.accessor('version', {
         header: '@Version',
-        cell: (info) => <span className="font-mono text-xs text-teal-700">v{info.getValue()}</span>,
+        cell: (info) => <span className="font-mono text-xs text-blue-700 font-bold">v{info.getValue()}</span>,
       }),
     ],
     []
@@ -256,7 +256,7 @@ export function AdminCyclesPage() {
         title="Academic Cycle, Category Quotas & RBAC Governance Console"
         subtitle="Super Admin configuration mapped to academic_cycles, program_quotas, and users"
         badge={
-          <span className="px-3 py-1 rounded-full bg-[#061E24] text-white text-xs font-bold">
+          <span className="px-3 py-1 rounded-full glass-pill text-blue-700 text-xs font-bold">
             {activeCycle.year_label}
           </span>
         }
@@ -269,7 +269,7 @@ export function AdminCyclesPage() {
           e.preventDefault();
           form.handleSubmit();
         }}
-        className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4"
+        className="glass-panel rounded-2xl p-5 sm:p-6 space-y-4"
       >
         <h2 className="text-sm font-bold text-slate-900">Composite Merit Scoring &amp; Cycle Deadlines</h2>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -365,7 +365,7 @@ export function AdminCyclesPage() {
 
         <button
           type="submit"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl glass-btn-primary text-xs font-bold"
         >
           <Save className="w-4 h-4" /> Save &amp; Publish Cycle Rules
         </button>
@@ -446,7 +446,7 @@ export function AuditLogsPage() {
       }),
       auditColHelper.accessor('action', {
         header: 'Action Type',
-        cell: (info) => <span className="font-mono text-xs font-bold text-teal-700">{info.getValue()}</span>,
+        cell: (info) => <span className="font-mono text-xs font-bold text-blue-700">{info.getValue()}</span>,
       }),
       auditColHelper.display({
         id: 'entity',
@@ -503,20 +503,20 @@ export function AuditLogsPage() {
           {
             title: 'GUARD 1 • RBAC SECURITY (TC-24 / TC-25)',
             desc: 'Unauthorized applicant/verifier calls to admin & merit endpoints rejected with HTTP 403.',
-            color: 'border-rose-200 bg-rose-50/40',
+            color: 'border-rose-200/80 bg-rose-50/70',
           },
           {
             title: 'GUARD 2 • FILE UPLOAD VALIDATION (TC-09)',
             desc: 'Disguised .exe / MZ binaries & oversized (>2 MB) uploads blocked before disk write with HTTP 400.',
-            color: 'border-amber-200 bg-amber-50/40',
+            color: 'border-amber-200/80 bg-amber-50/70',
           },
           {
             title: 'GUARD 3 • CONCURRENCY LOCK (TC-18)',
             desc: 'Optimistic @Version locking on program_quotas prevents seat overselling with HTTP 409.',
-            color: 'border-emerald-200 bg-emerald-50/40',
+            color: 'border-emerald-200/80 bg-emerald-50/70',
           },
         ].map((g) => (
-          <div key={g.title} className={`rounded-2xl border p-4 ${g.color}`}>
+          <div key={g.title} className={`rounded-2xl border backdrop-blur-md p-4 shadow-sm ${g.color}`}>
             <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-slate-800">
               <Lock className="w-3.5 h-3.5" /> {g.title}
             </div>
