@@ -88,25 +88,34 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#F3F6F6] flex flex-col overflow-x-hidden">
-      {/* Top Institutional Telemetry Bar */}
-      <header className="no-print sticky top-0 z-40 h-14 bg-[#061E24] text-white border-b border-teal-900/60 px-3 sm:px-4 lg:px-6 flex items-center justify-between gap-2 shadow-sm">
+    <div className="min-h-screen relative flex flex-col overflow-x-hidden">
+      {/* Ambient Frosted Glass Background Mesh */}
+      <div className="no-print pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+        <div className="absolute -top-32 -left-24 w-[480px] h-[480px] rounded-full bg-sky-300/35 blur-3xl" />
+        <div className="absolute top-1/4 right-[-120px] w-[520px] h-[520px] rounded-full bg-blue-400/25 blur-3xl" />
+        <div className="absolute bottom-[-140px] left-1/3 w-[500px] h-[500px] rounded-full bg-indigo-300/25 blur-3xl" />
+      </div>
+
+      {/* Top Frosted Crystal Glass Header */}
+      <header className="no-print sticky top-0 z-40 h-15 bg-white/75 backdrop-blur-xl border-b border-blue-200/70 px-3 sm:px-5 lg:px-7 flex items-center justify-between gap-2 shadow-[0_4px_24px_-6px_rgba(37,99,235,0.12)]">
         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
           <button
             type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="lg:hidden p-1.5 rounded-lg text-teal-100 hover:bg-[#0B2E36] shrink-0"
+            className="lg:hidden p-1.5 rounded-xl glass-pill text-slate-700 hover:text-blue-700 shrink-0"
             aria-label="Toggle Menu"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
           <Link to="/" className="flex items-center gap-2.5 group min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-teal-500 to-amber-500 flex items-center justify-center font-extrabold text-xs tracking-tight shadow-md shadow-teal-950/50 shrink-0 text-white">
+            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-600 via-blue-500 to-sky-400 flex items-center justify-center font-extrabold text-xs tracking-tight shadow-md shadow-blue-500/35 shrink-0 text-white border border-white/60">
               EA
             </div>
             <div className="min-w-0">
-              <div className="text-sm font-bold tracking-tight leading-none truncate">EduAdmit Platform</div>
-              <div className="hidden sm:block text-[10px] text-teal-200/75 font-medium mt-0.5 truncate">
+              <div className="text-sm font-extrabold text-slate-900 tracking-tight leading-none truncate">
+                EduAdmit Platform
+              </div>
+              <div className="hidden sm:block text-[10px] text-slate-500 font-semibold mt-0.5 truncate">
                 BPUT • Hi-Tech Institute of Technology
               </div>
             </div>
@@ -114,20 +123,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          <span className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0B2E36] border border-teal-800/70 text-[11px] font-medium text-teal-300">
-            <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+          <span className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full glass-pill text-[11px] font-semibold text-slate-700">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
             EduAdmit v2.4 • Academic Cycle 2026-27
           </span>
 
           {user ? (
             <div className="flex items-center gap-2">
-              <span className="hidden sm:inline-block px-2.5 py-1 rounded-md bg-teal-500/20 border border-teal-400/30 text-[11px] font-semibold text-teal-200">
+              <span className="hidden sm:inline-block px-3 py-1 rounded-full glass-pill text-[11px] font-bold text-blue-700">
                 {user.role.replace('_', ' ')}
               </span>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#0B2E36] hover:bg-rose-600/90 text-teal-100 hover:text-white transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold glass-pill text-slate-700 hover:bg-rose-50 hover:text-rose-700 transition-colors"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Sign Out</span>
@@ -136,7 +145,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           ) : (
             <Link
               to="/login"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-white transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold glass-btn-primary transition-transform active:scale-95"
             >
               <LogIn className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Portal Login</span>
@@ -147,13 +156,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </header>
 
       <div className="flex flex-1">
-        {/* Desktop Sidebar */}
-        <aside className="no-print hidden lg:flex w-64 shrink-0 bg-[#08242B] text-slate-200 flex-col justify-between border-r border-teal-900/50">
-          <div className="p-4">
-            <div className="px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-teal-300/70">
+        {/* Desktop Frosted Glass Sidebar */}
+        <aside className="no-print hidden lg:flex w-64 shrink-0 bg-white/65 backdrop-blur-xl text-slate-700 flex-col justify-between border-r border-blue-200/60 relative overflow-hidden">
+          <div className="pointer-events-none absolute -bottom-16 -left-16 w-64 h-64 rounded-full bg-gradient-to-tr from-blue-500/25 via-sky-400/15 to-transparent blur-2xl" />
+          <div className="p-4 relative z-10">
+            <div className="px-3 py-2 text-[10px] font-extrabold uppercase tracking-widest text-slate-400">
               {user ? roleLabels[user.role] : 'PUBLIC ADMISSIONS'}
             </div>
-            <nav className="mt-2 space-y-1">
+            <nav className="mt-2 space-y-1.5">
               {navItems.map((item) => {
                 const isActive = pathname === item.to;
                 const Icon = item.icon;
@@ -161,15 +171,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <Link
                     key={item.to}
                     to={item.to}
-                    className={`relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
-                      isActive ? 'text-white' : 'text-teal-100/70 hover:text-white hover:bg-[#0D353E]'
+                    className={`relative flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+                      isActive ? 'text-white' : 'text-slate-600 hover:text-blue-700 hover:bg-white/75'
                     }`}
                   >
                     {isActive && (
                       <motion.div
                         layoutId="sidebarActivePill"
                         transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                        className="absolute inset-0 bg-teal-600 rounded-xl shadow-md shadow-teal-950/60"
+                        className="absolute inset-0 bg-gradient-to-r from-blue-600 via-blue-500 to-sky-500 rounded-xl shadow-[0_8px_18px_-4px_rgba(37,99,235,0.45)] border border-blue-300/40"
                       />
                     )}
                     <Icon className="w-4 h-4 relative z-10 shrink-0" />
@@ -180,10 +190,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </nav>
           </div>
 
-          {user && (
-            <div className="p-4 border-t border-teal-900/60">
-              <div className="flex items-center gap-3 px-2 py-2 rounded-xl bg-[#0B2E36]">
-                <div className="w-9 h-9 rounded-full bg-teal-500/25 border border-teal-400/40 flex items-center justify-center text-xs font-bold text-teal-200 shrink-0">
+          <div className="p-4 relative z-10 space-y-3">
+            <div className="rounded-2xl bg-gradient-to-br from-blue-500/15 via-sky-400/10 to-white/60 border border-white/80 p-3.5 flex items-center gap-3 shadow-inner">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 text-white flex items-center justify-center shadow-sm shrink-0">
+                <GraduationCap className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-[11px] font-bold text-slate-800 truncate">Academic Admissions</div>
+                <div className="text-[10px] text-slate-500 truncate">3NF MySQL • Real-Time Sync</div>
+              </div>
+            </div>
+
+            {user && (
+              <div className="flex items-center gap-3 px-2.5 py-2 rounded-xl glass-pill">
+                <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-xs font-bold text-white shrink-0 shadow-sm">
                   {user.full_name
                     .split(' ')
                     .map((n) => n[0])
@@ -191,15 +211,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     .join('')}
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs font-semibold text-white truncate">{user.full_name}</div>
-                  <div className="text-[11px] text-teal-200/70 truncate">{user.email}</div>
+                  <div className="text-xs font-bold text-slate-900 truncate">{user.full_name}</div>
+                  <div className="text-[11px] text-slate-500 truncate">{user.email}</div>
                 </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </aside>
 
-        {/* Mobile Drawer Backdrop + Drawer */}
+        {/* Mobile Drawer Backdrop + Frosted Drawer */}
         <AnimatePresence>
           {mobileOpen && (
             <>
@@ -208,20 +228,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 onClick={() => setMobileOpen(false)}
-                className="no-print fixed inset-0 top-14 z-20 bg-slate-950/50 backdrop-blur-[1px] lg:hidden"
+                className="no-print fixed inset-0 top-15 z-20 bg-blue-950/25 backdrop-blur-xs lg:hidden"
               />
               <motion.div
                 initial={{ opacity: 0, x: -260 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -260 }}
                 transition={{ type: 'spring', stiffness: 320, damping: 30 }}
-                className="no-print fixed inset-y-14 left-0 z-30 w-64 bg-[#08242B] text-slate-200 p-4 border-r border-teal-900/60 lg:hidden shadow-2xl flex flex-col justify-between overflow-y-auto"
+                className="no-print fixed inset-y-15 left-0 z-30 w-64 bg-white/85 backdrop-blur-2xl text-slate-700 p-4 border-r border-blue-200/70 lg:hidden shadow-2xl flex flex-col justify-between overflow-y-auto"
               >
                 <div>
-                  <div className="px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-teal-300/70">
+                  <div className="px-3 py-2 text-[10px] font-extrabold uppercase tracking-widest text-slate-400">
                     {user ? roleLabels[user.role] : 'PUBLIC ADMISSIONS'}
                   </div>
-                  <nav className="mt-2 space-y-1">
+                  <nav className="mt-2 space-y-1.5">
                     {navItems.map((item) => {
                       const Icon = item.icon;
                       const isActive = pathname === item.to;
@@ -230,8 +250,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                           key={item.to}
                           to={item.to}
                           onClick={() => setMobileOpen(false)}
-                          className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium ${
-                            isActive ? 'bg-teal-600 text-white' : 'text-teal-100/80 hover:bg-[#0D353E]'
+                          className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold ${
+                            isActive
+                              ? 'glass-btn-primary'
+                              : 'text-slate-700 hover:bg-blue-50/80 hover:text-blue-700'
                           }`}
                         >
                           <Icon className="w-4 h-4 shrink-0" />
@@ -242,9 +264,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   </nav>
                 </div>
                 {user && (
-                  <div className="pt-4 mt-4 border-t border-teal-900/60">
-                    <div className="text-xs font-semibold text-white truncate">{user.full_name}</div>
-                    <div className="text-[11px] text-teal-200/70 truncate">{user.email}</div>
+                  <div className="pt-4 mt-4 border-t border-blue-100">
+                    <div className="text-xs font-bold text-slate-900 truncate">{user.full_name}</div>
+                    <div className="text-[11px] text-slate-500 truncate">{user.email}</div>
                   </div>
                 )}
               </motion.div>

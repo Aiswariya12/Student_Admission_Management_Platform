@@ -51,12 +51,12 @@ const rootRoute = createRootRoute({
     </AppShell>
   ),
   notFoundComponent: () => (
-    <div className="max-w-md mx-auto my-12 bg-white rounded-2xl border border-slate-200 p-8 text-center shadow-sm space-y-4">
+    <div className="max-w-md mx-auto my-12 glass-panel rounded-2xl p-8 text-center space-y-4">
       <div className="text-3xl font-extrabold text-slate-900">404</div>
       <div className="text-sm text-slate-600">The requested admission portal page was not found.</div>
       <Link
         to="/"
-        className="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold"
+        className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl glass-btn-primary text-xs font-bold"
       >
         Return to Admission Portal
       </Link>

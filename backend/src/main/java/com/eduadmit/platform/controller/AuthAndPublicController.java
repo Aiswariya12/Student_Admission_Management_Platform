@@ -240,7 +240,32 @@ public class AuthAndPublicController {
             "role", principal.role().name(),
             "full_name", principal.fullName()
         ));
-        resp.put("profile", prof);
+        if (prof != null) {
+            Map<String, Object> pm = new LinkedHashMap<>();
+            pm.put("profile_id", prof.getProfileId());
+            pm.put("user_id", prof.getUser().getUserId());
+            pm.put("full_name", prof.getFullName());
+            pm.put("dob", prof.getDob().toString());
+            pm.put("gender", prof.getGender());
+            pm.put("phone", prof.getPhone());
+            pm.put("address", prof.getAddress());
+            pm.put("guardian_name", prof.getGuardianName());
+            pm.put("category", prof.getCategory().name());
+            pm.put("board_x_name", prof.getBoardXName());
+            pm.put("board_x_pct", prof.getBoardXPct());
+            pm.put("board_xii_name", prof.getBoardXiiName());
+            pm.put("board_xii_pct", prof.getBoardXiiPct());
+            pm.put("board_xii_core_pct", prof.getBoardXiiCorePct());
+            pm.put("stream", prof.getStream());
+            pm.put("entrance_exam", prof.getEntranceExam());
+            pm.put("entrance_roll_no", prof.getEntranceRollNo());
+            pm.put("entrance_pct", prof.getEntrancePct());
+            pm.put("all_india_rank", prof.getAllIndiaRank());
+            pm.put("dpdp_consent", prof.isDpdpConsent());
+            resp.put("profile", pm);
+        } else {
+            resp.put("profile", null);
+        }
         return ResponseEntity.ok(resp);
     }
 

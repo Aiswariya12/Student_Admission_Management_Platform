@@ -44,7 +44,12 @@ export function GroupedBarChart({
   const yTicks = [1, 0.75, 0.5, 0.25, 0].map((ratio) => Math.round(computedMax * ratio));
 
   return (
-    <div className="bg-white rounded-2xl border border-teal-900/10 p-4 sm:p-5 shadow-sm space-y-4">
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3 }}
+      className="glass-panel rounded-2xl p-4 sm:p-5 space-y-4"
+    >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <h3 className="text-sm font-bold text-slate-900">{title}</h3>
@@ -128,8 +133,8 @@ export function GroupedBarChart({
                       className="relative flex-1 h-full flex items-end justify-center gap-1 sm:gap-1.5 group cursor-pointer max-w-[84px]"
                     >
                       {isHovered && (
-                        <div className="absolute -top-2 left-1/2 -translate-x-1/2 -translate-y-full z-20 bg-[#061E24] text-white rounded-xl px-2.5 py-2 shadow-xl text-[10px] whitespace-nowrap pointer-events-none border border-teal-500/30">
-                          <div className="font-bold text-teal-300 mb-0.5">{group.label}</div>
+                        <div className="absolute -top-2 left-1/2 -translate-x-1/2 -translate-y-full z-20 bg-slate-900/95 backdrop-blur-md text-white rounded-xl px-2.5 py-2 shadow-xl text-[10px] whitespace-nowrap pointer-events-none border border-blue-400/30">
+                          <div className="font-bold text-sky-300 mb-0.5">{group.label}</div>
                           {group.values.map((v) => (
                             <div key={v.key} className="flex items-center justify-between gap-3 font-mono">
                               <span className="text-slate-300">{v.label}:</span>
@@ -182,7 +187,7 @@ export function GroupedBarChart({
           </div>
         </div>
       )}
-    </div>
+    </motion.div>
   );
 }
 
@@ -217,7 +222,12 @@ export function DonutRingChart({
   let cumulativeOffset = 0;
 
   return (
-    <div className="bg-white rounded-2xl border border-teal-900/10 p-4 sm:p-5 shadow-sm space-y-4">
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3 }}
+      className="glass-panel rounded-2xl p-4 sm:p-5 space-y-4"
+    >
       <div>
         <h3 className="text-sm font-bold text-slate-900">{title}</h3>
         {subtitle && <p className="text-[11px] text-slate-500 mt-0.5">{subtitle}</p>}
@@ -281,7 +291,9 @@ export function DonutRingChart({
                 onMouseEnter={() => setActiveIdx(i)}
                 onMouseLeave={() => setActiveIdx(null)}
                 className={`flex items-center justify-between px-3 py-2 rounded-xl border text-xs transition-colors cursor-pointer ${
-                  activeIdx === i ? 'bg-teal-50/80 border-teal-300' : 'bg-slate-50 border-slate-200/70'
+                  activeIdx === i
+                    ? 'bg-blue-50/90 border-blue-300 shadow-sm'
+                    : 'bg-white/60 border-blue-100/80 hover:bg-white/85'
                 }`}
               >
                 <div className="flex items-center gap-2 min-w-0">
@@ -296,7 +308,7 @@ export function DonutRingChart({
           })}
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -310,7 +322,12 @@ export function ScoreBarChart({
   items: Array<{ label: string; value: number; max?: number; color: string; hint?: string }>;
 }) {
   return (
-    <div className="bg-white rounded-2xl border border-teal-900/10 p-4 sm:p-5 shadow-sm space-y-4">
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3 }}
+      className="glass-panel rounded-2xl p-4 sm:p-5 space-y-4"
+    >
       <div>
         <h3 className="text-sm font-bold text-slate-900">{title}</h3>
         {subtitle && <p className="text-[11px] text-slate-500 mt-0.5">{subtitle}</p>}
@@ -343,13 +360,13 @@ export function ScoreBarChart({
         })}
       </div>
 
-      <div className="flex justify-between text-[10px] font-mono text-slate-400 pt-1 border-t border-slate-100">
+      <div className="flex justify-between text-[10px] font-mono text-slate-400 pt-1 border-t border-blue-100/70">
         <span>0</span>
         <span>25</span>
         <span>50</span>
         <span>75</span>
         <span>100</span>
       </div>
-    </div>
+    </motion.div>
   );
 }

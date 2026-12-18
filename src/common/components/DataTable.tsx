@@ -9,9 +9,11 @@ import {
   type ColumnDef,
   type SortingState,
 } from '@tanstack/react-table';
+import { motion } from 'framer-motion';
 import { ArrowUpDown, Search } from 'lucide-react';
 import { Pagination } from './Pagination.tsx';
 import { SkeletonTable } from './Skeleton.tsx';
+import { fadeInScale } from '../../lib/motion.ts';
 
 interface DataTableProps<TData> {
   title: string;
@@ -66,8 +68,13 @@ export function DataTable<TData>({
   const filteredCount = table.getFilteredRowModel().rows.length;
 
   return (
-    <div className="bg-white rounded-2xl border border-teal-900/10 shadow-sm overflow-hidden">
-      <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
+    <motion.div
+      variants={fadeInScale}
+      initial="initial"
+      animate="animate"
+      className="glass-panel rounded-2xl overflow-hidden"
+    >
+      <div className="p-4 sm:p-5 border-b border-blue-100/80 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
           <h2 className="text-sm font-bold text-slate-900">{title}</h2>
           {subtitle && <p className="text-[11px] text-slate-500 mt-0.5">{subtitle}</p>}
@@ -76,13 +83,13 @@ export function DataTable<TData>({
         <div className="flex flex-wrap items-center gap-2.5">
           {headerExtra}
           <div className="relative w-full sm:w-64">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-blue-500/70 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={globalFilter ?? ''}
               onChange={(e) => table.setGlobalFilter(e.target.value)}
               placeholder={searchPlaceholder}
-              className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500"
+              className="w-full pl-8 pr-3 py-1.5 rounded-xl glass-input text-xs"
             />
           </div>
         </div>
@@ -92,13 +99,13 @@ export function DataTable<TData>({
         <table className="w-full text-left border-collapse">
           <thead>
             {table.getHeaderGroups().map((hg) => (
-              <tr key={hg.id} className="bg-slate-50/90 border-b border-slate-200">
+              <tr key={hg.id} className="bg-blue-50/60 border-b border-blue-100/90">
                 {hg.headers.map((header) => (
                   <th
                     key={header.id}
                     onClick={header.column.getToggleSortingHandler()}
-                    className={`px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-500 whitespace-nowrap ${
-                      header.column.getCanSort() ? 'cursor-pointer select-none hover:text-slate-900' : ''
+                    className={`px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-600 whitespace-nowrap ${
+                      header.column.getCanSort() ? 'cursor-pointer select-none hover:text-blue-700' : ''
                     }`}
                   >
                     <span className="inline-flex items-center gap-1">
@@ -110,7 +117,7 @@ export function DataTable<TData>({
               </tr>
             ))}
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-blue-100/60">
             {table.getRowModel().rows.length === 0 ? (
               <tr>
                 <td colSpan={columns.length} className="p-8 text-center text-xs text-slate-400">
@@ -119,7 +126,7 @@ export function DataTable<TData>({
               </tr>
             ) : (
               table.getRowModel().rows.map((row) => (
-                <tr key={row.id} className="hover:bg-teal-50/40 transition-colors">
+                <tr key={row.id} className="hover:bg-blue-50/50 transition-colors">
                   {row.getVisibleCells().map((cell) => (
                     <td key={cell.id} className="px-4 py-3 align-middle">
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
@@ -140,6 +147,6 @@ export function DataTable<TData>({
         onPageSizeChange={(sz) => table.setPageSize(sz)}
         pageSizeOptions={pageSizeOptions}
       />
-    </div>
+    </motion.div>
   );
 }
