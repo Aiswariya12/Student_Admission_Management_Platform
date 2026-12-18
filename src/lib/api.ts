@@ -53,7 +53,7 @@ export function getRoleHomePath(role: UserRoleType): string {
     case 'ADMISSION_OFFICER':
       return '/officer/merit';
     case 'SUPER_ADMIN':
-      return '/admin/cycles';
+      return '/officer/analytics';
   }
 }
 

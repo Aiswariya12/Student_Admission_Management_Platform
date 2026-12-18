@@ -49,78 +49,81 @@ export function KpiCard({
 }) {
   const accentMap = {
     blue: {
-      val: 'text-blue-700',
-      iconBg: 'bg-gradient-to-br from-blue-500 to-sky-500 text-white shadow-md shadow-blue-500/30',
-      glow: 'from-blue-400/25 via-sky-300/15 to-transparent',
-      borderTint: 'border-blue-200/70',
+      val: 'text-slate-900',
+      iconBg: 'bg-gradient-to-br from-sky-400 via-blue-500 to-blue-700 text-white glass-sphere',
+      glow: 'from-sky-400/45 via-blue-400/25 to-transparent',
+      borderTint: 'border-white/95',
     },
     cyan: {
-      val: 'text-sky-700',
-      iconBg: 'bg-gradient-to-br from-sky-500 to-cyan-500 text-white shadow-md shadow-sky-500/30',
-      glow: 'from-sky-400/25 via-cyan-300/15 to-transparent',
-      borderTint: 'border-sky-200/70',
+      val: 'text-slate-900',
+      iconBg: 'bg-gradient-to-br from-cyan-400 via-sky-500 to-blue-600 text-white glass-sphere',
+      glow: 'from-cyan-400/45 via-sky-300/25 to-transparent',
+      borderTint: 'border-white/95',
     },
     teal: {
-      val: 'text-emerald-700',
-      iconBg: 'bg-gradient-to-br from-emerald-500 to-teal-500 text-white shadow-md shadow-emerald-500/30',
-      glow: 'from-emerald-400/25 via-teal-300/15 to-transparent',
-      borderTint: 'border-emerald-200/70',
+      val: 'text-slate-900',
+      iconBg: 'bg-gradient-to-br from-emerald-400 via-teal-500 to-emerald-700 text-white glass-sphere',
+      glow: 'from-emerald-400/45 via-teal-300/25 to-transparent',
+      borderTint: 'border-white/95',
     },
     emerald: {
-      val: 'text-emerald-700',
-      iconBg: 'bg-gradient-to-br from-emerald-500 to-teal-500 text-white shadow-md shadow-emerald-500/30',
-      glow: 'from-emerald-400/25 via-teal-300/15 to-transparent',
-      borderTint: 'border-emerald-200/70',
+      val: 'text-slate-900',
+      iconBg: 'bg-gradient-to-br from-emerald-400 via-teal-500 to-emerald-700 text-white glass-sphere',
+      glow: 'from-emerald-400/45 via-teal-300/25 to-transparent',
+      borderTint: 'border-white/95',
     },
     violet: {
-      val: 'text-violet-700',
-      iconBg: 'bg-gradient-to-br from-violet-500 to-indigo-500 text-white shadow-md shadow-violet-500/30',
-      glow: 'from-violet-400/25 via-indigo-300/15 to-transparent',
-      borderTint: 'border-violet-200/70',
+      val: 'text-slate-900',
+      iconBg: 'bg-gradient-to-br from-violet-400 via-indigo-500 to-purple-700 text-white glass-sphere',
+      glow: 'from-violet-400/45 via-indigo-300/25 to-transparent',
+      borderTint: 'border-white/95',
     },
     indigo: {
-      val: 'text-indigo-700',
-      iconBg: 'bg-gradient-to-br from-indigo-500 to-blue-600 text-white shadow-md shadow-indigo-500/30',
-      glow: 'from-indigo-400/25 via-blue-300/15 to-transparent',
-      borderTint: 'border-indigo-200/70',
+      val: 'text-slate-900',
+      iconBg: 'bg-gradient-to-br from-indigo-400 via-blue-500 to-indigo-700 text-white glass-sphere',
+      glow: 'from-indigo-400/45 via-blue-300/25 to-transparent',
+      borderTint: 'border-white/95',
     },
     amber: {
-      val: 'text-amber-700',
-      iconBg: 'bg-gradient-to-br from-amber-500 to-orange-500 text-white shadow-md shadow-amber-500/30',
-      glow: 'from-amber-400/25 via-orange-300/15 to-transparent',
-      borderTint: 'border-amber-200/70',
+      val: 'text-slate-900',
+      iconBg: 'bg-gradient-to-br from-amber-300 via-amber-500 to-orange-600 text-white glass-sphere',
+      glow: 'from-amber-400/45 via-orange-300/25 to-transparent',
+      borderTint: 'border-white/95',
     },
     slate: {
-      val: 'text-blue-700',
-      iconBg: 'bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/30',
-      glow: 'from-blue-400/25 via-sky-300/15 to-transparent',
-      borderTint: 'border-blue-200/70',
+      val: 'text-slate-900',
+      iconBg: 'bg-gradient-to-br from-sky-400 via-blue-500 to-blue-700 text-white glass-sphere',
+      glow: 'from-blue-400/45 via-sky-300/25 to-transparent',
+      borderTint: 'border-white/95',
     },
     rose: {
-      val: 'text-rose-700',
-      iconBg: 'bg-gradient-to-br from-rose-500 to-pink-500 text-white shadow-md shadow-rose-500/30',
-      glow: 'from-rose-400/25 via-pink-300/15 to-transparent',
-      borderTint: 'border-rose-200/70',
+      val: 'text-slate-900',
+      iconBg: 'bg-gradient-to-br from-rose-400 via-rose-500 to-pink-600 text-white glass-sphere',
+      glow: 'from-rose-400/45 via-pink-300/25 to-transparent',
+      borderTint: 'border-white/95',
     },
   }[accent];
 
   return (
     <motion.div
       variants={staggerItem}
-      whileHover={{ y: -3, scale: 1.01 }}
+      whileHover={{ y: -4, scale: 1.015 }}
       className={`glass-card rounded-2xl p-4 sm:p-5 relative overflow-hidden transition-shadow hover:shadow-xl ${accentMap.borderTint}`}
     >
-      <div className={`pointer-events-none absolute -right-6 -bottom-6 w-28 h-28 rounded-full bg-gradient-to-tl ${accentMap.glow} blur-xl`} />
-      <div className="flex items-center justify-between gap-2 relative z-10">
-        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600">{label}</span>
+      <div className={`pointer-events-none absolute -right-6 -bottom-6 w-36 h-36 rounded-full bg-gradient-to-tl ${accentMap.glow} blur-xl`} />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/55 to-transparent rounded-t-2xl" />
+      <div className="flex items-center gap-3.5 relative z-10">
         {Icon && (
-          <div className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${accentMap.iconBg}`}>
-            <Icon className="w-4 h-4" />
+          <div className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 ${accentMap.iconBg}`}>
+            <Icon className="w-5 h-5" />
           </div>
         )}
+        <div className="min-w-0">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-600 truncate">{label}</div>
+          <div className={`text-2xl sm:text-3xl font-extrabold font-mono mt-0.5 leading-tight ${accentMap.val}`}>{value}</div>
+          {sub && <div className="text-[11px] text-slate-500 mt-0.5 truncate">{sub}</div>}
+        </div>
       </div>
-      <div className={`text-2xl sm:text-3xl font-extrabold font-mono mt-2 relative z-10 ${accentMap.val}`}>{value}</div>
-      {sub && <div className="text-xs text-slate-500 mt-1 relative z-10">{sub}</div>}
     </motion.div>
   );
 }

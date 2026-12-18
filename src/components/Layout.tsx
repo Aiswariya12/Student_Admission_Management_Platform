@@ -59,17 +59,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         ];
       case 'ADMISSION_OFFICER':
         return [
+          { to: '/officer/analytics', label: 'Executive Dashboard', icon: BarChart3 },
           { to: '/officer/merit', label: 'Merit & Seat Engine', icon: Award },
-          { to: '/officer/analytics', label: 'Funnel & Analytics', icon: BarChart3 },
           { to: '/verifier/workbench', label: 'Doc Queue View', icon: FileCheck2 },
           { to: '/admin/audit', label: 'Audit Logs', icon: ScrollText },
         ];
       case 'SUPER_ADMIN':
         return [
-          { to: '/admin/cycles', label: 'Cycle & Quota Setup', icon: Settings },
-          { to: '/admin/audit', label: 'Security & Audit Trail', icon: ShieldCheck },
-          { to: '/officer/analytics', label: 'Executive Analytics', icon: BarChart3 },
-          { to: '/eligibility', label: 'Live Seat Matrix', icon: Compass },
+          { to: '/officer/analytics', label: 'Dashboard', icon: LayoutDashboard },
+          { to: '/officer/merit', label: 'Admissions & Merit', icon: Award },
+          { to: '/admin/cycles', label: 'Quota & Cycle Setup', icon: Settings },
+          { to: '/verifier/workbench', label: 'Document Queue', icon: FileCheck2 },
+          { to: '/admin/audit', label: 'Security & Audit', icon: ShieldCheck },
+          { to: '/eligibility', label: 'Eligibility Matrix', icon: Compass },
         ];
     }
   }, [user]);
