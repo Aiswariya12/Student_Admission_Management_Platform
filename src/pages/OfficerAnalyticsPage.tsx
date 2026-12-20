@@ -176,9 +176,9 @@ export function OfficerAnalyticsPage() {
       eligColHelper.accessor('title', {
         header: 'Description',
         cell: (info) => (
-          <div className="min-w-[160px]">
-            <div className="text-xs font-semibold text-slate-900">{info.getValue()}</div>
-            <div className="text-[10px] text-slate-500">{info.row.original.department}</div>
+          <div className="min-w-[130px] max-w-[180px]">
+            <div className="text-[11.5px] font-semibold text-slate-900 leading-snug">{info.getValue()}</div>
+            <div className="text-[10px] text-slate-500 truncate">{info.row.original.department}</div>
           </div>
         ),
       }),
@@ -232,7 +232,7 @@ export function OfficerAnalyticsPage() {
       eligColHelper.accessor('eligibilityReason', {
         header: 'Remark',
         cell: (info) => (
-          <span className="text-[11px] text-slate-600 block min-w-[150px] leading-snug">
+          <span className="text-[10.5px] text-slate-600 block min-w-[115px] max-w-[165px] leading-snug">
             {validXii === null ? 'Enter Class XII % to evaluate' : info.getValue() ?? '—'}
           </span>
         ),
@@ -444,7 +444,7 @@ export function OfficerAnalyticsPage() {
         variants={staggerContainer}
         initial="initial"
         animate="animate"
-        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
+        className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5 items-stretch"
       >
         <KpiCard
           label="Total Applications"
@@ -477,13 +477,13 @@ export function OfficerAnalyticsPage() {
       </motion.div>
 
       {/* Row 2: Admission Conversion Funnel + Program Intake vs. Filled Seats */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-5 items-stretch">
         {/* Admission Conversion Funnel Card */}
         <motion.div
           variants={staggerItem}
           initial="initial"
           animate="animate"
-          className="lg:col-span-6 glass-panel rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-4"
+          className="xl:col-span-6 glass-panel rounded-2xl p-4 sm:p-5 h-full flex flex-col justify-between space-y-4"
         >
           <div className="flex items-start gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 text-white flex items-center justify-center shrink-0 glass-sphere">
@@ -497,11 +497,11 @@ export function OfficerAnalyticsPage() {
             </div>
           </div>
 
-          <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 py-3 px-1">
+          <div className="flex flex-wrap sm:flex-nowrap items-center justify-center sm:justify-between gap-x-5 gap-y-4 sm:gap-1 py-3 px-1 my-auto">
             {funnelStages.map((st, idx) => {
               const Icon = st.icon;
               return (
-                <div key={st.label} className="flex items-center flex-1 min-w-[60px] justify-center">
+                <div key={st.label} className="flex items-center justify-center sm:flex-1 min-w-[72px] sm:min-w-0">
                   <motion.div
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
@@ -511,7 +511,7 @@ export function OfficerAnalyticsPage() {
                   >
                     <div className="relative">
                       <div
-                        className={`w-12 h-12 rounded-full bg-gradient-to-br ${st.sphere} text-white flex items-center justify-center glass-sphere`}
+                        className={`w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br ${st.sphere} text-white flex items-center justify-center glass-sphere`}
                       >
                         <Icon className="w-5 h-5" />
                       </div>
@@ -523,7 +523,7 @@ export function OfficerAnalyticsPage() {
                     <div className="text-[10px] text-slate-400">{st.sub}</div>
                   </motion.div>
                   {idx < funnelStages.length - 1 && (
-                    <ArrowRight className="hidden sm:block w-4 h-4 text-slate-400 mx-1 shrink-0 -mt-5" />
+                    <ArrowRight className="hidden sm:block w-3.5 h-3.5 text-slate-400 mx-1 shrink-0 -mt-5" />
                   )}
                 </div>
               );
@@ -536,7 +536,7 @@ export function OfficerAnalyticsPage() {
           variants={staggerItem}
           initial="initial"
           animate="animate"
-          className="lg:col-span-6 glass-panel rounded-2xl overflow-hidden flex flex-col justify-between"
+          className="xl:col-span-6 glass-panel rounded-2xl overflow-hidden h-full flex flex-col justify-between"
         >
           <div className="p-4 sm:p-5 pb-2 flex items-start justify-between gap-2">
             <div className="flex items-start gap-2.5">
@@ -624,13 +624,13 @@ export function OfficerAnalyticsPage() {
       </div>
 
       {/* Row 3: Statutory Category Quota Utilization (6/12) + Program Eligibility Checker Callout (6/12) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-5 items-stretch">
         {/* Statutory Category Quota Utilization */}
         <motion.div
           variants={staggerItem}
           initial="initial"
           animate="animate"
-          className="lg:col-span-6 glass-panel rounded-2xl p-4 sm:p-5 space-y-4"
+          className="xl:col-span-6 glass-panel rounded-2xl p-4 sm:p-5 h-full flex flex-col justify-between space-y-4"
         >
           <div className="flex items-start gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-white flex items-center justify-center shrink-0 glass-sphere">
@@ -681,16 +681,18 @@ export function OfficerAnalyticsPage() {
               </div>
             </div>
 
-            <div className="flex-1 w-full grid grid-cols-2 sm:grid-cols-5 gap-2">
+            <div className="flex-1 w-full grid grid-cols-2 sm:grid-cols-3 min-[1360px]:grid-cols-5 gap-2">
               {categoryRows.map((c) => {
                 const st = CATEGORY_CHIP_STYLES[c.category] ?? CATEGORY_CHIP_STYLES.UNRESERVED;
                 return (
                   <div
                     key={c.category}
-                    className={`rounded-xl border ${st.bg} ${st.border} p-2.5 text-center backdrop-blur-sm shadow-sm`}
+                    className={`rounded-xl border ${st.bg} ${st.border} px-2 py-2.5 text-center backdrop-blur-sm shadow-sm flex flex-col justify-center`}
                   >
-                    <div className={`text-[10px] font-extrabold tracking-wide ${st.text}`}>{c.category}</div>
-                    <div className="text-xs font-extrabold font-mono text-slate-900 mt-1">
+                    <div className={`text-[9.5px] font-extrabold tracking-tight truncate ${st.text}`}>
+                      {c.category}
+                    </div>
+                    <div className="text-xs font-extrabold font-mono text-slate-900 mt-1 whitespace-nowrap">
                       {c.filled} / {c.allocated}
                     </div>
                   </div>
@@ -705,7 +707,7 @@ export function OfficerAnalyticsPage() {
           variants={staggerItem}
           initial="initial"
           animate="animate"
-          className="lg:col-span-6 glass-panel rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4"
+          className="xl:col-span-6 glass-panel rounded-2xl p-4 sm:p-5 h-full flex flex-col justify-between gap-4"
         >
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="flex items-start gap-2.5">
@@ -773,8 +775,8 @@ export function OfficerAnalyticsPage() {
       </div>
 
       {/* Row 4: Matched Programs & Seat Matrix Table (8/12) + Program Cutoffs vs. Class XII Chart (4/12) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <div className="lg:col-span-8">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+        <div className="xl:col-span-8 h-full">
           <DataTable
             title={`Matched Programs & Seat Matrix (${eligData?.cycle.year_label ?? data.cycle.year_label})`}
             titleIcon={
@@ -803,9 +805,9 @@ export function OfficerAnalyticsPage() {
           />
         </div>
 
-        <div className="lg:col-span-4 space-y-4">
+        <div className="xl:col-span-4 h-full">
           {cutoffViewMode === 'all' ? (
-            <div className="space-y-2">
+            <div className="space-y-2 h-full flex flex-col justify-between">
               <div className="flex justify-end">
                 <button
                   type="button"
@@ -832,7 +834,7 @@ export function OfficerAnalyticsPage() {
               variants={staggerItem}
               initial="initial"
               animate="animate"
-              className="glass-panel rounded-2xl p-4 sm:p-5 space-y-4"
+              className="glass-panel rounded-2xl p-4 sm:p-5 h-full flex flex-col justify-between space-y-4"
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-start gap-2">
@@ -868,9 +870,9 @@ export function OfficerAnalyticsPage() {
               </div>
 
               {selectedProgram && (
-                <div className="grid grid-cols-12 gap-3 items-stretch">
-                  <div className="col-span-8 flex flex-col">
-                    <div className="relative h-48 border-b border-blue-100 px-2 pt-6 flex items-end justify-around gap-2.5">
+                <div className="flex flex-col sm:flex-row items-stretch gap-3 flex-1">
+                  <div className="flex-1 flex flex-col justify-end">
+                    <div className="relative h-48 sm:min-h-[192px] sm:flex-1 border-b border-blue-100 px-2 pt-6 flex items-end justify-around gap-2.5">
                       {/* Dashed threshold line */}
                       {validXii !== null && (
                         <div
@@ -920,7 +922,7 @@ export function OfficerAnalyticsPage() {
 
                   {/* Dedicated Frosted Status Panel matching mockup right column */}
                   <div
-                    className={`col-span-4 rounded-2xl border p-2.5 flex flex-col items-center justify-center text-center gap-2 ${
+                    className={`sm:w-28 shrink-0 rounded-2xl border p-3 flex flex-col items-center justify-center text-center gap-2 ${
                       validXii === null
                         ? 'bg-slate-50/75 border-slate-200/80 text-slate-700'
                         : selectedProgram.eligible
@@ -959,12 +961,12 @@ export function OfficerAnalyticsPage() {
       </div>
 
       {/* Row 5: Governance Console Shortcuts (7/12) + Quick Insights (5/12) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-5 items-stretch">
         <motion.div
           variants={staggerItem}
           initial="initial"
           animate="animate"
-          className="lg:col-span-7 glass-panel rounded-2xl p-4 sm:p-5 space-y-4"
+          className="xl:col-span-7 glass-panel rounded-2xl p-4 sm:p-5 h-full flex flex-col justify-between space-y-4"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-start gap-2.5">
@@ -1032,69 +1034,71 @@ export function OfficerAnalyticsPage() {
           variants={staggerItem}
           initial="initial"
           animate="animate"
-          className="lg:col-span-5 glass-panel rounded-2xl p-4 sm:p-5 relative overflow-hidden space-y-3"
+          className="xl:col-span-5 glass-panel rounded-2xl p-4 sm:p-5 h-full flex flex-col justify-between space-y-3"
         >
-          {/* Rising 3D Crystal Blue Bar Chart & Upward Arrow SVG matching reference bottom-right */}
-          <svg
-            viewBox="0 0 180 96"
-            className="pointer-events-none absolute right-2 bottom-0 w-44 h-24 opacity-85"
-            aria-hidden="true"
-          >
-            <defs>
-              <linearGradient id="insightBar" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#60A5FA" />
-                <stop offset="100%" stopColor="#2563EB" />
-              </linearGradient>
-              <linearGradient id="insightArrow" x1="0" y1="1" x2="1" y2="0">
-                <stop offset="0%" stopColor="#93C5FD" />
-                <stop offset="100%" stopColor="#3B82F6" />
-              </linearGradient>
-            </defs>
-            <rect x="24" y="72" width="16" height="24" rx="3" fill="url(#insightBar)" opacity="0.65" />
-            <rect x="48" y="60" width="16" height="36" rx="3" fill="url(#insightBar)" opacity="0.75" />
-            <rect x="72" y="48" width="16" height="48" rx="3" fill="url(#insightBar)" opacity="0.82" />
-            <rect x="96" y="34" width="16" height="62" rx="3" fill="url(#insightBar)" opacity="0.9" />
-            <rect x="120" y="20" width="16" height="76" rx="3" fill="url(#insightBar)" />
-            <path
-              d="M14 70 L108 18 L100 13 L132 10 L122 36 L115 26 L18 76 Z"
-              fill="url(#insightArrow)"
-              opacity="0.9"
-            />
-          </svg>
-
-          <div className="flex items-center gap-2 relative z-10">
+          <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-300 via-amber-500 to-orange-500 text-white flex items-center justify-center shrink-0 glass-sphere">
               <Lightbulb className="w-4 h-4" />
             </div>
             <h2 className="text-sm font-bold text-slate-900">Quick Insights</h2>
           </div>
 
-          <div className="space-y-2 text-xs text-slate-700 relative z-10">
-            <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span>
-                Total Applications: <strong className="font-mono">{data.funnel.submitted_applications}</strong> | Confirmed Enrollments:{' '}
-                <strong className="font-mono">{data.funnel.fee_paid_enrolled}</strong>
-              </span>
+          <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4">
+            <div className="space-y-2 text-xs text-slate-700 flex-1 min-w-0">
+              <div className="flex items-start gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                <span>
+                  Total Applications: <strong className="font-mono">{data.funnel.submitted_applications}</strong> | Confirmed Enrollments:{' '}
+                  <strong className="font-mono">{data.funnel.fee_paid_enrolled}</strong>
+                </span>
+              </div>
+              <div className="flex items-start gap-2">
+                <TrendingUp className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                <span>
+                  Overall Seat Fill Rate:{' '}
+                  <strong className="font-mono">
+                    {overallFillPct}% ({totalFilledSum} / {totalIntakeSum})
+                  </strong>
+                </span>
+              </div>
+              <div className="flex items-start gap-2">
+                <Award className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                <span>
+                  Top Program:{' '}
+                  <strong className="font-mono">
+                    {topProgram ? `${topProgram.code} (${topProgramPct}% Fill Rate)` : '—'}
+                  </strong>
+                </span>
+              </div>
             </div>
-            <div className="flex items-center gap-2">
-              <TrendingUp className="w-4 h-4 text-blue-600 shrink-0" />
-              <span>
-                Overall Seat Fill Rate:{' '}
-                <strong className="font-mono">
-                  {overallFillPct}% ({totalFilledSum} / {totalIntakeSum})
-                </strong>
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Award className="w-4 h-4 text-amber-600 shrink-0" />
-              <span>
-                Top Program:{' '}
-                <strong className="font-mono">
-                  {topProgram ? `${topProgram.code} (${topProgramPct}% Fill Rate)` : '—'}
-                </strong>
-              </span>
-            </div>
+
+            {/* Rising 3D Crystal Blue Bar Chart & Upward Arrow SVG aligned cleanly beside insights */}
+            <svg
+              viewBox="0 0 160 92"
+              className="w-36 h-20 shrink-0 self-end opacity-90"
+              aria-hidden="true"
+            >
+              <defs>
+                <linearGradient id="insightBar" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#60A5FA" />
+                  <stop offset="100%" stopColor="#2563EB" />
+                </linearGradient>
+                <linearGradient id="insightArrow" x1="0" y1="1" x2="1" y2="0">
+                  <stop offset="0%" stopColor="#93C5FD" />
+                  <stop offset="100%" stopColor="#3B82F6" />
+                </linearGradient>
+              </defs>
+              <rect x="16" y="68" width="16" height="24" rx="3" fill="url(#insightBar)" opacity="0.65" />
+              <rect x="40" y="56" width="16" height="36" rx="3" fill="url(#insightBar)" opacity="0.75" />
+              <rect x="64" y="44" width="16" height="48" rx="3" fill="url(#insightBar)" opacity="0.82" />
+              <rect x="88" y="30" width="16" height="62" rx="3" fill="url(#insightBar)" opacity="0.9" />
+              <rect x="112" y="16" width="16" height="76" rx="3" fill="url(#insightBar)" />
+              <path
+                d="M10 66 L102 14 L94 9 L126 6 L116 32 L109 22 L14 72 Z"
+                fill="url(#insightArrow)"
+                opacity="0.92"
+              />
+            </svg>
           </div>
         </motion.div>
       </div>
