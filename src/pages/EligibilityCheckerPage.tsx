@@ -63,14 +63,18 @@ export function EligibilityCheckerPage() {
     () => [
       columnHelper.accessor('code', {
         header: 'Code',
-        cell: (info) => <span className="font-mono text-xs font-bold text-slate-700">{info.getValue()}</span>,
+        cell: (info) => (
+          <span className="font-mono text-[11px] font-bold text-slate-700 whitespace-nowrap">
+            {info.getValue()}
+          </span>
+        ),
       }),
       columnHelper.accessor('title', {
         header: 'Program Name',
         cell: (info) => (
-          <div className="min-w-[140px] max-w-[190px]">
-            <div className="text-xs font-bold text-slate-900 leading-snug">{info.getValue()}</div>
-            <div className="text-[10.5px] text-slate-500 truncate">
+          <div className="min-w-[115px] max-w-[145px]">
+            <div className="text-[11.5px] font-bold text-slate-900 leading-tight">{info.getValue()}</div>
+            <div className="text-[10px] text-slate-500 truncate">
               {info.row.original.duration_years} yrs • ₹
               {info.row.original.annual_fee.toLocaleString('en-IN')}/yr
             </div>
@@ -79,15 +83,15 @@ export function EligibilityCheckerPage() {
       }),
       columnHelper.accessor('total_intake', {
         header: 'Intake',
-        cell: (info) => <span className="font-mono text-xs">{info.getValue()}</span>,
+        cell: (info) => <span className="font-mono text-[11px] whitespace-nowrap">{info.getValue()}</span>,
       }),
       columnHelper.accessor('effective_cutoff_pct', {
         header: 'Cutoff %',
         cell: (info) => (
-          <div>
-            <span className="font-mono text-xs font-semibold">{info.getValue()}%</span>
+          <div className="whitespace-nowrap">
+            <span className="font-mono text-[11px] font-semibold">{info.getValue()}%</span>
             {info.row.original.min_cutoff_pct !== info.getValue() && (
-              <div className="text-[10px] text-slate-400 font-mono">
+              <div className="text-[9.5px] text-slate-400 font-mono">
                 Base {info.row.original.min_cutoff_pct}%
               </div>
             )}
@@ -102,7 +106,7 @@ export function EligibilityCheckerPage() {
             const q = info.row.original.quotas.find((item) => item.category === cat);
             return (
               <span
-                className={`font-mono text-xs ${
+                className={`font-mono text-[11px] whitespace-nowrap ${
                   q && q.vacant_seats > 0 ? 'text-emerald-700 font-semibold' : 'text-rose-500'
                 }`}
               >
@@ -113,31 +117,26 @@ export function EligibilityCheckerPage() {
         })
       ),
       columnHelper.accessor('prev_year_cutoff', {
-        header: 'Prev Cutoff',
-        cell: (info) => <span className="font-mono text-xs text-slate-600">{info.getValue()}%</span>,
+        header: 'Prev %',
+        cell: (info) => <span className="font-mono text-[11px] text-slate-600 whitespace-nowrap">{info.getValue()}%</span>,
       }),
       columnHelper.accessor('eligible', {
         header: 'Status',
         cell: (info) =>
           validXii === null ? (
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
-              Enter Class XII %
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">
+              Enter %
             </span>
           ) : (
             <div title={info.row.original.eligibilityReason ?? ''}>
               {info.getValue() ? (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
                   <CheckCircle2 className="w-3 h-3" /> Eligible
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 whitespace-nowrap">
                   <XCircle className="w-3 h-3" /> Below Cutoff
                 </span>
-              )}
-              {info.row.original.eligibilityReason && (
-                <div className="text-[10px] text-slate-500 mt-1 max-w-[180px] leading-snug">
-                  {info.row.original.eligibilityReason}
-                </div>
               )}
             </div>
           ),
@@ -301,7 +300,7 @@ export function EligibilityCheckerPage() {
             data={filteredPrograms}
             columns={columns}
             isLoading={isLoading}
-            compactFooter
+            dense
             defaultPageSize={4}
             pageSizeOptions={[4, 6, 10]}
             searchPlaceholder="Search branch or code..."
