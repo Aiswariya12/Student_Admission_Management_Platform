@@ -31,24 +31,24 @@ export function SevenStageTracker({
   const progressPct = Math.min(100, Math.round(((Math.max(1, completedStep) - 1) / 6) * 100));
 
   return (
-    <div className="glass-panel rounded-2xl p-4 sm:p-5">
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-        <div>
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600">
+    <div className="glass-panel rounded-2xl p-3.5 sm:p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div className="flex flex-wrap items-baseline gap-x-2">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
             Live Application Lifecycle Tracker
           </h3>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Real-time progression across all 7 institutional admission gates
-          </p>
+          <span className="text-[11px] text-slate-500">
+            • 7 Institutional Admission Gates
+          </span>
         </div>
-        <span className="px-3 py-1 rounded-full text-xs font-bold glass-pill text-blue-700">
+        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold glass-pill text-blue-700">
           Stage {Math.max(1, completedStep)} of 7
         </span>
       </div>
 
-      <div className="relative pt-2 pb-1">
+      <div className="relative pt-1 pb-0.5">
         {/* Background track */}
-        <div className="hidden md:block absolute top-6 left-6 right-6 h-1.5 bg-blue-100/80 rounded-full overflow-hidden">
+        <div className="hidden md:block absolute top-4 left-6 right-6 h-1.5 bg-blue-100/80 rounded-full overflow-hidden">
           <motion.div
             className="h-full bg-gradient-to-r from-emerald-500 via-blue-500 to-sky-500 rounded-full"
             initial={{ width: 0 }}
@@ -57,7 +57,7 @@ export function SevenStageTracker({
           />
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-3 relative z-10">
+        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2.5 relative z-10">
           {SEVEN_STAGES.map((stage) => {
             const isDone = stage.step <= completedStep;
             const isCurrent = stage.step === completedStep + 1;
@@ -70,7 +70,7 @@ export function SevenStageTracker({
                 className="flex flex-col items-center text-center"
               >
                 <div
-                  className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-colors ${
+                  className={`w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold border-2 transition-colors ${
                     isDone
                       ? 'bg-gradient-to-br from-emerald-500 to-teal-500 border-white text-white shadow-md shadow-emerald-500/30'
                       : isCurrent
@@ -79,15 +79,15 @@ export function SevenStageTracker({
                   }`}
                 >
                   {isDone ? (
-                    <Check className="w-4 h-4" />
+                    <Check className="w-3.5 h-3.5" />
                   ) : isCurrent ? (
-                    <Clock className="w-3.5 h-3.5 animate-pulse" />
+                    <Clock className="w-3 h-3 animate-pulse" />
                   ) : (
                     stage.step
                   )}
                 </div>
                 <span
-                  className={`mt-2 text-[11px] font-semibold leading-tight ${
+                  className={`mt-1.5 text-[10.5px] font-semibold leading-tight ${
                     isDone ? 'text-slate-900' : isCurrent ? 'text-blue-700' : 'text-slate-400'
                   }`}
                 >

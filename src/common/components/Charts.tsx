@@ -326,14 +326,14 @@ export function ScoreBarChart({
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
-      className="glass-panel rounded-2xl p-4 sm:p-5 space-y-4"
+      className="glass-panel rounded-2xl p-4 space-y-3"
     >
       <div>
         <h3 className="text-sm font-bold text-slate-900">{title}</h3>
         {subtitle && <p className="text-[11px] text-slate-500 mt-0.5">{subtitle}</p>}
       </div>
 
-      <div className="space-y-3">
+      <div className="space-y-2">
         {items.map((item, idx) => {
           const max = item.max ?? 100;
           const pct = Math.max(0, Math.min(100, (item.value / max) * 100));
@@ -346,7 +346,7 @@ export function ScoreBarChart({
                   {item.hint ? ` ${item.hint}` : '%'}
                 </span>
               </div>
-              <div className="h-3 rounded-full bg-slate-100 overflow-hidden relative">
+              <div className="h-2.5 rounded-full bg-slate-100 overflow-hidden relative">
                 <motion.div
                   initial={{ width: 0 }}
                   animate={{ width: `${pct}%` }}

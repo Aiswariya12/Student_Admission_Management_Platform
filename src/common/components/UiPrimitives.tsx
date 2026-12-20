@@ -125,26 +125,28 @@ export function KpiCard({
   return (
     <motion.div
       variants={staggerItem}
-      whileHover={{ y: -4, scale: 1.015 }}
-      className={`glass-card rounded-2xl p-4 sm:p-5 h-full flex items-center relative overflow-hidden transition-shadow hover:shadow-xl ${accentMap.borderTint}`}
+      whileHover={{ y: -3, scale: 1.01 }}
+      className={`glass-card rounded-2xl px-4 py-3.5 h-full flex items-center relative overflow-hidden transition-shadow hover:shadow-xl ${accentMap.borderTint}`}
     >
       {/* Faceted diagonal crystal prism ribbons */}
       <div
-        className={`pointer-events-none absolute -right-6 -bottom-4 w-36 h-28 bg-gradient-to-tl ${accentMap.ribbonFrom} ${accentMap.ribbonTo} to-transparent -skew-x-[28deg] opacity-90`}
+        className={`pointer-events-none absolute -right-6 -bottom-4 w-36 h-24 bg-gradient-to-tl ${accentMap.ribbonFrom} ${accentMap.ribbonTo} to-transparent -skew-x-[28deg] opacity-90`}
       />
       <div
-        className={`pointer-events-none absolute right-2 -bottom-6 w-16 h-28 ${accentMap.shard} -skew-x-[34deg] border-l border-white/60`}
+        className={`pointer-events-none absolute right-2 -bottom-6 w-16 h-24 ${accentMap.shard} -skew-x-[34deg] border-l border-white/60`}
       />
       <div className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/65 to-transparent rounded-t-2xl" />
-      <div className="flex items-center gap-3.5 relative z-10 w-full">
+      <div className="flex items-center gap-3 relative z-10 w-full">
         {Icon && (
-          <div className={`w-12 h-12 rounded-full flex items-center justify-center shrink-0 ${accentMap.iconBg}`}>
-            <Icon className="w-5 h-5" />
+          <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${accentMap.iconBg}`}>
+            <Icon className="w-4 h-4" />
           </div>
         )}
-        <div className="min-w-0">
-          <div className="text-xs font-bold text-slate-700 truncate">{label}</div>
-          <div className={`text-2xl sm:text-3xl font-extrabold font-mono mt-0.5 leading-tight ${accentMap.val}`}>{value}</div>
+        <div className="min-w-0 flex-1">
+          <div className="text-[11px] font-bold text-slate-700 truncate">{label}</div>
+          <div className={`text-xl sm:text-2xl font-extrabold font-mono mt-0.5 leading-tight truncate ${accentMap.val}`}>
+            {value}
+          </div>
           {sub && <div className="text-[11px] text-slate-500 mt-0.5 truncate">{sub}</div>}
         </div>
       </div>
