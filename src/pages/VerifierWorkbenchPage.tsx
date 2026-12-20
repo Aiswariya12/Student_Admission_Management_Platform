@@ -20,7 +20,7 @@ export function VerifierWorkbenchPage() {
   const [queuePage, setQueuePage] = useState(0);
   const [selectedAppId, setSelectedAppId] = useState<number | null>(null);
   const [selectedDocId, setSelectedDocId] = useState<number | null>(null);
-  const [remarks, setRemarks] = useState('All subject marks match official CBSE/NTA records.');
+  const [remarks, setRemarks] = useState('');
   const [remarksError, setRemarksError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; msg: string } | null>(null);
 
@@ -291,6 +291,7 @@ export function VerifierWorkbenchPage() {
                     <textarea
                       rows={2}
                       value={remarks}
+                      placeholder="Enter verification remarks (mandatory if raising a query)..."
                       onChange={(e) => {
                         setRemarks(e.target.value);
                         setRemarksError(null);
