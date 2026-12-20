@@ -26,6 +26,7 @@ interface DataTableProps<TData> {
   searchPlaceholder?: string;
   showSearch?: boolean;
   compactFooter?: boolean;
+  dense?: boolean;
   fillHeight?: boolean;
   defaultPageSize?: number;
   pageSizeOptions?: number[];
@@ -43,6 +44,7 @@ export function DataTable<TData>({
   searchPlaceholder = 'Search records...',
   showSearch = true,
   compactFooter = false,
+  dense = false,
   fillHeight = false,
   defaultPageSize = 5,
   pageSizeOptions = [5, 10, 20, 50],
@@ -130,7 +132,7 @@ export function DataTable<TData>({
                   <th
                     key={header.id}
                     onClick={header.column.getToggleSortingHandler()}
-                    className={`${compactFooter ? 'px-2.5 py-2.5 text-[10.5px]' : 'px-3 py-2.5 text-[11px]'} font-bold tracking-wide text-slate-600 whitespace-nowrap ${
+                    className={`${compactFooter || dense ? 'px-2 py-2 text-[10.5px]' : 'px-3 py-2.5 text-[11px]'} font-bold tracking-wide text-slate-600 whitespace-nowrap ${
                       header.column.getCanSort() ? 'cursor-pointer select-none hover:text-blue-700' : ''
                     }`}
                   >
@@ -156,7 +158,7 @@ export function DataTable<TData>({
                   {row.getVisibleCells().map((cell) => (
                     <td
                       key={cell.id}
-                      className={`${compactFooter ? 'px-2.5 py-2.5' : 'px-3 py-2.5'} align-middle`}
+                      className={`${compactFooter || dense ? 'px-2 py-2' : 'px-3 py-2.5'} align-middle`}
                     >
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </td>
