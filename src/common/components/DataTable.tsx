@@ -18,11 +18,14 @@ import { fadeInScale } from '../../lib/motion.ts';
 interface DataTableProps<TData> {
   title: string;
   subtitle?: string;
+  titleIcon?: React.ReactNode;
   data: TData[];
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   columns: ColumnDef<TData, any>[];
   isLoading?: boolean;
   searchPlaceholder?: string;
+  showSearch?: boolean;
+  compactFooter?: boolean;
   defaultPageSize?: number;
   pageSizeOptions?: number[];
   headerExtra?: React.ReactNode;
@@ -32,10 +35,13 @@ interface DataTableProps<TData> {
 export function DataTable<TData>({
   title,
   subtitle,
+  titleIcon,
   data,
   columns,
   isLoading = false,
   searchPlaceholder = 'Search records...',
+  showSearch = true,
+  compactFooter = false,
   defaultPageSize = 5,
   pageSizeOptions = [5, 10, 20, 50],
   headerExtra,
@@ -66,6 +72,11 @@ export function DataTable<TData>({
   }
 
   const filteredCount = table.getFilteredRowModel().rows.length;
+  const pageIdx = table.getState().pagination.pageIndex;
+  const pageSz = table.getState().pagination.pageSize;
+  const pageCount = Math.max(1, table.getPageCount());
+  const startRow = filteredCount === 0 ? 0 : pageIdx * pageSz + 1;
+  const endRow = Math.min(filteredCount, (pageIdx + 1) * pageSz);
 
   return (
     <motion.div
@@ -75,23 +86,33 @@ export function DataTable<TData>({
       className="glass-panel rounded-2xl overflow-hidden"
     >
       <div className="p-4 sm:p-5 border-b border-blue-100/80 flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div>
-          <h2 className="text-sm font-bold text-slate-900">{title}</h2>
-          {subtitle && <p className="text-[11px] text-slate-500 mt-0.5">{subtitle}</p>}
+        <div className="flex items-center gap-2.5">
+          {titleIcon}
+          <div>
+            <h2 className="text-sm font-bold text-slate-900">{title}</h2>
+            {subtitle && <p className="text-[11px] text-slate-500 mt-0.5">{subtitle}</p>}
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          {compactFooter && (
+            <span className="text-[11px] font-semibold text-slate-500">
+              Showing {startRow}–{endRow} of {filteredCount} Rows
+            </span>
+          )}
           {headerExtra}
-          <div className="relative w-full sm:w-64">
-            <Search className="w-3.5 h-3.5 text-blue-500/70 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={globalFilter ?? ''}
-              onChange={(e) => table.setGlobalFilter(e.target.value)}
-              placeholder={searchPlaceholder}
-              className="w-full pl-8 pr-3 py-1.5 rounded-xl glass-input text-xs"
-            />
-          </div>
+          {showSearch && (
+            <div className="relative w-full sm:w-56">
+              <Search className="w-3.5 h-3.5 text-blue-500/70 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={globalFilter ?? ''}
+                onChange={(e) => table.setGlobalFilter(e.target.value)}
+                placeholder={searchPlaceholder}
+                className="w-full pl-8 pr-3 py-1.5 rounded-xl glass-input text-xs"
+              />
+            </div>
+          )}
         </div>
       </div>
 
@@ -104,13 +125,13 @@ export function DataTable<TData>({
                   <th
                     key={header.id}
                     onClick={header.column.getToggleSortingHandler()}
-                    className={`px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-600 whitespace-nowrap ${
+                    className={`px-3 py-2.5 text-[11px] font-bold tracking-wide text-slate-600 whitespace-nowrap ${
                       header.column.getCanSort() ? 'cursor-pointer select-none hover:text-blue-700' : ''
                     }`}
                   >
                     <span className="inline-flex items-center gap-1">
                       {flexRender(header.column.columnDef.header, header.getContext())}
-                      {header.column.getCanSort() && <ArrowUpDown className="w-3 h-3 opacity-45" />}
+                      {header.column.getCanSort() && <ArrowUpDown className="w-3 h-3 opacity-40" />}
                     </span>
                   </th>
                 ))}
@@ -128,7 +149,7 @@ export function DataTable<TData>({
               table.getRowModel().rows.map((row) => (
                 <tr key={row.id} className="hover:bg-blue-50/50 transition-colors">
                   {row.getVisibleCells().map((cell) => (
-                    <td key={cell.id} className="px-4 py-3 align-middle">
+                    <td key={cell.id} className="px-3 py-2.5 align-middle">
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </td>
                   ))}
@@ -139,14 +160,50 @@ export function DataTable<TData>({
         </table>
       </div>
 
-      <Pagination
-        pageIndex={table.getState().pagination.pageIndex}
-        pageSize={table.getState().pagination.pageSize}
-        totalItems={filteredCount}
-        onPageChange={(idx) => table.setPageIndex(idx)}
-        onPageSizeChange={(sz) => table.setPageSize(sz)}
-        pageSizeOptions={pageSizeOptions}
-      />
+      {compactFooter ? (
+        <div className="px-4 py-2.5 border-t border-blue-100/80 bg-blue-50/30 flex items-center justify-center gap-1.5">
+          {pageIdx > 0 && (
+            <button
+              type="button"
+              onClick={() => table.previousPage()}
+              className="w-7 h-7 rounded-lg glass-pill text-xs font-bold text-slate-600 hover:text-blue-700 flex items-center justify-center"
+              aria-label="Previous page"
+            >
+              ‹
+            </button>
+          )}
+          {Array.from({ length: pageCount }, (_, i) => (
+            <button
+              key={i}
+              type="button"
+              onClick={() => table.setPageIndex(i)}
+              className={`w-7 h-7 rounded-lg text-xs font-bold flex items-center justify-center transition-all ${
+                i === pageIdx ? 'glass-btn-primary' : 'glass-pill text-slate-700 hover:text-blue-700'
+              }`}
+            >
+              {i + 1}
+            </button>
+          ))}
+          <button
+            type="button"
+            disabled={!table.getCanNextPage()}
+            onClick={() => table.nextPage()}
+            className="w-7 h-7 rounded-lg glass-pill text-xs font-bold text-slate-600 hover:text-blue-700 disabled:opacity-40 flex items-center justify-center"
+            aria-label="Next page"
+          >
+            ›
+          </button>
+        </div>
+      ) : (
+        <Pagination
+          pageIndex={pageIdx}
+          pageSize={pageSz}
+          totalItems={filteredCount}
+          onPageChange={(idx) => table.setPageIndex(idx)}
+          onPageSizeChange={(sz) => table.setPageSize(sz)}
+          pageSizeOptions={pageSizeOptions}
+        />
+      )}
     </motion.div>
   );
 }

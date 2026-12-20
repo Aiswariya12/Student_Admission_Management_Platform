@@ -51,55 +51,73 @@ export function KpiCard({
     blue: {
       val: 'text-slate-900',
       iconBg: 'bg-gradient-to-br from-sky-400 via-blue-500 to-blue-700 text-white glass-sphere',
-      glow: 'from-sky-400/45 via-blue-400/25 to-transparent',
+      ribbonFrom: 'from-sky-300/45',
+      ribbonTo: 'via-blue-400/25',
+      shard: 'bg-sky-400/25',
       borderTint: 'border-white/95',
     },
     cyan: {
       val: 'text-slate-900',
       iconBg: 'bg-gradient-to-br from-cyan-400 via-sky-500 to-blue-600 text-white glass-sphere',
-      glow: 'from-cyan-400/45 via-sky-300/25 to-transparent',
+      ribbonFrom: 'from-cyan-300/45',
+      ribbonTo: 'via-sky-400/25',
+      shard: 'bg-cyan-400/25',
       borderTint: 'border-white/95',
     },
     teal: {
       val: 'text-slate-900',
       iconBg: 'bg-gradient-to-br from-emerald-400 via-teal-500 to-emerald-700 text-white glass-sphere',
-      glow: 'from-emerald-400/45 via-teal-300/25 to-transparent',
+      ribbonFrom: 'from-emerald-300/45',
+      ribbonTo: 'via-teal-400/25',
+      shard: 'bg-emerald-400/25',
       borderTint: 'border-white/95',
     },
     emerald: {
       val: 'text-slate-900',
       iconBg: 'bg-gradient-to-br from-emerald-400 via-teal-500 to-emerald-700 text-white glass-sphere',
-      glow: 'from-emerald-400/45 via-teal-300/25 to-transparent',
+      ribbonFrom: 'from-emerald-300/45',
+      ribbonTo: 'via-teal-400/25',
+      shard: 'bg-emerald-400/25',
       borderTint: 'border-white/95',
     },
     violet: {
       val: 'text-slate-900',
       iconBg: 'bg-gradient-to-br from-violet-400 via-indigo-500 to-purple-700 text-white glass-sphere',
-      glow: 'from-violet-400/45 via-indigo-300/25 to-transparent',
+      ribbonFrom: 'from-violet-300/45',
+      ribbonTo: 'via-purple-400/25',
+      shard: 'bg-violet-400/25',
       borderTint: 'border-white/95',
     },
     indigo: {
       val: 'text-slate-900',
       iconBg: 'bg-gradient-to-br from-indigo-400 via-blue-500 to-indigo-700 text-white glass-sphere',
-      glow: 'from-indigo-400/45 via-blue-300/25 to-transparent',
+      ribbonFrom: 'from-indigo-300/45',
+      ribbonTo: 'via-blue-400/25',
+      shard: 'bg-indigo-400/25',
       borderTint: 'border-white/95',
     },
     amber: {
       val: 'text-slate-900',
-      iconBg: 'bg-gradient-to-br from-amber-300 via-amber-500 to-orange-600 text-white glass-sphere',
-      glow: 'from-amber-400/45 via-orange-300/25 to-transparent',
+      iconBg: 'bg-gradient-to-br from-amber-300 via-amber-500 to-orange-500 text-white glass-sphere',
+      ribbonFrom: 'from-amber-300/50',
+      ribbonTo: 'via-orange-300/30',
+      shard: 'bg-amber-400/25',
       borderTint: 'border-white/95',
     },
     slate: {
       val: 'text-slate-900',
       iconBg: 'bg-gradient-to-br from-sky-400 via-blue-500 to-blue-700 text-white glass-sphere',
-      glow: 'from-blue-400/45 via-sky-300/25 to-transparent',
+      ribbonFrom: 'from-blue-300/40',
+      ribbonTo: 'via-sky-300/20',
+      shard: 'bg-blue-400/20',
       borderTint: 'border-white/95',
     },
     rose: {
       val: 'text-slate-900',
       iconBg: 'bg-gradient-to-br from-rose-400 via-rose-500 to-pink-600 text-white glass-sphere',
-      glow: 'from-rose-400/45 via-pink-300/25 to-transparent',
+      ribbonFrom: 'from-rose-300/45',
+      ribbonTo: 'via-pink-400/25',
+      shard: 'bg-rose-400/25',
       borderTint: 'border-white/95',
     },
   }[accent];
@@ -110,16 +128,22 @@ export function KpiCard({
       whileHover={{ y: -4, scale: 1.015 }}
       className={`glass-card rounded-2xl p-4 sm:p-5 relative overflow-hidden transition-shadow hover:shadow-xl ${accentMap.borderTint}`}
     >
-      <div className={`pointer-events-none absolute -right-6 -bottom-6 w-36 h-36 rounded-full bg-gradient-to-tl ${accentMap.glow} blur-xl`} />
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/55 to-transparent rounded-t-2xl" />
+      {/* Faceted diagonal crystal prism ribbons */}
+      <div
+        className={`pointer-events-none absolute -right-6 -bottom-4 w-36 h-28 bg-gradient-to-tl ${accentMap.ribbonFrom} ${accentMap.ribbonTo} to-transparent -skew-x-[28deg] opacity-90`}
+      />
+      <div
+        className={`pointer-events-none absolute right-2 -bottom-6 w-16 h-28 ${accentMap.shard} -skew-x-[34deg] border-l border-white/60`}
+      />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/65 to-transparent rounded-t-2xl" />
       <div className="flex items-center gap-3.5 relative z-10">
         {Icon && (
-          <div className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 ${accentMap.iconBg}`}>
+          <div className={`w-12 h-12 rounded-full flex items-center justify-center shrink-0 ${accentMap.iconBg}`}>
             <Icon className="w-5 h-5" />
           </div>
         )}
         <div className="min-w-0">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-600 truncate">{label}</div>
+          <div className="text-xs font-bold text-slate-700 truncate">{label}</div>
           <div className={`text-2xl sm:text-3xl font-extrabold font-mono mt-0.5 leading-tight ${accentMap.val}`}>{value}</div>
           {sub && <div className="text-[11px] text-slate-500 mt-0.5 truncate">{sub}</div>}
         </div>

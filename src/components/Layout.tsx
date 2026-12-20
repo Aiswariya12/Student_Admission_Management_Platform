@@ -89,6 +89,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     SUPER_ADMIN: 'SUPER ADMIN CONSOLE',
   };
 
+  const isExecutiveDashboard = Boolean(user && pathname === '/officer/analytics');
+
   return (
     <div className="min-h-screen relative flex flex-col overflow-x-hidden">
       {/* Ambient Frosted Glass Background Mesh */}
@@ -98,8 +100,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="absolute bottom-[-140px] left-1/3 w-[500px] h-[500px] rounded-full bg-indigo-300/25 blur-3xl" />
       </div>
 
-      {/* Top Frosted Crystal Glass Header */}
-      <header className="no-print sticky top-0 z-40 h-15 bg-white/75 backdrop-blur-xl border-b border-blue-200/70 px-3 sm:px-5 lg:px-7 flex items-center justify-between gap-2 shadow-[0_4px_24px_-6px_rgba(37,99,235,0.12)]">
+      {/* Top Frosted Crystal Glass Header (hidden on desktop for Executive Dashboard to match full-bleed layout) */}
+      <header
+        className={`no-print sticky top-0 z-40 h-15 bg-white/75 backdrop-blur-xl border-b border-blue-200/70 px-3 sm:px-5 lg:px-7 flex items-center justify-between gap-2 shadow-[0_4px_24px_-6px_rgba(37,99,235,0.12)] ${
+          isExecutiveDashboard ? 'lg:hidden' : ''
+        }`}
+      >
         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
           <button
             type="button"
@@ -159,12 +165,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <div className="flex flex-1">
         {/* Desktop Frosted Glass Sidebar */}
-        <aside className="no-print hidden lg:flex w-64 shrink-0 bg-white/65 backdrop-blur-xl text-slate-700 flex-col justify-between border-r border-blue-200/60 relative overflow-hidden">
-          <div className="pointer-events-none absolute -bottom-16 -left-16 w-64 h-64 rounded-full bg-gradient-to-tr from-blue-500/25 via-sky-400/15 to-transparent blur-2xl" />
+        <aside className="no-print hidden lg:flex w-60 shrink-0 glass-sidebar text-slate-700 flex-col justify-between relative overflow-hidden">
+          <div className="pointer-events-none absolute -bottom-16 -left-16 w-64 h-64 rounded-full bg-gradient-to-tr from-blue-500/30 via-sky-400/20 to-transparent blur-2xl" />
           <div className="p-4 relative z-10">
-            <div className="px-3 py-2 text-[10px] font-extrabold uppercase tracking-widest text-slate-400">
-              {user ? roleLabels[user.role] : 'PUBLIC ADMISSIONS'}
-            </div>
+            {isExecutiveDashboard && (
+              <Link to="/" className="flex flex-col items-center text-center pt-2 pb-5 mb-2 border-b border-blue-100/80">
+                <div className="w-12 h-12 rounded-full bg-gradient-to-br from-sky-400 via-blue-500 to-blue-700 flex items-center justify-center font-extrabold text-sm tracking-tight shadow-lg shadow-blue-500/35 text-white border-2 border-white/80 glass-sphere">
+                  EA
+                </div>
+                <div className="text-base font-extrabold text-slate-900 mt-2 leading-tight">EduAdmit</div>
+                <div className="text-[11px] font-medium text-slate-500">Admission Portal</div>
+              </Link>
+            )}
+            {!isExecutiveDashboard && (
+              <div className="px-3 py-2 text-[10px] font-extrabold uppercase tracking-widest text-slate-400">
+                {user ? roleLabels[user.role] : 'PUBLIC ADMISSIONS'}
+              </div>
+            )}
             <nav className="mt-2 space-y-1.5">
               {navItems.map((item) => {
                 const isActive = pathname === item.to;
@@ -189,21 +206,58 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   </Link>
                 );
               })}
+              {user && (
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:text-rose-700 hover:bg-white/75 transition-colors"
+                >
+                  <LogOut className="w-4 h-4 shrink-0" />
+                  <span>Logout</span>
+                </button>
+              )}
             </nav>
           </div>
 
           <div className="p-4 relative z-10 space-y-3">
-            <div className="rounded-2xl bg-gradient-to-br from-blue-500/15 via-sky-400/10 to-white/60 border border-white/80 p-3.5 flex items-center gap-3 shadow-inner">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 text-white flex items-center justify-center shadow-sm shrink-0">
-                <GraduationCap className="w-5 h-5" />
-              </div>
-              <div className="min-w-0">
-                <div className="text-[11px] font-bold text-slate-800 truncate">Academic Admissions</div>
-                <div className="text-[10px] text-slate-500 truncate">3NF MySQL • Real-Time Sync</div>
-              </div>
+            {/* Glowing 3D Academic Cap & Stacked Books SVG Artwork matching reference sidebar */}
+            <div className="flex flex-col items-center justify-center py-2">
+              <svg viewBox="0 0 180 120" className="w-40 h-28 drop-shadow-[0_12px_20px_rgba(37,99,235,0.28)]" aria-hidden="true">
+                <defs>
+                  <linearGradient id="capGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#3B82F6" />
+                    <stop offset="100%" stopColor="#0F172A" />
+                  </linearGradient>
+                  <linearGradient id="bookBlue" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stopColor="#1D4ED8" />
+                    <stop offset="100%" stopColor="#38BDF8" />
+                  </linearGradient>
+                  <linearGradient id="bookSky" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stopColor="#0284C7" />
+                    <stop offset="100%" stopColor="#7DD3FC" />
+                  </linearGradient>
+                  <radialGradient id="auraGlow" cx="50%" cy="60%" r="50%">
+                    <stop offset="0%" stopColor="#60A5FA" stopOpacity="0.45" />
+                    <stop offset="100%" stopColor="#60A5FA" stopOpacity="0" />
+                  </radialGradient>
+                </defs>
+                <ellipse cx="90" cy="96" rx="75" ry="18" fill="url(#auraGlow)" />
+                {/* Bottom Book */}
+                <rect x="34" y="82" width="112" height="16" rx="4" fill="url(#bookBlue)" />
+                <rect x="40" y="85" width="96" height="9" rx="2" fill="#E0F2FE" />
+                {/* Top Book */}
+                <rect x="44" y="66" width="92" height="15" rx="4" fill="url(#bookSky)" />
+                <rect x="50" y="69" width="76" height="8" rx="2" fill="#F0F9FF" />
+                {/* Graduation Cap Crown & Mortarboard */}
+                <path d="M56 44 L124 44 L120 62 C104 68 76 68 60 62 Z" fill="url(#capGrad)" />
+                <polygon points="90,14 146,35 90,54 34,35" fill="url(#capGrad)" stroke="#93C5FD" strokeWidth="1.5" />
+                <circle cx="90" cy="34" r="3.5" fill="#FBBF24" />
+                <path d="M90 34 Q114 42 117 62" fill="none" stroke="#FBBF24" strokeWidth="2" />
+                <circle cx="117" cy="64" r="3" fill="#F59E0B" />
+              </svg>
             </div>
 
-            {user && (
+            {user && !isExecutiveDashboard && (
               <div className="flex items-center gap-3 px-2.5 py-2 rounded-xl glass-pill">
                 <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-xs font-bold text-white shrink-0 shadow-sm">
                   {user.full_name
@@ -277,7 +331,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </AnimatePresence>
 
         {/* Main Workspace Content */}
-        <main className="flex-1 min-w-0 p-3 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+        <main
+          className={`flex-1 min-w-0 mx-auto w-full ${
+            isExecutiveDashboard ? 'p-3 sm:p-5 lg:p-6 max-w-[1440px]' : 'p-3 sm:p-6 lg:p-8 max-w-7xl'
+          }`}
+        >
           {children}
         </main>
       </div>
