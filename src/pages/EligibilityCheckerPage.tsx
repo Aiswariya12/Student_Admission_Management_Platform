@@ -68,10 +68,10 @@ export function EligibilityCheckerPage() {
       columnHelper.accessor('title', {
         header: 'Program Name',
         cell: (info) => (
-          <div>
-            <div className="text-xs font-bold text-slate-900">{info.getValue()}</div>
-            <div className="text-[11px] text-slate-500">
-              {info.row.original.department} • {info.row.original.duration_years} yrs • ₹
+          <div className="min-w-[140px] max-w-[190px]">
+            <div className="text-xs font-bold text-slate-900 leading-snug">{info.getValue()}</div>
+            <div className="text-[10.5px] text-slate-500 truncate">
+              {info.row.original.duration_years} yrs • ₹
               {info.row.original.annual_fee.toLocaleString('en-IN')}/yr
             </div>
           </div>
@@ -167,7 +167,7 @@ export function EligibilityCheckerPage() {
       initial="initial"
       animate="animate"
       exit="exit"
-      className="space-y-6"
+      className="space-y-4"
     >
       <PageHeader
         title="Program Eligibility Checker & Category Seat Matrix"
@@ -187,9 +187,9 @@ export function EligibilityCheckerPage() {
         }
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <div className="lg:col-span-4 space-y-4">
-          <div className="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+          <div className="glass-panel rounded-2xl p-4 space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold text-slate-900">Enter Academic Profile</h2>
               <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-bold">
@@ -197,44 +197,46 @@ export function EligibilityCheckerPage() {
               </span>
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">
-                Class XII Aggregate % (0–100)
-              </label>
-              <input
-                type="number"
-                step="0.1"
-                min={0}
-                max={100}
-                value={xiiPct}
-                placeholder="e.g. 88.5"
-                onChange={(e) => setXiiPct(e.target.value)}
-                className={`w-full px-3 py-2 rounded-xl glass-input text-sm font-mono ${
-                  xiiError ? 'border-rose-400 bg-rose-50/60' : ''
-                }`}
-              />
-              {xiiError && <p className="text-[11px] font-semibold text-rose-600 mt-1">{xiiError}</p>}
-            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  Class XII Aggregate % (0–100)
+                </label>
+                <input
+                  type="number"
+                  step="0.1"
+                  min={0}
+                  max={100}
+                  value={xiiPct}
+                  placeholder="e.g. 88.5"
+                  onChange={(e) => setXiiPct(e.target.value)}
+                  className={`w-full px-3 py-1.5 rounded-xl glass-input text-sm font-mono ${
+                    xiiError ? 'border-rose-400 bg-rose-50/60' : ''
+                  }`}
+                />
+                {xiiError && <p className="text-[11px] font-semibold text-rose-600 mt-1">{xiiError}</p>}
+              </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">
-                Entrance Exam Percentile (0–100)
-              </label>
-              <input
-                type="number"
-                step="0.1"
-                min={0}
-                max={100}
-                value={entrancePct}
-                placeholder="e.g. 90.0"
-                onChange={(e) => setEntrancePct(e.target.value)}
-                className={`w-full px-3 py-2 rounded-xl glass-input text-sm font-mono ${
-                  entranceError ? 'border-rose-400 bg-rose-50/60' : ''
-                }`}
-              />
-              {entranceError && (
-                <p className="text-[11px] font-semibold text-rose-600 mt-1">{entranceError}</p>
-              )}
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  Entrance Exam Percentile (0–100)
+                </label>
+                <input
+                  type="number"
+                  step="0.1"
+                  min={0}
+                  max={100}
+                  value={entrancePct}
+                  placeholder="e.g. 90.0"
+                  onChange={(e) => setEntrancePct(e.target.value)}
+                  className={`w-full px-3 py-1.5 rounded-xl glass-input text-sm font-mono ${
+                    entranceError ? 'border-rose-400 bg-rose-50/60' : ''
+                  }`}
+                />
+                {entranceError && (
+                  <p className="text-[11px] font-semibold text-rose-600 mt-1">{entranceError}</p>
+                )}
+              </div>
             </div>
 
             <div>
@@ -244,7 +246,7 @@ export function EligibilityCheckerPage() {
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as CategoryType)}
-                className="w-full px-3 py-2 rounded-xl glass-input text-sm"
+                className="w-full px-3 py-1.5 rounded-xl glass-input text-sm"
               >
                 {Object.entries(CATEGORY_LABELS).map(([k, lbl]) => (
                   <option key={k} value={k}>
@@ -256,30 +258,50 @@ export function EligibilityCheckerPage() {
 
             <motion.div
               layout
-              className="rounded-2xl bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-700 text-white p-4 space-y-1 shadow-lg shadow-blue-500/25 border border-blue-300/40"
+              className="rounded-2xl bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-700 text-white p-3.5 space-y-0.5 shadow-lg shadow-blue-500/25 border border-blue-300/40"
             >
               <div className="flex items-center gap-1.5 text-[11px] font-semibold text-sky-100">
                 <Calculator className="w-3.5 h-3.5" />
                 Predicted Composite Merit Score
               </div>
-              <div className="text-3xl font-extrabold font-mono">
+              <div className="text-2xl font-extrabold font-mono">
                 {predictedScore !== null ? `${predictedScore} / 100` : '—'}
               </div>
-              <div className="text-[11px] text-blue-100/90 font-mono">
+              <div className="text-[10.5px] text-blue-100/90 font-mono">
                 Formula: ({data?.cycle.weight_xii ?? 0.4} × {validXii ?? 'XII'}) + (
                 {data?.cycle.weight_entrance ?? 0.6} × {validEnt ?? 'Entrance'})
               </div>
             </motion.div>
           </div>
+
+          <div className="glass-panel rounded-2xl p-4">
+            <div className="flex items-center justify-between mb-2.5">
+              <h3 className="text-xs font-bold text-slate-900">
+                Mandatory Documents (Max 2 MB • PDF/JPG/PNG)
+              </h3>
+              <FileCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
+              {Object.entries(DOC_TYPE_LABELS).map(([k, label]) => (
+                <div key={k} className="px-3 py-2 rounded-xl glass-pill flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold text-slate-800 truncate">{label}</span>
+                  <span className="text-[10px] text-blue-700 font-semibold shrink-0">
+                    {k === 'CATEGORY_CERTIFICATE' ? 'Conditional' : 'Mandatory'}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
 
-        <div className="lg:col-span-8 space-y-5">
+        <div className="lg:col-span-8 space-y-4">
           <DataTable
             title={`Matched Programs & Seat Matrix (${data?.cycle.year_label ?? 'AY 2027-28'})`}
             subtitle="Click any column header to sort; use rows selector to paginate"
             data={filteredPrograms}
             columns={columns}
             isLoading={isLoading}
+            compactFooter
             defaultPageSize={4}
             pageSizeOptions={[4, 6, 10]}
             searchPlaceholder="Search branch or code..."
@@ -312,25 +334,6 @@ export function EligibilityCheckerPage() {
                 : undefined
             }
           />
-
-          <div className="glass-panel rounded-2xl p-4 sm:p-5">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-sm font-bold text-slate-900">
-                Mandatory Document Checklist (Max File Size 2 MB • PDF/JPEG/PNG)
-              </h3>
-              <FileCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {Object.entries(DOC_TYPE_LABELS).map(([k, label]) => (
-                <div key={k} className="p-3 rounded-xl glass-pill">
-                  <div className="text-xs font-bold text-slate-800">{label}</div>
-                  <div className="text-[11px] text-blue-700 font-semibold mt-1">
-                    {k === 'CATEGORY_CERTIFICATE' ? 'Conditional (OBC/SC/ST/EWS)' : 'Mandatory'}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
         </div>
       </div>
     </motion.div>

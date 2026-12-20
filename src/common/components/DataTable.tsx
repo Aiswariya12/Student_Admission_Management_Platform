@@ -26,6 +26,7 @@ interface DataTableProps<TData> {
   searchPlaceholder?: string;
   showSearch?: boolean;
   compactFooter?: boolean;
+  fillHeight?: boolean;
   defaultPageSize?: number;
   pageSizeOptions?: number[];
   headerExtra?: React.ReactNode;
@@ -42,6 +43,7 @@ export function DataTable<TData>({
   searchPlaceholder = 'Search records...',
   showSearch = true,
   compactFooter = false,
+  fillHeight = false,
   defaultPageSize = 5,
   pageSizeOptions = [5, 10, 20, 50],
   headerExtra,
@@ -83,7 +85,9 @@ export function DataTable<TData>({
       variants={fadeInScale}
       initial="initial"
       animate="animate"
-      className="glass-panel rounded-2xl overflow-hidden h-full flex flex-col justify-between"
+      className={`glass-panel rounded-2xl overflow-hidden ${
+        fillHeight ? 'h-full flex flex-col justify-between' : ''
+      }`}
     >
       <div>
         <div className="p-4 sm:p-5 border-b border-blue-100/80 flex flex-col md:flex-row md:items-center justify-between gap-3">
@@ -117,7 +121,7 @@ export function DataTable<TData>({
         </div>
       </div>
 
-      <div className="overflow-x-auto flex-1">
+      <div className={`overflow-x-auto ${fillHeight ? 'flex-1' : ''}`}>
         <table className="w-full text-left border-collapse">
           <thead>
             {table.getHeaderGroups().map((hg) => (

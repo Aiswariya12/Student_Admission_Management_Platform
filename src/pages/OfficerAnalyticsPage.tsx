@@ -788,6 +788,7 @@ export function OfficerAnalyticsPage() {
             columns={eligColumns}
             isLoading={eligLoading}
             compactFooter
+            fillHeight
             showSearch={false}
             defaultPageSize={4}
             pageSizeOptions={[4, 6]}
