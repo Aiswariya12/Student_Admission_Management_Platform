@@ -19,28 +19,36 @@ import { FilterChips, PageHeader } from '../common/components/UiPrimitives.tsx';
 const columnHelper = createColumnHelper<ProgramEligibilityModel>();
 
 export function EligibilityCheckerPage() {
-  const [xiiPct, setXiiPct] = useState<number>(94.2);
-  const [entrancePct, setEntrancePct] = useState<number>(96.4);
+  const [xiiPct, setXiiPct] = useState<string>('');
+  const [entrancePct, setEntrancePct] = useState<string>('');
   const [category, setCategory] = useState<CategoryType>('UNRESERVED');
   const [levelFilter, setLevelFilter] = useState<'ALL' | 'UG' | 'PG'>('ALL');
 
-  const xiiError = validatePercentage(xiiPct, 'Class XII Aggregate');
-  const entranceError = validatePercentage(entrancePct, 'Entrance Percentile');
-  const validXii = xiiError ? 0 : xiiPct;
-  const validEnt = entranceError ? 0 : entrancePct;
+  const hasXii = xiiPct.trim() !== '';
+  const hasEntrance = entrancePct.trim() !== '';
+  const parsedXii = hasXii ? Number(xiiPct) : null;
+  const parsedEnt = hasEntrance ? Number(entrancePct) : null;
+
+  const xiiError = parsedXii !== null ? validatePercentage(parsedXii, 'Class XII Aggregate') : null;
+  const entranceError = parsedEnt !== null ? validatePercentage(parsedEnt, 'Entrance Percentile') : null;
+  const validXii = parsedXii !== null && !xiiError ? parsedXii : null;
+  const validEnt = parsedEnt !== null && !entranceError ? parsedEnt : null;
 
   const { data, isLoading } = useQuery({
     queryKey: ['eligibility-matrix', validXii, validEnt, category],
-    queryFn: () =>
-      apiFetch<EligibilityMatrixResponseModel>(
-        `/api/v1/programs/eligibility?xiiPct=${validXii}&entrancePct=${validEnt}&category=${category}`
-      ),
+    queryFn: () => {
+      const params = new URLSearchParams({ category });
+      if (validXii !== null) params.set('xiiPct', String(validXii));
+      if (validEnt !== null) params.set('entrancePct', String(validEnt));
+      return apiFetch<EligibilityMatrixResponseModel>(`/api/v1/programs/eligibility?${params.toString()}`);
+    },
   });
 
   const predictedScore = useMemo(() => {
+    if (validXii === null && validEnt === null) return null;
     const w12 = data?.cycle.weight_xii ?? 0.4;
     const wEnt = data?.cycle.weight_entrance ?? 0.6;
-    return (w12 * validXii + wEnt * validEnt).toFixed(2);
+    return (w12 * (validXii ?? 0) + wEnt * (validEnt ?? 0)).toFixed(2);
   }, [validXii, validEnt, data]);
 
   const filteredPrograms = useMemo(
@@ -110,42 +118,47 @@ export function EligibilityCheckerPage() {
       }),
       columnHelper.accessor('eligible', {
         header: 'Status',
-        cell: (info) => (
-          <div title={info.row.original.eligibilityReason ?? ''}>
-            {info.getValue() ? (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                <CheckCircle2 className="w-3 h-3" /> Eligible
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                <XCircle className="w-3 h-3" /> Below Cutoff
-              </span>
-            )}
-            {info.row.original.eligibilityReason && (
-              <div className="text-[10px] text-slate-500 mt-1 max-w-[180px] leading-snug">
-                {info.row.original.eligibilityReason}
-              </div>
-            )}
-          </div>
-        ),
+        cell: (info) =>
+          validXii === null ? (
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+              Enter Class XII %
+            </span>
+          ) : (
+            <div title={info.row.original.eligibilityReason ?? ''}>
+              {info.getValue() ? (
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <CheckCircle2 className="w-3 h-3" /> Eligible
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                  <XCircle className="w-3 h-3" /> Below Cutoff
+                </span>
+              )}
+              {info.row.original.eligibilityReason && (
+                <div className="text-[10px] text-slate-500 mt-1 max-w-[180px] leading-snug">
+                  {info.row.original.eligibilityReason}
+                </div>
+              )}
+            </div>
+          ),
       }),
     ],
-    []
+    [validXii]
   );
 
-  const eligibleCount = filteredPrograms.filter((p) => p.eligible).length;
+  const eligibleCount = validXii === null ? 0 : filteredPrograms.filter((p) => p.eligible).length;
 
   const cutoffChartData = useMemo(
     () =>
       filteredPrograms.map((p) => ({
         label: p.code,
-        subLabel: p.eligible ? 'Eligible' : 'Below Cutoff',
+        subLabel: validXii === null ? `Min ${p.effective_cutoff_pct}%` : p.eligible ? 'Eligible' : 'Below Cutoff',
         values: [
           { key: 'eff', label: 'Min Qualifying %', value: p.effective_cutoff_pct, color: '#2563EB' },
           { key: 'prev', label: 'Prev Year Cutoff %', value: p.prev_year_cutoff, color: '#7C3AED' },
         ],
       })),
-    [filteredPrograms]
+    [filteredPrograms, validXii]
   );
 
   return (
@@ -161,7 +174,7 @@ export function EligibilityCheckerPage() {
         subtitle="Inspect live statutory reservation seats (vacant/allocated) and preview your composite merit score"
         badge={
           <span className="px-3 py-1 rounded-full glass-pill text-emerald-700 text-xs font-bold border-emerald-200/80">
-            {eligibleCount} Eligible
+            {validXii === null ? `${filteredPrograms.length} Programs` : `${eligibleCount} Eligible`}
           </span>
         }
         actions={
@@ -194,7 +207,8 @@ export function EligibilityCheckerPage() {
                 min={0}
                 max={100}
                 value={xiiPct}
-                onChange={(e) => setXiiPct(Number(e.target.value))}
+                placeholder="e.g. 88.5"
+                onChange={(e) => setXiiPct(e.target.value)}
                 className={`w-full px-3 py-2 rounded-xl glass-input text-sm font-mono ${
                   xiiError ? 'border-rose-400 bg-rose-50/60' : ''
                 }`}
@@ -212,7 +226,8 @@ export function EligibilityCheckerPage() {
                 min={0}
                 max={100}
                 value={entrancePct}
-                onChange={(e) => setEntrancePct(Number(e.target.value))}
+                placeholder="e.g. 90.0"
+                onChange={(e) => setEntrancePct(e.target.value)}
                 className={`w-full px-3 py-2 rounded-xl glass-input text-sm font-mono ${
                   entranceError ? 'border-rose-400 bg-rose-50/60' : ''
                 }`}
@@ -247,10 +262,12 @@ export function EligibilityCheckerPage() {
                 <Calculator className="w-3.5 h-3.5" />
                 Predicted Composite Merit Score
               </div>
-              <div className="text-3xl font-extrabold font-mono">{predictedScore} / 100</div>
+              <div className="text-3xl font-extrabold font-mono">
+                {predictedScore !== null ? `${predictedScore} / 100` : '—'}
+              </div>
               <div className="text-[11px] text-blue-100/90 font-mono">
-                Formula: ({data?.cycle.weight_xii ?? 0.4} × {validXii}) + ({data?.cycle.weight_entrance ?? 0.6}{' '}
-                × {validEnt})
+                Formula: ({data?.cycle.weight_xii ?? 0.4} × {validXii ?? 'XII'}) + (
+                {data?.cycle.weight_entrance ?? 0.6} × {validEnt ?? 'Entrance'})
               </div>
             </motion.div>
           </div>
@@ -281,11 +298,19 @@ export function EligibilityCheckerPage() {
 
           <GroupedBarChart
             title="Program Cutoffs vs. Your Class XII Aggregate"
-            subtitle="Dashed amber line marks your entered Class XII % against program thresholds"
+            subtitle={
+              validXii !== null
+                ? 'Dashed amber line marks your entered Class XII % against program thresholds'
+                : 'Enter your Class XII % on the left to compare against program cutoffs'
+            }
             data={cutoffChartData}
             maxVal={100}
             valueSuffix="%"
-            referenceLine={{ value: validXii, label: `Your Class XII (${validXii}%)`, color: '#F59E0B' }}
+            referenceLine={
+              validXii !== null
+                ? { value: validXii, label: `Your Class XII (${validXii}%)`, color: '#F59E0B' }
+                : undefined
+            }
           />
 
           <div className="glass-panel rounded-2xl p-4 sm:p-5">

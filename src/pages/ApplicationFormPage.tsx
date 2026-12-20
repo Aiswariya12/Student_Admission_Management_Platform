@@ -56,7 +56,7 @@ export function ApplicationFormPage() {
   const form = useForm({
     defaultValues: {
       full_name: String(dash?.profile?.full_name ?? ''),
-      dob: String(dash?.profile?.dob ?? '2008-05-14'),
+      dob: String(dash?.profile?.dob ?? ''),
       gender: String(dash?.profile?.gender ?? 'Prefer not to say'),
       phone: String(dash?.profile?.phone ?? ''),
       guardian_name: String(dash?.profile?.guardian_name ?? ''),
@@ -88,7 +88,7 @@ export function ApplicationFormPage() {
   useEffect(() => {
     if (dash?.profile) {
       form.setFieldValue('full_name', String(dash.profile.full_name ?? ''));
-      form.setFieldValue('dob', String(dash.profile.dob ?? '2008-05-14'));
+      form.setFieldValue('dob', String(dash.profile.dob ?? ''));
       form.setFieldValue('gender', String(dash.profile.gender ?? 'Prefer not to say'));
       form.setFieldValue('phone', String(dash.profile.phone ?? ''));
       form.setFieldValue('guardian_name', String(dash.profile.guardian_name ?? ''));

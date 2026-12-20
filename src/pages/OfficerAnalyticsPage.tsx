@@ -89,13 +89,14 @@ export function OfficerAnalyticsPage() {
   const [intakePage, setIntakePage] = useState(0);
   const [intakeViewMode, setIntakeViewMode] = useState<'table' | 'chart'>('table');
   const [cutoffViewMode, setCutoffViewMode] = useState<'selected' | 'all'>('selected');
-  const [xiiInput, setXiiInput] = useState<number>(94.2);
+  const [xiiInput, setXiiInput] = useState<string>('');
   const [categoryInput, setCategoryInput] = useState<CategoryType>('UNRESERVED');
   const [levelFilter, setLevelFilter] = useState<'ALL' | 'UG' | 'PG'>('ALL');
   const [selectedCode, setSelectedCode] = useState<string>('BT-CSE');
 
-  const xiiErr = validatePercentage(xiiInput, 'Class XII %');
-  const validXii = xiiErr ? 0 : xiiInput;
+  const parsedXii = xiiInput.trim() !== '' ? Number(xiiInput) : null;
+  const xiiErr = parsedXii !== null ? validatePercentage(parsedXii, 'Class XII %') : null;
+  const validXii = parsedXii !== null && !xiiErr ? parsedXii : null;
 
   const { data, isLoading } = useQuery({
     queryKey: ['officer-analytics'],
@@ -104,10 +105,14 @@ export function OfficerAnalyticsPage() {
 
   const { data: eligData, isLoading: eligLoading } = useQuery({
     queryKey: ['dashboard-eligibility-matrix', validXii, categoryInput],
-    queryFn: () =>
-      apiFetch<EligibilityMatrixResponseModel>(
-        `/api/v1/programs/eligibility?xiiPct=${validXii}&entrancePct=${validXii}&category=${categoryInput}`
-      ),
+    queryFn: () => {
+      const params = new URLSearchParams({ category: categoryInput });
+      if (validXii !== null) {
+        params.set('xiiPct', String(validXii));
+        params.set('entrancePct', String(validXii));
+      }
+      return apiFetch<EligibilityMatrixResponseModel>(`/api/v1/programs/eligibility?${params.toString()}`);
+    },
   });
 
   const filteredPrograms = useMemo(
@@ -209,7 +214,11 @@ export function OfficerAnalyticsPage() {
       eligColHelper.accessor('eligible', {
         header: 'Status',
         cell: (info) =>
-          info.getValue() ? (
+          validXii === null ? (
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+              Enter %
+            </span>
+          ) : info.getValue() ? (
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50/90 text-emerald-700 border border-emerald-200">
               <CheckCircle2 className="w-3 h-3" /> Eligible
             </span>
@@ -223,12 +232,12 @@ export function OfficerAnalyticsPage() {
         header: 'Remark',
         cell: (info) => (
           <span className="text-[11px] text-slate-600 block min-w-[150px] leading-snug">
-            {info.getValue() ?? '—'}
+            {validXii === null ? 'Enter Class XII % to evaluate' : info.getValue() ?? '—'}
           </span>
         ),
       }),
     ],
-    [selectedProgram?.code]
+    [selectedProgram?.code, validXii]
   );
 
   if (isLoading || !data) {
@@ -296,7 +305,7 @@ export function OfficerAnalyticsPage() {
       : '0.0';
 
   const pagedIntake = paginateList(data.programBreakdown, intakePage, 4);
-  const eligibleCount = filteredPrograms.filter((p) => p.eligible).length;
+  const eligibleCount = validXii === null ? 0 : filteredPrograms.filter((p) => p.eligible).length;
 
   const programChartData = data.programBreakdown.map((p) => ({
     label: p.code,
@@ -309,7 +318,7 @@ export function OfficerAnalyticsPage() {
 
   const allProgramsCutoffData = filteredPrograms.map((p) => ({
     label: p.code,
-    subLabel: p.eligible ? 'Eligible' : 'Below Cutoff',
+    subLabel: validXii === null ? `Min ${p.effective_cutoff_pct}%` : p.eligible ? 'Eligible' : 'Below Cutoff',
     values: [
       { key: 'eff', label: 'Min Qualifying %', value: p.effective_cutoff_pct, color: '#0EA5E9' },
       { key: 'prev', label: 'Prev Year Cutoff %', value: p.prev_year_cutoff, color: '#7C3AED' },
@@ -654,7 +663,8 @@ export function OfficerAnalyticsPage() {
               </div>
             </div>
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50/95 border border-emerald-200 text-emerald-700 text-xs font-bold">
-              <CheckCircle2 className="w-3.5 h-3.5" /> {eligibleCount} Eligible
+              <CheckCircle2 className="w-3.5 h-3.5" />{' '}
+              {validXii === null ? `${filteredPrograms.length} Programs` : `${eligibleCount} Eligible`}
             </span>
           </div>
 
@@ -670,7 +680,8 @@ export function OfficerAnalyticsPage() {
                   max={100}
                   step="0.1"
                   value={xiiInput}
-                  onChange={(e) => setXiiInput(Number(e.target.value))}
+                  placeholder="Enter %"
+                  onChange={(e) => setXiiInput(e.target.value)}
                   className="w-full px-3 py-1.5 rounded-xl glass-input text-xs font-mono font-bold text-slate-900"
                 />
               </div>
@@ -745,7 +756,11 @@ export function OfficerAnalyticsPage() {
                 data={allProgramsCutoffData}
                 maxVal={100}
                 valueSuffix="%"
-                referenceLine={{ value: validXii, label: `XII (${validXii}%)`, color: '#F59E0B' }}
+                referenceLine={
+                  validXii !== null
+                    ? { value: validXii, label: `XII (${validXii}%)`, color: '#F59E0B' }
+                    : undefined
+                }
               />
             </div>
           ) : (
@@ -771,9 +786,11 @@ export function OfficerAnalyticsPage() {
                       <span className="inline-flex items-center gap-1">
                         <span className="w-2 h-2 rounded-full bg-violet-600" /> Prev Year %
                       </span>
-                      <span className="inline-flex items-center gap-1 text-amber-700">
-                        <span className="w-2 h-2 rounded-full bg-amber-500" /> Class XII ({validXii}%)
-                      </span>
+                      {validXii !== null && (
+                        <span className="inline-flex items-center gap-1 text-amber-700">
+                          <span className="w-2 h-2 rounded-full bg-amber-500" /> Class XII ({validXii}%)
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -790,10 +807,12 @@ export function OfficerAnalyticsPage() {
                 <>
                   <div className="relative h-52 border-b border-blue-100 px-3 pt-6 flex items-end justify-around gap-4">
                     {/* Dashed threshold line */}
-                    <div
-                      className="absolute left-0 right-0 border-t-2 border-dashed border-amber-500/80 z-10 pointer-events-none"
-                      style={{ bottom: `${Math.min(100, validXii)}%` }}
-                    />
+                    {validXii !== null && (
+                      <div
+                        className="absolute left-0 right-0 border-t-2 border-dashed border-amber-500/80 z-10 pointer-events-none"
+                        style={{ bottom: `${Math.min(100, validXii)}%` }}
+                      />
+                    )}
 
                     {[
                       {
@@ -806,11 +825,15 @@ export function OfficerAnalyticsPage() {
                         val: selectedProgram.prev_year_cutoff,
                         grad: 'from-violet-400 via-indigo-500 to-purple-600',
                       },
-                      {
-                        label: 'Class XII',
-                        val: validXii,
-                        grad: 'from-amber-200 via-amber-400 to-orange-400',
-                      },
+                      ...(validXii !== null
+                        ? [
+                            {
+                              label: 'Class XII',
+                              val: validXii,
+                              grad: 'from-amber-200 via-amber-400 to-orange-400',
+                            },
+                          ]
+                        : []),
                     ].map((bar) => (
                       <div key={bar.label} className="flex-1 h-full flex flex-col items-center justify-end gap-1.5">
                         <span className="text-[11px] font-mono font-extrabold text-slate-800">
@@ -830,7 +853,11 @@ export function OfficerAnalyticsPage() {
                     <div className="text-xs font-extrabold font-mono text-slate-900">
                       {selectedProgram.code}
                     </div>
-                    {selectedProgram.eligible ? (
+                    {validXii === null ? (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-[11px] font-semibold">
+                        Enter Class XII %
+                      </span>
+                    ) : selectedProgram.eligible ? (
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold">
                         <CheckCircle2 className="w-3.5 h-3.5" /> Eligible
                       </span>

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Lock, Mail, UserCheck, Shield, CheckCircle2, KeyRound, Eye, EyeOff } from 'lucide-react';
+import { Lock, Mail, UserCheck, CheckCircle2, KeyRound, Eye, EyeOff } from 'lucide-react';
 import { toast } from 'react-toastify';
 import {
   apiFetch,
@@ -16,41 +16,14 @@ import { CATEGORY_LABELS, type CategoryType } from '../../shared/types.ts';
 import { validateEmail, validatePassword } from '../common/models.ts';
 import { AlertBanner } from '../common/components/UiPrimitives.tsx';
 
-const DEMO_ACCOUNTS = [
-  {
-    role: 'APPLICANT',
-    label: 'Applicant (Aarav Sharma)',
-    email: 'aarav.sharma2026@student.edu',
-    color: 'glass-btn-primary text-white',
-  },
-  {
-    role: 'DOC_VERIFIER',
-    label: 'Verifier (Dr. Meera Rao)',
-    email: 'dr.meera.rao@edu.in',
-    color: 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-md shadow-emerald-500/30',
-  },
-  {
-    role: 'ADMISSION_OFFICER',
-    label: 'Officer (Prof. Deshmukh)',
-    email: 'prof.deshmukh@edu.in',
-    color: 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-md shadow-amber-500/30',
-  },
-  {
-    role: 'SUPER_ADMIN',
-    label: 'Super Admin (Dr. Kulkarni)',
-    email: 'dr.kulkarni@edu.in',
-    color: 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/30',
-  },
-];
-
 export function LoginPage({ initialMode = 'login' }: { initialMode?: 'login' | 'register' }) {
   const navigate = useNavigate();
   const [mode, setMode] = useState<'login' | 'register' | 'otp'>(initialMode);
-  const [email, setEmail] = useState(initialMode === 'register' ? '' : 'aarav.sharma2026@student.edu');
-  const [password, setPassword] = useState(initialMode === 'register' ? '' : 'EduAdmit@2026');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [fullName, setFullName] = useState('');
-  const [dob, setDob] = useState('2008-05-15');
+  const [dob, setDob] = useState('');
   const [category, setCategory] = useState<CategoryType>('UNRESERVED');
   const [otp, setOtp] = useState('');
   const [otpPreview, setOtpPreview] = useState<string | null>(null);
@@ -240,7 +213,7 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: 'login' | '
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
                 {mode === 'login'
-                  ? 'Select a quick role preset or authenticate with your credentials'
+                  ? 'Authenticate with your institutional or applicant credentials'
                   : 'Register a new applicant profile for Academic Cycle 2026-27'}
               </p>
             </div>
@@ -277,36 +250,6 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: 'login' | '
               </button>
             </div>
           </div>
-
-          {mode === 'login' && (
-            <div className="space-y-2">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                Quick-Fill Institutional Roles (Password: EduAdmit@2026)
-              </div>
-              <div className="grid sm:grid-cols-2 gap-2">
-                {DEMO_ACCOUNTS.map((acc) => (
-                  <button
-                    key={acc.role}
-                    type="button"
-                    onClick={() => {
-                      setEmail(acc.email);
-                      setPassword('EduAdmit@2026');
-                      setError(null);
-                      setFieldErrors({});
-                    }}
-                    className={`px-3 py-2 rounded-xl text-xs font-semibold text-left transition-transform active:scale-95 flex items-center justify-between ${
-                      email === acc.email
-                        ? `${acc.color}`
-                        : 'glass-pill text-slate-700 hover:text-blue-700'
-                    }`}
-                  >
-                    <span className="truncate">{acc.label}</span>
-                    <Shield className="w-3.5 h-3.5 shrink-0 opacity-80" />
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
 
           {error && <AlertBanner type="err" message={error} />}
 
@@ -501,7 +444,7 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: 'login' | '
                   <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 shrink-0" />
                     <span>
-                      Sandbox Email OTP Dispatched: <strong className="font-mono text-sm">{otpPreview}</strong>
+                      Email Verification OTP: <strong className="font-mono text-sm">{otpPreview}</strong>
                     </span>
                   </div>
                 )}

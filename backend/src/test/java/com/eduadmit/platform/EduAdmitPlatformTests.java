@@ -86,24 +86,24 @@ class EduAdmitPlatformTests {
     @Test @Order(2)
     void tc02_loginAllFourRoles() throws Exception {
         String[][] accounts = {
-            {"aarav.sharma2026@student.edu", "APPLICANT"},
-            {"dr.meera.rao@edu.in", "DOC_VERIFIER"},
-            {"prof.deshmukh@edu.in", "ADMISSION_OFFICER"},
-            {"dr.kulkarni@edu.in", "SUPER_ADMIN"}
+            {"priya.nair2026@student.edu", "Password@123", "APPLICANT"},
+            {"dr.meera.rao@edu.in", "EduAdmit@2026", "DOC_VERIFIER"},
+            {"prof.deshmukh@edu.in", "EduAdmit@2026", "ADMISSION_OFFICER"},
+            {"dr.kulkarni@edu.in", "EduAdmit@2026", "SUPER_ADMIN"}
         };
         for (String[] acc : accounts) {
             MvcResult res = mockMvc.perform(post("/api/v1/auth/login")
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(objectMapper.writeValueAsString(Map.of(
                         "email", acc[0],
-                        "password", "EduAdmit@2026"
+                        "password", acc[1]
                     ))))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.user.role").value(acc[1]))
+                .andExpect(jsonPath("$.user.role").value(acc[2]))
                 .andReturn();
 
             String token = objectMapper.readTree(res.getResponse().getContentAsString()).get("token").asText();
-            switch (acc[1]) {
+            switch (acc[2]) {
                 case "APPLICANT" -> applicantToken = token;
                 case "DOC_VERIFIER" -> verifierToken = token;
                 case "ADMISSION_OFFICER" -> officerToken = token;
@@ -579,8 +579,15 @@ class EduAdmitPlatformTests {
                 .header("Authorization", "Bearer " + verifierToken))
             .andExpect(status().isOk())
             .andReturn();
-        long docId = objectMapper.readTree(qRes.getResponse().getContentAsString())
-            .get("queue").get(0).get("documents").get(0).get("doc_id").asLong();
+        JsonNode queue = objectMapper.readTree(qRes.getResponse().getContentAsString()).get("queue");
+        long docId = -1;
+        for (JsonNode appNode : queue) {
+            if (appNode.get("documents").size() > 0) {
+                docId = appNode.get("documents").get(0).get("doc_id").asLong();
+                break;
+            }
+        }
+        assertTrue(docId > 0);
 
         MvcResult res = mockMvc.perform(patch("/api/v1/verifier/documents/" + docId)
                 .header("Authorization", "Bearer " + verifierToken)
