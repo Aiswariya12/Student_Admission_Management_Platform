@@ -126,7 +126,7 @@ export function KpiCard({
     <motion.div
       variants={staggerItem}
       whileHover={{ y: -4, scale: 1.015 }}
-      className={`glass-card rounded-2xl p-4 sm:p-5 relative overflow-hidden transition-shadow hover:shadow-xl ${accentMap.borderTint}`}
+      className={`glass-card rounded-2xl p-4 sm:p-5 h-full flex items-center relative overflow-hidden transition-shadow hover:shadow-xl ${accentMap.borderTint}`}
     >
       {/* Faceted diagonal crystal prism ribbons */}
       <div
@@ -136,7 +136,7 @@ export function KpiCard({
         className={`pointer-events-none absolute right-2 -bottom-6 w-16 h-28 ${accentMap.shard} -skew-x-[34deg] border-l border-white/60`}
       />
       <div className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/65 to-transparent rounded-t-2xl" />
-      <div className="flex items-center gap-3.5 relative z-10">
+      <div className="flex items-center gap-3.5 relative z-10 w-full">
         {Icon && (
           <div className={`w-12 h-12 rounded-full flex items-center justify-center shrink-0 ${accentMap.iconBg}`}>
             <Icon className="w-5 h-5" />

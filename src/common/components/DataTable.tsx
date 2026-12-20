@@ -83,9 +83,10 @@ export function DataTable<TData>({
       variants={fadeInScale}
       initial="initial"
       animate="animate"
-      className="glass-panel rounded-2xl overflow-hidden"
+      className="glass-panel rounded-2xl overflow-hidden h-full flex flex-col justify-between"
     >
-      <div className="p-4 sm:p-5 border-b border-blue-100/80 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div>
+        <div className="p-4 sm:p-5 border-b border-blue-100/80 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           {titleIcon}
           <div>
@@ -116,7 +117,7 @@ export function DataTable<TData>({
         </div>
       </div>
 
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto flex-1">
         <table className="w-full text-left border-collapse">
           <thead>
             {table.getHeaderGroups().map((hg) => (
@@ -125,7 +126,7 @@ export function DataTable<TData>({
                   <th
                     key={header.id}
                     onClick={header.column.getToggleSortingHandler()}
-                    className={`px-3 py-2.5 text-[11px] font-bold tracking-wide text-slate-600 whitespace-nowrap ${
+                    className={`${compactFooter ? 'px-2.5 py-2.5 text-[10.5px]' : 'px-3 py-2.5 text-[11px]'} font-bold tracking-wide text-slate-600 whitespace-nowrap ${
                       header.column.getCanSort() ? 'cursor-pointer select-none hover:text-blue-700' : ''
                     }`}
                   >
@@ -149,7 +150,10 @@ export function DataTable<TData>({
               table.getRowModel().rows.map((row) => (
                 <tr key={row.id} className="hover:bg-blue-50/50 transition-colors">
                   {row.getVisibleCells().map((cell) => (
-                    <td key={cell.id} className="px-3 py-2.5 align-middle">
+                    <td
+                      key={cell.id}
+                      className={`${compactFooter ? 'px-2.5 py-2.5' : 'px-3 py-2.5'} align-middle`}
+                    >
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </td>
                   ))}
@@ -158,6 +162,7 @@ export function DataTable<TData>({
             )}
           </tbody>
         </table>
+      </div>
       </div>
 
       {compactFooter ? (
