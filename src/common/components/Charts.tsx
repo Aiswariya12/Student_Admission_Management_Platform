@@ -48,7 +48,7 @@ export function GroupedBarChart({
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
-      className="glass-panel rounded-2xl p-4 sm:p-5 space-y-4"
+      className="glass-panel rounded-2xl p-4 space-y-3"
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
@@ -82,7 +82,7 @@ export function GroupedBarChart({
         <div className="relative pt-3">
           <div className="flex gap-2 sm:gap-3">
             {/* Y-Axis Labels */}
-            <div className="flex flex-col justify-between h-52 sm:h-56 text-[10px] font-mono text-slate-400 text-right pr-1 select-none shrink-0">
+            <div className="flex flex-col justify-between h-40 sm:h-44 text-[10px] font-mono text-slate-400 text-right pr-1 select-none shrink-0">
               {yTicks.map((t, i) => (
                 <span key={i}>
                   {t}
@@ -92,7 +92,7 @@ export function GroupedBarChart({
             </div>
 
             {/* Plot Area */}
-            <div className="relative flex-1 h-52 sm:h-56 border-l border-b border-slate-200">
+            <div className="relative flex-1 h-40 sm:h-44 border-l border-b border-slate-200">
               {/* Horizontal Gridlines */}
               {[0, 25, 50, 75].map((pct) => (
                 <div
@@ -226,7 +226,7 @@ export function DonutRingChart({
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
-      className="glass-panel rounded-2xl p-4 sm:p-5 space-y-4"
+      className="glass-panel rounded-2xl p-4 space-y-3"
     >
       <div>
         <h3 className="text-sm font-bold text-slate-900">{title}</h3>
