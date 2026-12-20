@@ -85,7 +85,7 @@ public class PaymentWebhookService {
             return new WebhookOutcome(200, body);
         }
 
-        String receiptNo = String.format("EDU-RCPT-2026-%04d", feeRow.getPayId());
+        String receiptNo = String.format("EDU-RCPT-2027-%04d", feeRow.getPayId());
         feeRow.setStatus(Enums.PayStatusEnum.VERIFIED);
         feeRow.setGatewayPaymentId(gatewayPaymentId);
         feeRow.setReceiptNo(receiptNo);

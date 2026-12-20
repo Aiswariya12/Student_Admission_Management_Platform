@@ -48,11 +48,11 @@ public class DataSeeder implements CommandLineRunner {
         User admin = createUser("dr.kulkarni@edu.in", defaultHash, "Dr. R. Kulkarni", Enums.RoleEnum.SUPER_ADMIN);
 
         AcademicCycle cycle = new AcademicCycle();
-        cycle.setYearLabel("AY 2026-27");
-        cycle.setOpenDate(LocalDate.of(2026, 9, 1));
-        cycle.setCloseDate(LocalDate.of(2026, 12, 30));
-        cycle.setMeritPublishDate(LocalDate.of(2026, 12, 15));
-        cycle.setFeeCutoffDate(LocalDate.of(2026, 12, 28));
+        cycle.setYearLabel("AY 2027-28");
+        cycle.setOpenDate(LocalDate.of(2027, 9, 1));
+        cycle.setCloseDate(LocalDate.of(2027, 12, 30));
+        cycle.setMeritPublishDate(LocalDate.of(2027, 12, 15));
+        cycle.setFeeCutoffDate(LocalDate.of(2027, 12, 28));
         cycle.setActive(true);
         cycle.setWeightXii(0.40);
         cycle.setWeightEntrance(0.60);
@@ -90,7 +90,7 @@ public class DataSeeder implements CommandLineRunner {
 
         auditService.log(admin.getUserId(), admin.getEmail(), admin.getRole().name(),
             "academic_cycles", String.valueOf(cycle.getCycleId()), "CYCLE_INITIALIZED",
-            "Academic Cycle AY 2026-27 activated with 40/60 merit weighting and 5-category statutory quotas.",
+            "Academic Cycle AY 2027-28 activated with 40/60 merit weighting and 5-category statutory quotas.",
             200, "127.0.0.1");
         auditService.log(officer.getUserId(), officer.getEmail(), officer.getRole().name(),
             "program_quotas", String.valueOf(cse.getProgramId()), "QUOTA_MATRIX_PUBLISHED",

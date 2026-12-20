@@ -56,7 +56,7 @@ public class ApplicantProfile {
     private String stream = "PCM";
 
     @Column(name = "entrance_exam", length = 80)
-    private String entranceExam = "JEE Main 2026";
+    private String entranceExam = "JEE Main 2027";
 
     @Column(name = "entrance_roll_no", length = 64)
     private String entranceRollNo = "";

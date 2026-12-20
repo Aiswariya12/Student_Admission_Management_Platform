@@ -49,7 +49,7 @@ export function ApplicantDashboardPage() {
     >
       <PageHeader
         title={`Welcome back, ${data?.profile?.full_name ?? 'Applicant'}`}
-        subtitle={`Application No: ${app?.application_no ?? 'Not Started'} • ${data?.cycle?.year_label ?? 'AY 2026-27'}`}
+        subtitle={`Application No: ${app?.application_no ?? 'Not Started'} • ${data?.cycle?.year_label ?? 'AY 2027-28'}`}
         badge={app ? <StatusBadge status={app.status} /> : undefined}
         actions={
           <>

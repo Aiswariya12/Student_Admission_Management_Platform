@@ -123,7 +123,7 @@ export function VerifierWorkbenchPage() {
                   setSearch(e.target.value);
                   setQueuePage(0);
                 }}
-                placeholder="Search candidate or EDU-2026..."
+                placeholder="Search candidate or EDU-2027..."
                 className="w-full pl-9 pr-3 py-2 rounded-xl glass-input text-xs"
               />
             </div>

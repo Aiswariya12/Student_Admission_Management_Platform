@@ -62,7 +62,7 @@ export function PublicPortalPage() {
           <div className="lg:col-span-7 space-y-4 sm:space-y-5">
             <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-pill text-blue-700 text-[11px] sm:text-xs font-bold">
               <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-              ADMISSIONS OPEN • {data?.cycle.year_label ?? 'AY 2026-27'}
+              ADMISSIONS OPEN • {data?.cycle.year_label ?? 'AY 2027-28'}
               {data?.cycle.open_date && data?.cycle.close_date
                 ? ` • ${data.cycle.open_date} to ${data.cycle.close_date}`
                 : ''}

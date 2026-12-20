@@ -275,7 +275,7 @@ export function EligibilityCheckerPage() {
 
         <div className="lg:col-span-8 space-y-5">
           <DataTable
-            title={`Matched Programs & Seat Matrix (${data?.cycle.year_label ?? 'AY 2026-27'})`}
+            title={`Matched Programs & Seat Matrix (${data?.cycle.year_label ?? 'AY 2027-28'})`}
             subtitle="Click any column header to sort; use rows selector to paginate"
             data={filteredPrograms}
             columns={columns}
