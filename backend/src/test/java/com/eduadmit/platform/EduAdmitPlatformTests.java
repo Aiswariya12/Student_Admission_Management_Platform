@@ -56,7 +56,7 @@ class EduAdmitPlatformTests {
         MvcResult reg = mockMvc.perform(post("/api/v1/auth/register")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(Map.of(
-                    "email", "priya.nair2026@student.edu",
+                    "email", "priya.nair2027@student.edu",
                     "password", "Password@123",
                     "full_name", "Priya Nair",
                     "dob", "2008-03-10",
@@ -72,7 +72,7 @@ class EduAdmitPlatformTests {
         MvcResult ver = mockMvc.perform(post("/api/v1/auth/verify-otp")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(Map.of(
-                    "email", "priya.nair2026@student.edu",
+                    "email", "priya.nair2027@student.edu",
                     "otp", otp
                 ))))
             .andExpect(status().isOk())
@@ -86,7 +86,7 @@ class EduAdmitPlatformTests {
     @Test @Order(2)
     void tc02_loginAllFourRoles() throws Exception {
         String[][] accounts = {
-            {"priya.nair2026@student.edu", "Password@123", "APPLICANT"},
+            {"priya.nair2027@student.edu", "Password@123", "APPLICANT"},
             {"dr.meera.rao@edu.in", "EduAdmit@2026", "DOC_VERIFIER"},
             {"prof.deshmukh@edu.in", "EduAdmit@2026", "ADMISSION_OFFICER"},
             {"dr.kulkarni@edu.in", "EduAdmit@2026", "SUPER_ADMIN"}
@@ -186,7 +186,7 @@ class EduAdmitPlatformTests {
                     Map.entry("board_xii_pct", 91),
                     Map.entry("board_xii_core_pct", 90),
                     Map.entry("stream", "PCM"),
-                    Map.entry("entrance_exam", "JEE Main 2026"),
+                    Map.entry("entrance_exam", "JEE Main 2027"),
                     Map.entry("entrance_pct", 93),
                     Map.entry("all_india_rank", 24500),
                     Map.entry("pref1_prog_id", 1),
@@ -209,7 +209,7 @@ class EduAdmitPlatformTests {
             .andExpect(jsonPath("$.profile.board_x_name").value("ICSE"))
             .andExpect(jsonPath("$.profile.board_xii_name").value("CBSE"))
             .andExpect(jsonPath("$.profile.stream").value("PCM"))
-            .andExpect(jsonPath("$.profile.entrance_exam").value("JEE Main 2026"))
+            .andExpect(jsonPath("$.profile.entrance_exam").value("JEE Main 2027"))
             .andExpect(jsonPath("$.profile.all_india_rank").value(24500))
             .andExpect(jsonPath("$.profile.dpdp_consent").value(true));
     }
