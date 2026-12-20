@@ -68,7 +68,7 @@ export function ApplicationFormPage() {
       board_xii_pct: Number(dash?.profile?.board_xii_pct ?? 0),
       board_xii_core_pct: Number(dash?.profile?.board_xii_core_pct ?? 0),
       stream: String(dash?.profile?.stream ?? 'PCM'),
-      entrance_exam: String(dash?.profile?.entrance_exam ?? 'JEE Main 2026'),
+      entrance_exam: String(dash?.profile?.entrance_exam ?? 'JEE Main 2027'),
       entrance_roll_no: String(dash?.profile?.entrance_roll_no ?? ''),
       entrance_pct: Number(dash?.profile?.entrance_pct ?? 0),
       all_india_rank: dash?.profile?.all_india_rank !== null && dash?.profile?.all_india_rank !== undefined
@@ -100,7 +100,7 @@ export function ApplicationFormPage() {
       form.setFieldValue('board_xii_pct', Number(dash.profile.board_xii_pct ?? 0));
       form.setFieldValue('board_xii_core_pct', Number(dash.profile.board_xii_core_pct ?? 0));
       form.setFieldValue('stream', String(dash.profile.stream ?? 'PCM'));
-      form.setFieldValue('entrance_exam', String(dash.profile.entrance_exam ?? 'JEE Main 2026'));
+      form.setFieldValue('entrance_exam', String(dash.profile.entrance_exam ?? 'JEE Main 2027'));
       form.setFieldValue('entrance_roll_no', String(dash.profile.entrance_roll_no ?? ''));
       form.setFieldValue('entrance_pct', Number(dash.profile.entrance_pct ?? 0));
       form.setFieldValue(
@@ -561,7 +561,7 @@ export function ApplicationFormPage() {
                         <input
                           value={field.state.value}
                           onChange={(e) => field.handleChange(e.target.value)}
-                          placeholder="JEE Main 2026 / OJEE / CAT"
+                          placeholder="JEE Main 2027 / OJEE / CAT"
                           className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
                         />
                       </div>

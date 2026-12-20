@@ -214,7 +214,7 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: 'login' | '
               <p className="text-xs text-slate-500 mt-0.5">
                 {mode === 'login'
                   ? 'Authenticate with your institutional or applicant credentials'
-                  : 'Register a new applicant profile for Academic Cycle 2026-27'}
+                  : 'Register a new applicant profile for Academic Cycle 2027-28'}
               </p>
             </div>
             <div className="flex rounded-xl glass-pill p-1 text-xs font-semibold">

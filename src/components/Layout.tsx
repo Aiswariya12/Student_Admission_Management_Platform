@@ -127,7 +127,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <span className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full glass-pill text-[11px] font-semibold text-slate-700">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            EduAdmit v2.4 • Academic Cycle 2026-27
+            EduAdmit v2.4 • Academic Cycle 2027-28
           </span>
 
           {user ? (

@@ -43,10 +43,10 @@ export function AdminCyclesPage() {
     defaultValues: {
       weight_xii: activeCycle?.weight_xii ?? 0.4,
       weight_entrance: activeCycle?.weight_entrance ?? 0.6,
-      open_date: activeCycle?.open_date ?? '2026-09-01',
-      close_date: activeCycle?.close_date ?? '2026-12-30',
-      merit_publish_date: activeCycle?.merit_publish_date ?? '2026-12-15',
-      fee_cutoff_date: activeCycle?.fee_cutoff_date ?? '2026-12-28',
+      open_date: activeCycle?.open_date ?? '2027-09-01',
+      close_date: activeCycle?.close_date ?? '2027-12-30',
+      merit_publish_date: activeCycle?.merit_publish_date ?? '2027-12-15',
+      fee_cutoff_date: activeCycle?.fee_cutoff_date ?? '2027-12-28',
     },
     onSubmit: async ({ value }) => {
       if (!activeCycle) return;

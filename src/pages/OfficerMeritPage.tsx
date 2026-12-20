@@ -82,7 +82,7 @@ export function OfficerMeritPage() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'eduadmit_merit_roster_2026.csv';
+      a.download = 'eduadmit_merit_roster_2027.csv';
       a.click();
       URL.revokeObjectURL(url);
       toast.success('Merit roster CSV downloaded.');
@@ -186,7 +186,7 @@ export function OfficerMeritPage() {
       className="space-y-6"
     >
       <PageHeader
-        title={`Automated Merit Ranking & Seat Allocation Engine (${data?.cycle.year_label ?? 'AY 2026-27'})`}
+        title={`Automated Merit Ranking & Seat Allocation Engine (${data?.cycle.year_label ?? 'AY 2027-28'})`}
         subtitle="Formula: 0.40 × Class XII + 0.60 × Entrance • 4-Tier Deterministic Tie-Breaker • Optimistic @Version Lock"
         actions={
           <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">

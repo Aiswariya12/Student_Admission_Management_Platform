@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS applicant_profiles (
   board_xii_pct DOUBLE NOT NULL DEFAULT 0,
   board_xii_core_pct DOUBLE NOT NULL DEFAULT 0,
   stream VARCHAR(40) DEFAULT 'PCM',
-  entrance_exam VARCHAR(80) DEFAULT 'JEE Main 2026',
+  entrance_exam VARCHAR(80) DEFAULT 'JEE Main 2027',
   entrance_roll_no VARCHAR(64) DEFAULT '',
   entrance_pct DOUBLE NOT NULL DEFAULT 0,
   all_india_rank INT NULL,

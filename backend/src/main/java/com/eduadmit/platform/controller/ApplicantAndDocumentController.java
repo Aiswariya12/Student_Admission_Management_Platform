@@ -241,7 +241,7 @@ public class ApplicantAndDocumentController {
         Application app = existing != null ? existing : new Application();
         boolean isNew = (existing == null);
         if (isNew) {
-            app.setApplicationNo("EDU-2026-" + (10000 + new Random().nextInt(89999)));
+            app.setApplicationNo("EDU-2027-" + (10000 + new Random().nextInt(89999)));
             app.setApplicant(profile);
             app.setCycle(cycle);
         }

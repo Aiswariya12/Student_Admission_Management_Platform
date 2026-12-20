@@ -222,7 +222,7 @@ export function PaymentAndOfferPage() {
                   PROVISIONAL ADMISSION OFFER LETTER
                 </h2>
                 <div className="text-xs text-slate-500 mt-0.5">
-                  Cycle AY 2026-27 • Application {app?.application_no}
+                  Cycle AY 2027-28 • Application {app?.application_no}
                 </div>
               </div>
               <span
