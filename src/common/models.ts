@@ -340,3 +340,52 @@ export interface AssistantReplyModel {
   suggestions: string[];
   quick_links: Array<{ label: string; to: string }>;
 }
+
+export interface ScheduleCycleModel {
+  cycle_id: number;
+  year_label: string;
+  open_date: string;
+  close_date: string;
+  merit_publish_date: string;
+  fee_cutoff_date: string;
+  window_status: 'UPCOMING' | 'OPEN' | 'CLOSED';
+  days_to_open: number;
+  days_to_close: number;
+}
+
+export interface ScheduleMilestoneModel {
+  key: string;
+  title: string;
+  date: string;
+  days_remaining: number;
+  status: 'UPCOMING' | 'TODAY' | 'DUE_SOON' | 'PASSED';
+  description: string;
+}
+
+export interface AnnouncementModel {
+  announcement_id: number;
+  title: string;
+  message: string;
+  priority: 'HIGH' | 'IMPORTANT' | 'INFO';
+  pinned: boolean;
+  deadline_date: string | null;
+  created_by_email: string;
+  created_at: string;
+}
+
+export interface DeadlineReminderModel {
+  reminder_key: string;
+  title: string;
+  due_date: string;
+  days_remaining: number;
+  urgency: 'CRITICAL' | 'SOON' | 'UPCOMING' | 'COMPLETED';
+  channel: string;
+  message: string;
+}
+
+export interface ScheduleOverviewResponse {
+  cycle: ScheduleCycleModel;
+  milestones: ScheduleMilestoneModel[];
+  announcements: AnnouncementModel[];
+  reminders: DeadlineReminderModel[];
+}

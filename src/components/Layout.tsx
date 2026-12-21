@@ -18,6 +18,7 @@ import {
   X,
   GraduationCap,
   ClipboardCheck,
+  CalendarClock,
 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { clearAuthSession, getStoredUser } from '../lib/api.ts';
@@ -41,6 +42,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       return [
         { to: '/', label: 'Admission Portal', icon: Compass },
         { to: '/eligibility', label: 'Eligibility & Seat Matrix', icon: GraduationCap },
+        { to: '/schedule', label: 'Admission Schedule', icon: CalendarClock },
         { to: '/login', label: 'Sign In / Register', icon: LogIn },
       ];
     }
@@ -50,6 +52,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         return [
           { to: '/applicant/dashboard', label: 'My Dashboard', icon: LayoutDashboard },
           { to: '/eligibility', label: 'Eligibility Checker', icon: Compass },
+          { to: '/schedule', label: 'Admission Schedule', icon: CalendarClock },
           { to: '/applicant/apply', label: '4-Step Application', icon: FileText },
           { to: '/applicant/completeness', label: 'Completeness Check', icon: ClipboardCheck },
           { to: '/applicant/payments', label: 'Fee & Offer Letter', icon: CreditCard },
@@ -58,12 +61,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       case 'DOC_VERIFIER':
         return [
           { to: '/verifier/workbench', label: 'Verification Workbench', icon: FileCheck2 },
+          { to: '/schedule', label: 'Admission Schedule', icon: CalendarClock },
           { to: '/eligibility', label: 'Seat Matrix', icon: Compass },
         ];
       case 'ADMISSION_OFFICER':
         return [
           { to: '/officer/analytics', label: 'Executive Dashboard', icon: BarChart3 },
           { to: '/officer/merit', label: 'Merit & Seat Engine', icon: Award },
+          { to: '/schedule', label: 'Schedule & Notices', icon: CalendarClock },
           { to: '/verifier/workbench', label: 'Doc Queue View', icon: FileCheck2 },
           { to: '/admin/audit', label: 'Audit Logs', icon: ScrollText },
         ];
@@ -72,6 +77,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           { to: '/officer/analytics', label: 'Dashboard', icon: LayoutDashboard },
           { to: '/officer/merit', label: 'Admissions & Merit', icon: Award },
           { to: '/admin/cycles', label: 'Quota & Cycle Setup', icon: Settings },
+          { to: '/schedule', label: 'Schedule & Notices', icon: CalendarClock },
           { to: '/verifier/workbench', label: 'Document Queue', icon: FileCheck2 },
           { to: '/admin/audit', label: 'Security & Audit', icon: ShieldCheck },
           { to: '/eligibility', label: 'Eligibility Matrix', icon: Compass },
