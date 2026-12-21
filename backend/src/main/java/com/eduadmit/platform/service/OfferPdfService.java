@@ -110,6 +110,59 @@ public class OfferPdfService {
         return buildSinglePagePdf(stream);
     }
 
+    public byte[] generatePaymentReceiptPdf(FeePayment fee) {
+        Application app = fee.getApplication();
+        ApplicantProfile profile = app.getApplicant();
+        SeatAllocation alloc = fee.getAllocation();
+        boolean isAppFee = fee.getFeeType() == Enums.FeeTypeEnum.APPLICATION_FEE || alloc == null;
+
+        List<String> commands = new ArrayList<>();
+        commands.add("0.145 0.388 0.922 rg");
+        commands.add("40 725 515 70 re f");
+        commands.add("0.75 0.85 0.98 RG 1.2 w");
+        commands.add("40 100 515 695 re S");
+
+        commands.add("1 1 1 rg");
+        addText(commands, "F2", 16, 56, 768, "EDUADMIT OFFICIAL PAYMENT RECEIPT");
+        addText(commands, "F1", 10, 56, 748, "BPUT  |  Hi-Tech Institute of Technology  |  Cycle " + app.getCycle().getYearLabel());
+
+        commands.add("0.063 0.725 0.506 rg");
+        commands.add("415 745 125 22 re f");
+        commands.add("1 1 1 rg");
+        addText(commands, "F2", 9.5f, 430, 752, "PAYMENT VERIFIED");
+
+        commands.add("0.059 0.090 0.165 rg");
+        addText(commands, "F2", 11, 56, 692, "AUTOMATIC TAX & FEE TRANSACTION RECEIPT");
+        commands.add("0.88 0.92 0.98 RG 0.8 w 56 685 m 539 685 l S");
+
+        addKeyValue(commands, 56, 662, "Receipt No:", safe(fee.getReceiptNo()));
+        addKeyValue(commands, 315, 662, "Payment Status:", fee.getStatus().name());
+        addKeyValue(commands, 56, 642, "Fee Category:", isAppFee ? "Application Fee" : "Admission Tuition Fee");
+        addKeyValue(commands, 315, 642, "Payment Method:", safe(fee.getPaymentMethod()));
+        addKeyValue(commands, 56, 622, "Applicant Name:", profile.getFullName());
+        addKeyValue(commands, 315, 622, "Application No:", app.getApplicationNo());
+        addKeyValue(commands, 56, 602, "Gateway Order ID:", fee.getGatewayOrderId());
+        addKeyValue(commands, 315, 602, "Gateway Payment ID:", safe(fee.getGatewayPaymentId()));
+        addKeyValue(commands, 56, 582, "Paid Timestamp:", fee.getPaidAt() != null ? DATE_FMT.format(fee.getPaidAt()) : "-");
+        addKeyValue(commands, 315, 582, "Quota Category:", alloc != null ? alloc.getQuota().getCategory().name() : profile.getCategory().name());
+
+        commands.add("0.937 0.965 1.000 rg");
+        commands.add("56 490 483 68 re f");
+        commands.add("0.145 0.388 0.922 RG 1 w 56 490 483 68 re S");
+        commands.add("0.114 0.306 0.847 rg");
+        addText(commands, "F2", 10.5f, 70, 538, isAppFee ? "APPLICATION PROCESSING FEE SETTLED" : "ALLOTTED PROGRAM: " + alloc.getProgram().getCode() + " - " + alloc.getProgram().getTitle());
+        commands.add("0.059 0.090 0.165 rg");
+        addText(commands, "F2", 14, 70, 512, "TOTAL AMOUNT PAID: INR " + String.format("%,d", fee.getAmount()) + ".00");
+
+        commands.add("0.945 0.961 0.976 rg");
+        commands.add("56 150 483 46 re f");
+        commands.add("0.059 0.090 0.165 rg");
+        addText(commands, "F3", 9.5f, 70, 176, "HMAC-SHA256 WEBHOOK RECONCILED RECEIPT: " + safe(fee.getReceiptNo()));
+        addText(commands, "F1", 8.5f, 70, 160, "Computer-generated institutional receipt. Retain for counseling and admission verification.");
+
+        return buildSinglePagePdf(String.join("\n", commands));
+    }
+
     private void addKeyValue(List<String> cmds, float x, float y, String label, String value) {
         cmds.add("0.39 0.45 0.54 rg");
         addText(cmds, "F1", 9.5f, x, y, label);

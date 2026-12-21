@@ -28,7 +28,9 @@ export function ApplicantDashboardPage() {
   const verifiedDocs = (data?.documents ?? []).filter((d) => d.verify_status === 'VERIFIED').length;
   const totalDocs = (data?.documents ?? []).length;
   const queryDocs = (data?.documents ?? []).filter((d) => d.verify_status === 'QUERY_RAISED');
-  const paidPayment = (data?.payments ?? []).find((p) => p.status === 'VERIFIED');
+  const paidPayment = (data?.payments ?? []).find(
+    (p) => p.status === 'VERIFIED' && p.fee_type !== 'APPLICATION_FEE'
+  );
 
   let countdownLabel = 'Pending';
   if (paidPayment) countdownLabel = 'Confirmed';

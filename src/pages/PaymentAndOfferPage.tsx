@@ -1,21 +1,30 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { createColumnHelper } from '@tanstack/react-table';
 import { motion, AnimatePresence } from 'framer-motion';
 import { QRCodeSVG } from 'qrcode.react';
-import { CreditCard, ShieldCheck, Printer, Lock, Download } from 'lucide-react';
+import { CreditCard, ShieldCheck, Printer, Lock, Download, Receipt, FileText } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { apiFetch, ApiError, getStoredToken } from '../lib/api.ts';
 import { pageVariants, springDrawer } from '../lib/motion.ts';
-import type { ApplicantDashboardModel } from '../common/models.ts';
+import type {
+  ApplicantDashboardModel,
+  FeePaymentModel,
+  PaymentHistoryResponseModel,
+} from '../common/models.ts';
+import { DataTable } from '../common/components/DataTable.tsx';
 import { SkeletonDashboard } from '../common/components/Skeleton.tsx';
-import { AlertBanner, PageHeader } from '../common/components/UiPrimitives.tsx';
+import { AlertBanner, PageHeader, StatusBadge } from '../common/components/UiPrimitives.tsx';
+
+const txColHelper = createColumnHelper<FeePaymentModel>();
 
 export function PaymentAndOfferPage() {
   const queryClient = useQueryClient();
   const [checkoutOrder, setCheckoutOrder] = useState<{
     gateway_order_id: string;
     amount: number;
-    alloc_id: number;
+    alloc_id: number | null;
+    fee_type?: 'APPLICATION_FEE' | 'ADMISSION_FEE';
   } | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; msg: string } | null>(null);
   const [processing, setProcessing] = useState(false);
@@ -25,17 +34,166 @@ export function PaymentAndOfferPage() {
     queryFn: () => apiFetch<ApplicantDashboardModel>('/api/v1/applicant/dashboard'),
   });
 
-  if (isLoading) {
-    return <SkeletonDashboard />;
-  }
+  const { data: historyData, isLoading: historyLoading } = useQuery({
+    queryKey: ['payment-history'],
+    queryFn: () => apiFetch<PaymentHistoryResponseModel>('/api/v1/payments/history'),
+  });
 
   const app = data?.application;
   const profile = data?.profile;
   const activeAlloc = data?.allocations?.[0];
-  const verifiedPayment = data?.payments?.find((p) => p.status === 'VERIFIED');
-  const pendingPayment = data?.payments?.find(
-    (p) => p.status === 'CREATED' && (!activeAlloc || p.alloc_id === activeAlloc.alloc_id)
+  const verifiedPayment = data?.payments?.find(
+    (p) => p.status === 'VERIFIED' && p.fee_type !== 'APPLICATION_FEE'
   );
+  const pendingPayment = data?.payments?.find(
+    (p) =>
+      p.status === 'CREATED' &&
+      p.fee_type !== 'APPLICATION_FEE' &&
+      (!activeAlloc || p.alloc_id === activeAlloc.alloc_id)
+  );
+  const appFeeVerified = (historyData?.transactions ?? data?.payments ?? []).find(
+    (p) => p.fee_type === 'APPLICATION_FEE' && p.status === 'VERIFIED'
+  );
+  const appFeePending = (historyData?.transactions ?? data?.payments ?? []).find(
+    (p) => p.fee_type === 'APPLICATION_FEE' && p.status === 'CREATED'
+  );
+
+  const handlePayApplicationFee = async () => {
+    setFeedback(null);
+    setProcessing(true);
+    try {
+      const res = await apiFetch<{
+        message: string;
+        order: { gateway_order_id: string; amount: number; alloc_id: number | null; fee_type?: 'APPLICATION_FEE' | 'ADMISSION_FEE' };
+      }>('/api/v1/payments/application-fee/order', {
+        method: 'POST',
+      });
+      setCheckoutOrder({ ...res.order, fee_type: 'APPLICATION_FEE' });
+      toast.info(res.message);
+      await queryClient.invalidateQueries({ queryKey: ['payment-history'] });
+      await queryClient.invalidateQueries({ queryKey: ['applicant-dashboard'] });
+    } catch (err) {
+      const msg = err instanceof ApiError ? err.message : 'Unable to create application fee order.';
+      setFeedback({ type: 'err', msg });
+      toast.error(msg);
+    } finally {
+      setProcessing(false);
+    }
+  };
+
+  const handleDownloadReceiptPdf = async (payId: number, receiptNo?: string | null) => {
+    try {
+      const token = getStoredToken();
+      const res = await fetch(`/api/v1/payments/${payId}/receipt-pdf`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(errText || 'Could not download receipt PDF.');
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${receiptNo ?? `Receipt_${payId}`}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success(`Automatic Payment Receipt ${receiptNo ?? ''} downloaded.`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Receipt download failed.');
+    }
+  };
+
+  const txColumns = useMemo(
+    () => [
+      txColHelper.accessor('fee_type', {
+        header: 'Fee Type',
+        cell: (info) => (
+          <span className="text-xs font-bold text-slate-900">
+            {info.getValue() === 'APPLICATION_FEE' ? 'Application Fee' : 'Admission Tuition Fee'}
+          </span>
+        ),
+      }),
+      txColHelper.accessor('gateway_order_id', {
+        header: 'Order / Payment ID',
+        cell: (info) => (
+          <div>
+            <div className="font-mono text-[11px] font-bold text-slate-800">{info.getValue()}</div>
+            <div className="font-mono text-[10px] text-slate-500">
+              {info.row.original.gateway_payment_id ?? 'Awaiting capture'}
+            </div>
+          </div>
+        ),
+      }),
+      txColHelper.accessor('amount', {
+        header: 'Amount',
+        cell: (info) => (
+          <span className="font-mono text-xs font-extrabold text-slate-900">
+            ₹{info.getValue().toLocaleString('en-IN')}.00
+          </span>
+        ),
+      }),
+      txColHelper.accessor('receipt_no', {
+        header: 'Receipt No',
+        cell: (info) => (
+          <span className="font-mono text-xs font-semibold text-blue-700">
+            {info.getValue() ?? '—'}
+          </span>
+        ),
+      }),
+      txColHelper.accessor('paid_at', {
+        header: 'Date',
+        cell: (info) => {
+          const dt = info.getValue() ?? info.row.original.created_at;
+          return (
+            <span className="font-mono text-[11px] text-slate-600">
+              {dt ? new Date(dt).toLocaleDateString() : '—'}
+            </span>
+          );
+        },
+      }),
+      txColHelper.accessor('status', {
+        header: 'Status',
+        cell: (info) => <StatusBadge status={info.getValue()} />,
+      }),
+      txColHelper.display({
+        id: 'receiptAction',
+        header: 'Receipt',
+        cell: (info) => {
+          const row = info.row.original;
+          return row.status === 'VERIFIED' ? (
+            <button
+              type="button"
+              onClick={() => handleDownloadReceiptPdf(row.pay_id, row.receipt_no)}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg glass-pill text-[11px] font-bold text-blue-700 hover:bg-white transition-colors"
+            >
+              <Download className="w-3 h-3" /> PDF Receipt
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() =>
+                setCheckoutOrder({
+                  gateway_order_id: row.gateway_order_id,
+                  amount: row.amount,
+                  alloc_id: row.alloc_id,
+                  fee_type: row.fee_type,
+                })
+              }
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg glass-btn-primary text-[11px] font-bold"
+            >
+              Pay Now
+            </button>
+          );
+        },
+      }),
+    ],
+    []
+  );
+
+  if (isLoading) {
+    return <SkeletonDashboard />;
+  }
 
   const handleConfirmSeat = async () => {
     if (!activeAlloc) return;
@@ -66,13 +224,17 @@ export function PaymentAndOfferPage() {
     setProcessing(true);
     setFeedback(null);
     try {
-      const res = await apiFetch<{ receipt_no: string }>('/api/v1/payments/simulate-checkout', {
+      const res = await apiFetch<{ receipt_no: string; fee_type?: string }>('/api/v1/payments/simulate-checkout', {
         method: 'POST',
         body: JSON.stringify({ gateway_order_id: checkoutOrder.gateway_order_id }),
       });
       setCheckoutOrder(null);
       await queryClient.invalidateQueries({ queryKey: ['applicant-dashboard'] });
-      const msg = `HMAC-SHA256 Webhook Verified! GST Receipt ${res.receipt_no} issued & Enrollment Confirmed.`;
+      await queryClient.invalidateQueries({ queryKey: ['payment-history'] });
+      const msg =
+        res.fee_type === 'APPLICATION_FEE'
+          ? `Application Fee Paid! Automatic Receipt ${res.receipt_no} generated.`
+          : `HMAC-SHA256 Webhook Verified! GST Receipt ${res.receipt_no} issued & Enrollment Confirmed.`;
       setFeedback({ type: 'ok', msg });
       toast.success(msg);
     } catch (err) {
@@ -158,6 +320,69 @@ export function PaymentAndOfferPage() {
           <AlertBanner type={feedback.type} message={feedback.msg} />
         </div>
       )}
+
+      {/* Application Fee Payment Card (Available prior to Merit Allotment) */}
+      <div className="no-print glass-panel rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 text-white flex items-center justify-center shrink-0 glass-sphere">
+            <Receipt className="w-5 h-5" />
+          </div>
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-sm font-bold text-slate-900">Application Processing Fee</h2>
+              <span className="px-2.5 py-0.5 rounded-full glass-pill text-[11px] font-bold font-mono text-blue-700">
+                ₹{(historyData?.application_fee_amount ?? 1000).toLocaleString('en-IN')}.00 ({profile?.category ?? 'UNRESERVED'})
+              </span>
+              {appFeeVerified && <StatusBadge status="VERIFIED" />}
+            </div>
+            <p className="text-xs text-slate-600 mt-0.5">
+              {appFeeVerified
+                ? `Paid via Razorpay • Automatic Receipt: ${appFeeVerified.receipt_no}`
+                : app
+                ? `Pay one-time processing fee for application ${app.application_no} with instant automatic PDF receipt.`
+                : 'Save Step 1 of your 4-Step Application to enable online Application Fee payment.'}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {appFeeVerified ? (
+            <button
+              type="button"
+              onClick={() => handleDownloadReceiptPdf(appFeeVerified.pay_id, appFeeVerified.receipt_no)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl glass-pill text-blue-700 hover:bg-white text-xs font-bold"
+            >
+              <Download className="w-3.5 h-3.5" /> Download Receipt ({appFeeVerified.receipt_no})
+            </button>
+          ) : appFeePending ? (
+            <button
+              type="button"
+              disabled={processing}
+              onClick={() =>
+                setCheckoutOrder({
+                  gateway_order_id: appFeePending.gateway_order_id,
+                  amount: appFeePending.amount,
+                  alloc_id: null,
+                  fee_type: 'APPLICATION_FEE',
+                })
+              }
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl glass-btn-primary text-xs font-bold"
+            >
+              <CreditCard className="w-3.5 h-3.5" /> Complete Application Fee (₹{appFeePending.amount})
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={processing || !app}
+              onClick={handlePayApplicationFee}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl glass-btn-primary disabled:opacity-50 text-xs font-bold"
+            >
+              <CreditCard className="w-3.5 h-3.5" />
+              Pay Application Fee (₹{(historyData?.application_fee_amount ?? 1000).toLocaleString('en-IN')})
+            </button>
+          )}
+        </div>
+      </div>
 
       {!activeAlloc ? (
         <div className="glass-panel rounded-2xl p-8 text-center text-sm text-slate-500">
@@ -311,6 +536,26 @@ export function PaymentAndOfferPage() {
           </div>
         </div>
       )}
+
+      {/* Online Transaction History & Automatic Payment Receipts */}
+      <div className="no-print">
+        <DataTable
+          title="Online Fee Transaction History & Automatic Payment Receipts"
+          titleIcon={
+            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-600 to-sky-500 text-white flex items-center justify-center shrink-0">
+              <FileText className="w-3.5 h-3.5" />
+            </div>
+          }
+          subtitle={`Total Verified Payments: ₹${(historyData?.total_paid ?? 0).toLocaleString('en-IN')}.00 • Automatic receipts generated on HMAC-SHA256 webhook confirmation`}
+          data={historyData?.transactions ?? []}
+          columns={txColumns}
+          isLoading={historyLoading}
+          defaultPageSize={5}
+          pageSizeOptions={[5, 10, 20]}
+          searchPlaceholder="Search order ID or receipt no..."
+          emptyMessage="No online fee transactions yet."
+        />
+      </div>
 
       <AnimatePresence>
         {checkoutOrder && (

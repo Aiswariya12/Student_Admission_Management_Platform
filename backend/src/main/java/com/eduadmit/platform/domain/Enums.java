@@ -50,6 +50,10 @@ public final class Enums {
         CREATED, VERIFIED, FAILED
     }
 
+    public enum FeeTypeEnum {
+        APPLICATION_FEE, ADMISSION_FEE
+    }
+
     public enum NotificationChannel {
         EMAIL, SMS, IN_APP
     }

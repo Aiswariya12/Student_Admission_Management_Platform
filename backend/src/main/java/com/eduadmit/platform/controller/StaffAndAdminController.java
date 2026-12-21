@@ -700,4 +700,27 @@ public class StaffAndAdminController {
 
         return ResponseEntity.ok(Map.of("quota_id", pq.getQuotaId(), "allocated_seats", pq.getAllocatedSeats(), "cutoff_score", pq.getCutoffScore()));
     }
+
+    @GetMapping("/api/v1/officer/payments")
+    @PreAuthorize("hasAnyRole('ADMISSION_OFFICER','SUPER_ADMIN')")
+    @Transactional(readOnly = true)
+    public ResponseEntity<?> listAllTransactions() {
+        List<Map<String, Object>> transactions = paymentRepo.findTop100ByOrderByPayIdDesc().stream().map(fp -> {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("pay_id", fp.getPayId());
+            m.put("application_no", fp.getApplication().getApplicationNo());
+            m.put("applicant_name", fp.getApplication().getApplicant().getFullName());
+            m.put("fee_type", fp.getFeeType().name());
+            m.put("payment_method", fp.getPaymentMethod());
+            m.put("gateway_order_id", fp.getGatewayOrderId());
+            m.put("gateway_payment_id", fp.getGatewayPaymentId());
+            m.put("amount", fp.getAmount());
+            m.put("status", fp.getStatus().name());
+            m.put("receipt_no", fp.getReceiptNo());
+            m.put("paid_at", fp.getPaidAt() != null ? fp.getPaidAt().toString() : null);
+            m.put("created_at", fp.getCreatedAt().toString());
+            return m;
+        }).toList();
+        return ResponseEntity.ok(Map.of("transactions", transactions));
+    }
 }

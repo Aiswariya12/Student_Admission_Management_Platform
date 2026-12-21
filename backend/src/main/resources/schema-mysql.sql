@@ -138,8 +138,10 @@ CREATE TABLE IF NOT EXISTS seat_allocations (
 
 CREATE TABLE IF NOT EXISTS fee_payments (
   pay_id BIGINT AUTO_INCREMENT PRIMARY KEY,
-  alloc_id BIGINT NOT NULL,
+  alloc_id BIGINT NULL,
   app_id BIGINT NOT NULL,
+  fee_type ENUM('APPLICATION_FEE','ADMISSION_FEE') NOT NULL DEFAULT 'ADMISSION_FEE',
+  payment_method VARCHAR(40) NULL DEFAULT 'Razorpay UPI / Card',
   gateway_order_id VARCHAR(100) NOT NULL UNIQUE,
   gateway_payment_id VARCHAR(100) NULL,
   amount INT NOT NULL,

@@ -4,10 +4,13 @@ import com.eduadmit.platform.domain.*;
 import com.eduadmit.platform.repository.*;
 import com.eduadmit.platform.service.AuditService;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.sql.DataSource;
+import java.sql.Connection;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -20,6 +23,8 @@ public class DataSeeder implements CommandLineRunner {
     private final ProgramQuotaRepository quotaRepo;
     private final AuditService auditService;
     private final PasswordEncoder passwordEncoder;
+    private final JdbcTemplate jdbcTemplate;
+    private final DataSource dataSource;
 
     public DataSeeder(
         UserRepository userRepo,
@@ -28,7 +33,9 @@ public class DataSeeder implements CommandLineRunner {
         ProgramRepository programRepo,
         ProgramQuotaRepository quotaRepo,
         AuditService auditService,
-        PasswordEncoder passwordEncoder
+        PasswordEncoder passwordEncoder,
+        JdbcTemplate jdbcTemplate,
+        DataSource dataSource
     ) {
         this.userRepo = userRepo;
         this.cycleRepo = cycleRepo;
@@ -37,6 +44,8 @@ public class DataSeeder implements CommandLineRunner {
         this.quotaRepo = quotaRepo;
         this.auditService = auditService;
         this.passwordEncoder = passwordEncoder;
+        this.jdbcTemplate = jdbcTemplate;
+        this.dataSource = dataSource;
     }
 
     @Override
@@ -123,6 +132,13 @@ public class DataSeeder implements CommandLineRunner {
                 profileRepo.save(profile);
             }
         }
+        try (Connection conn = dataSource.getConnection()) {
+            String dbName = conn.getMetaData().getDatabaseProductName();
+            if (dbName != null && dbName.toLowerCase().contains("mysql")) {
+                jdbcTemplate.execute("ALTER TABLE fee_payments MODIFY COLUMN alloc_id BIGINT NULL");
+            }
+            jdbcTemplate.execute("UPDATE fee_payments SET fee_type = 'ADMISSION_FEE' WHERE fee_type IS NULL");
+        } catch (Exception ignored) {}
     }
 
     private User createUser(String email, String hash, String name, Enums.RoleEnum role) {

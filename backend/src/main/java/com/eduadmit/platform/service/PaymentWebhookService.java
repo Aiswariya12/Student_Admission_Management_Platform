@@ -18,7 +18,7 @@ public class PaymentWebhookService {
     private final FeePaymentRepository paymentRepo;
     private final SeatAllocationRepository allocRepo;
     private final ApplicationRepository appRepo;
-    private final NotificationRecordRepository notifRepo;
+    private final EmailNotificationService emailNotificationService;
     private final AuditService auditService;
     private final ObjectMapper objectMapper;
     private final String webhookSecret;
@@ -27,7 +27,7 @@ public class PaymentWebhookService {
         FeePaymentRepository paymentRepo,
         SeatAllocationRepository allocRepo,
         ApplicationRepository appRepo,
-        NotificationRecordRepository notifRepo,
+        EmailNotificationService emailNotificationService,
         AuditService auditService,
         ObjectMapper objectMapper,
         @Value("${eduadmit.razorpay.webhook-secret}") String webhookSecret
@@ -35,7 +35,7 @@ public class PaymentWebhookService {
         this.paymentRepo = paymentRepo;
         this.allocRepo = allocRepo;
         this.appRepo = appRepo;
-        this.notifRepo = notifRepo;
+        this.emailNotificationService = emailNotificationService;
         this.auditService = auditService;
         this.objectMapper = objectMapper;
         this.webhookSecret = webhookSecret;
@@ -85,30 +85,37 @@ public class PaymentWebhookService {
             return new WebhookOutcome(200, body);
         }
 
-        String receiptNo = String.format("EDU-RCPT-2027-%04d", feeRow.getPayId());
+        boolean isApplicationFee = feeRow.getFeeType() == Enums.FeeTypeEnum.APPLICATION_FEE || feeRow.getAllocation() == null;
+        String receiptNo = isApplicationFee
+            ? String.format("EDU-APP-RCPT-2027-%04d", feeRow.getPayId())
+            : String.format("EDU-RCPT-2027-%04d", feeRow.getPayId());
         feeRow.setStatus(Enums.PayStatusEnum.VERIFIED);
         feeRow.setGatewayPaymentId(gatewayPaymentId);
         feeRow.setReceiptNo(receiptNo);
         feeRow.setPaidAt(Instant.now());
         paymentRepo.save(feeRow);
 
-        SeatAllocation alloc = feeRow.getAllocation();
-        alloc.setStatus(Enums.AllocStatusEnum.CONFIRMED);
-        allocRepo.save(alloc);
-
         Application app = feeRow.getApplication();
-        app.setStatus(Enums.AppStatusEnum.ENROLLED);
-        app.setUpdatedAt(Instant.now());
-        appRepo.save(app);
+        if (!isApplicationFee && feeRow.getAllocation() != null) {
+            SeatAllocation alloc = feeRow.getAllocation();
+            alloc.setStatus(Enums.AllocStatusEnum.CONFIRMED);
+            allocRepo.save(alloc);
+
+            app.setStatus(Enums.AppStatusEnum.ENROLLED);
+            app.setUpdatedAt(Instant.now());
+            appRepo.save(app);
+        }
 
         User studentUser = app.getApplicant().getUser();
-        NotificationRecord n = new NotificationRecord();
-        n.setUser(studentUser);
-        n.setChannel(Enums.NotificationChannel.EMAIL);
-        n.setSubject("Enrollment Confirmed — Receipt " + receiptNo);
-        n.setMessage("Tuition payment of INR " + feeRow.getAmount() + " verified for "
-            + app.getApplicationNo() + ". Download your Provisional Offer Letter & QR Digital Student ID.");
-        notifRepo.save(n);
+        String subject = isApplicationFee
+            ? "Application Fee Receipt Issued — " + receiptNo
+            : "Enrollment Confirmed — Receipt " + receiptNo;
+        String mailMsg = isApplicationFee
+            ? "Application processing fee of INR " + feeRow.getAmount() + " verified for " + app.getApplicationNo()
+                + ". Automatic Payment Receipt " + receiptNo + " is ready to download."
+            : "Tuition payment of INR " + feeRow.getAmount() + " verified for " + app.getApplicationNo()
+                + ". Download your Provisional Offer Letter, Automatic Receipt & QR Digital Student ID.";
+        emailNotificationService.sendEmailNotification(studentUser, subject, mailMsg);
 
         auditService.log(
             studentUser.getUserId(),
@@ -117,16 +124,17 @@ public class PaymentWebhookService {
             "fee_payments",
             receiptNo,
             "PAYMENT_WEBHOOK_VERIFIED",
-            "HMAC-SHA256 verified order " + orderId + " (" + gatewayPaymentId + "). Student " + app.getApplicationNo() + " ENROLLED.",
+            "HMAC-SHA256 verified order " + orderId + " (" + gatewayPaymentId + ", " + feeRow.getFeeType().name() + ").",
             200,
             ipAddr
         );
 
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("verified", true);
+        body.put("fee_type", feeRow.getFeeType().name());
         body.put("receipt_no", receiptNo);
         body.put("gateway_payment_id", gatewayPaymentId);
-        body.put("application_status", "ENROLLED");
+        body.put("application_status", app.getStatus().name());
         return new WebhookOutcome(200, body);
     }
 
