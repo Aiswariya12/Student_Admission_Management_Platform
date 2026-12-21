@@ -121,21 +121,56 @@ export function ApplicationFormPage() {
     }
   }, [dash, programs.length]);
 
+  const clearFieldError = (...keys: string[]) => {
+    setFieldErrors((prev) => {
+      const hasAny = keys.some((k) => Boolean(prev[k]));
+      if (!hasAny) return prev;
+      const next = { ...prev };
+      for (const k of keys) delete next[k];
+      return next;
+    });
+    if (feedback?.type === 'err') {
+      setFeedback(null);
+    }
+  };
+
   const validateFormValues = (vals: typeof form.state.values, isSubmit: boolean) => {
     const errs: Record<string, string> = {};
     if (vals.full_name.trim().length < 2) errs.full_name = 'Full name must be at least 2 characters.';
     if (!vals.dob) errs.dob = 'Date of birth is required.';
-    const phoneErr = validatePhone(vals.phone);
-    if (phoneErr) errs.phone = phoneErr;
+    if (isSubmit && !vals.phone.trim()) errs.phone = 'Mobile Number is required.';
+    else if (vals.phone.trim()) {
+      const phoneErr = validatePhone(vals.phone);
+      if (phoneErr) errs.phone = phoneErr;
+    }
+    if (isSubmit && vals.guardian_name.trim().length < 2) errs.guardian_name = 'Guardian Name is required.';
+    if (isSubmit && vals.address.trim().length < 5) errs.address = 'Residential Address is required.';
 
-    const eX = validatePercentage(vals.board_x_pct, 'Class X %');
+    if (isSubmit && vals.board_x_name.trim().length < 2) errs.board_x_name = 'Class X Board Name is required.';
+    const eX =
+      isSubmit && vals.board_x_pct <= 0
+        ? 'Class X % is required (must be > 0).'
+        : validatePercentage(vals.board_x_pct, 'Class X %');
     if (eX) errs.board_x_pct = eX;
-    const eXii = validatePercentage(vals.board_xii_pct, 'Class XII %');
+    if (isSubmit && vals.board_xii_name.trim().length < 2) errs.board_xii_name = 'Class XII Board Name is required.';
+    if (isSubmit && vals.stream.trim().length < 2) errs.stream = 'Class XII Stream is required.';
+    const eXii =
+      isSubmit && vals.board_xii_pct <= 0
+        ? 'Class XII % is required (must be > 0).'
+        : validatePercentage(vals.board_xii_pct, 'Class XII %');
     if (eXii) errs.board_xii_pct = eXii;
-    const eCore = validatePercentage(vals.board_xii_core_pct, 'PCM Core %');
+    const eCore =
+      isSubmit && vals.board_xii_core_pct <= 0
+        ? 'Class XII Core % is required (must be > 0).'
+        : validatePercentage(vals.board_xii_core_pct, 'PCM Core %');
     if (eCore) errs.board_xii_core_pct = eCore;
-    const eEnt = validatePercentage(vals.entrance_pct, 'Entrance Percentile');
+    if (isSubmit && vals.entrance_exam.trim().length < 2) errs.entrance_exam = 'Entrance Exam Name is required.';
+    const eEnt =
+      isSubmit && vals.entrance_pct <= 0
+        ? 'Entrance Percentile is required (must be > 0).'
+        : validatePercentage(vals.entrance_pct, 'Entrance Percentile');
     if (eEnt) errs.entrance_pct = eEnt;
+    if (isSubmit && vals.entrance_roll_no.trim().length < 3) errs.entrance_roll_no = 'Entrance Roll Number is required.';
     const parsedRank = vals.all_india_rank.trim() ? Number(vals.all_india_rank) : null;
     const rankErr = validateRank(parsedRank, 'All India Rank');
     if (rankErr) errs.all_india_rank = rankErr;
@@ -149,8 +184,13 @@ export function ApplicationFormPage() {
       errs.prefs = 'Ranked program preferences #1, #2, and #3 must be distinct branches.';
     }
 
-    if (isSubmit && !vals.declaration_accepted) {
-      errs.declaration_accepted = 'Please accept the statutory DPDP declaration before submitting.';
+    if (isSubmit) {
+      if (!vals.dpdp_consent) {
+        errs.dpdp_consent = 'Please accept DPDP Act 2023 processing consent before submitting.';
+      }
+      if (!vals.declaration_accepted) {
+        errs.declaration_accepted = 'Please accept the statutory declaration before submitting.';
+      }
     }
     setFieldErrors(errs);
     return Object.keys(errs).length === 0;
@@ -206,12 +246,129 @@ export function ApplicationFormPage() {
     return true;
   };
 
+  const validateStep2AcademicsAndPrefs = (vals = form.state.values) => {
+    const errs: Record<string, string> = {};
+    if (vals.board_x_name.trim().length < 2) {
+      errs.board_x_name = 'Class X Board Name is required.';
+    }
+    const eX =
+      vals.board_x_pct <= 0
+        ? 'Class X % is required (must be greater than 0).'
+        : validatePercentage(vals.board_x_pct, 'Class X %');
+    if (eX) errs.board_x_pct = eX;
+
+    if (vals.board_xii_name.trim().length < 2) {
+      errs.board_xii_name = 'Class XII Board Name is required.';
+    }
+    if (vals.stream.trim().length < 2) {
+      errs.stream = 'Class XII Stream is required.';
+    }
+    const eXii =
+      vals.board_xii_pct <= 0
+        ? 'Class XII % is required (must be greater than 0).'
+        : validatePercentage(vals.board_xii_pct, 'Class XII %');
+    if (eXii) errs.board_xii_pct = eXii;
+
+    const eCore =
+      vals.board_xii_core_pct <= 0
+        ? 'Class XII Core % is required (must be greater than 0).'
+        : validatePercentage(vals.board_xii_core_pct, 'Class XII Core %');
+    if (eCore) errs.board_xii_core_pct = eCore;
+
+    if (vals.entrance_exam.trim().length < 2) {
+      errs.entrance_exam = 'Entrance Exam Name is required.';
+    }
+    const eEnt =
+      vals.entrance_pct <= 0
+        ? 'Entrance Percentile is required (must be greater than 0).'
+        : validatePercentage(vals.entrance_pct, 'Entrance Percentile');
+    if (eEnt) errs.entrance_pct = eEnt;
+
+    if (vals.entrance_roll_no.trim().length < 3) {
+      errs.entrance_roll_no = 'Entrance Roll Number is required (at least 3 chars).';
+    }
+    const parsedRank = vals.all_india_rank.trim() ? Number(vals.all_india_rank) : null;
+    const rankErr = validateRank(parsedRank, 'All India Rank');
+    if (rankErr) errs.all_india_rank = rankErr;
+
+    if (!vals.pref1_prog_id) {
+      errs.pref1_prog_id = 'Preference #1 is required.';
+    }
+    if (
+      (vals.pref2_prog_id && vals.pref2_prog_id === vals.pref1_prog_id) ||
+      (vals.pref3_prog_id &&
+        (vals.pref3_prog_id === vals.pref1_prog_id || vals.pref3_prog_id === vals.pref2_prog_id))
+    ) {
+      errs.prefs = 'Ranked program preferences #1, #2, and #3 must be distinct branches.';
+    }
+
+    if (Object.keys(errs).length > 0) {
+      setFieldErrors((prev) => ({ ...prev, ...errs }));
+      const msg =
+        'Please complete all Academic Marks, Entrance Score, Roll Number, and Program Preferences in Step 2 before proceeding.';
+      setFeedback({ type: 'err', msg });
+      toast.warning(msg);
+      return false;
+    }
+    clearFieldError(
+      'board_x_name',
+      'board_x_pct',
+      'board_xii_name',
+      'stream',
+      'board_xii_pct',
+      'board_xii_core_pct',
+      'entrance_exam',
+      'entrance_pct',
+      'entrance_roll_no',
+      'all_india_rank',
+      'pref1_prog_id',
+      'prefs'
+    );
+    return true;
+  };
+
+  const validateStep3Documents = () => {
+    const requiredDocs: DocTypeType[] = [
+      ...MANDATORY_DOC_TYPES,
+      ...(form.state.values.category !== 'UNRESERVED' ? (['CATEGORY_CERTIFICATE'] as DocTypeType[]) : []),
+    ];
+    const uploadedSet = new Set((dash?.documents ?? []).map((d) => d.doc_type));
+    const missing = requiredDocs.filter((dt) => !uploadedSet.has(dt));
+
+    if (missing.length > 0) {
+      const errs: Record<string, string> = {
+        documents: `Please upload all mandatory documents before moving to Step 4: ${missing
+          .map((m) => DOC_TYPE_LABELS[m])
+          .join(', ')}.`,
+      };
+      for (const dt of missing) {
+        errs[`doc_${dt}`] = 'Mandatory document upload required.';
+      }
+      setFieldErrors((prev) => ({ ...prev, ...errs }));
+      setFeedback({ type: 'err', msg: errs.documents });
+      toast.warning(errs.documents);
+      return false;
+    }
+    clearFieldError('documents', ...requiredDocs.map((dt) => `doc_${dt}`));
+    return true;
+  };
+
   const goToStep = (targetStep: number) => {
-    if (targetStep > step && step === 1 && !validateStep1PersonalInfo()) {
+    if (targetStep <= step) {
+      setFeedback(null);
+      setStep(targetStep);
       return;
     }
-    if (targetStep > 1 && step !== 1 && !validateStep1PersonalInfo()) {
-      setStep(1);
+    if (!validateStep1PersonalInfo()) {
+      if (step !== 1) setStep(1);
+      return;
+    }
+    if (targetStep > 2 && !validateStep2AcademicsAndPrefs()) {
+      if (step !== 2) setStep(2);
+      return;
+    }
+    if (targetStep > 3 && !validateStep3Documents()) {
+      if (step !== 3) setStep(3);
       return;
     }
     setFeedback(null);
@@ -227,9 +384,13 @@ export function ApplicationFormPage() {
   const saveApplication = async (action: 'DRAFT' | 'SUBMIT', vals = form.state.values) => {
     setFeedback(null);
     if (!validateFormValues(vals, action === 'SUBMIT')) {
-      const msg = 'Please correct the highlighted validation errors before saving.';
+      const msg = 'Please complete all highlighted required fields before saving or submitting.';
       setFeedback({ type: 'err', msg });
       toast.error(msg);
+      return;
+    }
+    if (action === 'SUBMIT' && !validateStep3Documents()) {
+      setStep(3);
       return;
     }
 
@@ -299,6 +460,7 @@ export function ApplicationFormPage() {
         body: fd,
       });
       await queryClient.invalidateQueries({ queryKey: ['applicant-dashboard'] });
+      clearFieldError(`doc_${docType}`, 'documents');
       const okMsg = `${DOC_TYPE_LABELS[docType]} uploaded & SHA-256 checksum verified.`;
       setFeedback({ type: 'ok', msg: okMsg });
       toast.success(okMsg);
@@ -394,7 +556,10 @@ export function ApplicationFormPage() {
                       <label className="block text-xs font-semibold text-slate-600 mb-1">Full Name *</label>
                       <input
                         value={field.state.value}
-                        onChange={(e) => field.handleChange(e.target.value)}
+                        onChange={(e) => {
+                          field.handleChange(e.target.value);
+                          clearFieldError('full_name');
+                        }}
                         className={`w-full px-3 py-2 rounded-xl border text-sm ${
                           fieldErrors.full_name ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
                         }`}
@@ -412,7 +577,10 @@ export function ApplicationFormPage() {
                       <input
                         type="date"
                         value={field.state.value}
-                        onChange={(e) => field.handleChange(e.target.value)}
+                        onChange={(e) => {
+                          field.handleChange(e.target.value);
+                          clearFieldError('dob');
+                        }}
                         className={`w-full px-3 py-2 rounded-xl border text-sm ${
                           fieldErrors.dob ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
                         }`}
@@ -429,7 +597,10 @@ export function ApplicationFormPage() {
                       <label className="block text-xs font-semibold text-slate-600 mb-1">Gender *</label>
                       <select
                         value={field.state.value}
-                        onChange={(e) => field.handleChange(e.target.value)}
+                        onChange={(e) => {
+                          field.handleChange(e.target.value);
+                          clearFieldError('gender');
+                        }}
                         className={`w-full px-3 py-2 rounded-xl border text-sm bg-white ${
                           fieldErrors.gender ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
                         }`}
@@ -453,7 +624,10 @@ export function ApplicationFormPage() {
                       </label>
                       <select
                         value={field.state.value}
-                        onChange={(e) => field.handleChange(e.target.value as CategoryType)}
+                        onChange={(e) => {
+                          field.handleChange(e.target.value as CategoryType);
+                          clearFieldError('category');
+                        }}
                         className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"
                       >
                         {Object.entries(CATEGORY_LABELS).map(([k, lbl]) => (
@@ -471,7 +645,10 @@ export function ApplicationFormPage() {
                       <label className="block text-xs font-semibold text-slate-600 mb-1">Mobile Number *</label>
                       <input
                         value={field.state.value}
-                        onChange={(e) => field.handleChange(e.target.value)}
+                        onChange={(e) => {
+                          field.handleChange(e.target.value);
+                          clearFieldError('phone');
+                        }}
                         placeholder="+91-9876543210"
                         className={`w-full px-3 py-2 rounded-xl border text-sm ${
                           fieldErrors.phone ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
@@ -489,7 +666,10 @@ export function ApplicationFormPage() {
                       <label className="block text-xs font-semibold text-slate-600 mb-1">Guardian Name *</label>
                       <input
                         value={field.state.value}
-                        onChange={(e) => field.handleChange(e.target.value)}
+                        onChange={(e) => {
+                          field.handleChange(e.target.value);
+                          clearFieldError('guardian_name');
+                        }}
                         className={`w-full px-3 py-2 rounded-xl border text-sm ${
                           fieldErrors.guardian_name ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
                         }`}
@@ -506,7 +686,10 @@ export function ApplicationFormPage() {
                       <label className="block text-xs font-semibold text-slate-600 mb-1">Address *</label>
                       <input
                         value={field.state.value}
-                        onChange={(e) => field.handleChange(e.target.value)}
+                        onChange={(e) => {
+                          field.handleChange(e.target.value);
+                          clearFieldError('address');
+                        }}
                         className={`w-full px-3 py-2 rounded-xl border text-sm ${
                           fieldErrors.address ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
                         }`}
@@ -537,13 +720,21 @@ export function ApplicationFormPage() {
                   <form.Field name="board_x_name">
                     {(field) => (
                       <div>
-                        <label className="block text-xs font-semibold text-slate-600 mb-1">Class X Board Name</label>
+                        <label className="block text-xs font-semibold text-slate-600 mb-1">Class X Board Name *</label>
                         <input
                           value={field.state.value}
-                          onChange={(e) => field.handleChange(e.target.value)}
+                          onChange={(e) => {
+                            field.handleChange(e.target.value);
+                            clearFieldError('board_x_name');
+                          }}
                           placeholder="CBSE / ICSE / State Board"
-                          className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                          className={`w-full px-3 py-2 rounded-xl border text-sm ${
+                            fieldErrors.board_x_name ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                          }`}
                         />
+                        {fieldErrors.board_x_name && (
+                          <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.board_x_name}</p>
+                        )}
                       </div>
                     )}
                   </form.Field>
@@ -555,7 +746,10 @@ export function ApplicationFormPage() {
                           type="number"
                           step="0.01"
                           value={field.state.value}
-                          onChange={(e) => field.handleChange(Number(e.target.value))}
+                          onChange={(e) => {
+                            field.handleChange(Number(e.target.value));
+                            clearFieldError('board_x_pct');
+                          }}
                           className={`w-full px-3 py-2 rounded-xl border text-sm font-mono ${
                             fieldErrors.board_x_pct ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
                           }`}
@@ -569,26 +763,42 @@ export function ApplicationFormPage() {
                   <form.Field name="board_xii_name">
                     {(field) => (
                       <div>
-                        <label className="block text-xs font-semibold text-slate-600 mb-1">Class XII Board Name</label>
+                        <label className="block text-xs font-semibold text-slate-600 mb-1">Class XII Board Name *</label>
                         <input
                           value={field.state.value}
-                          onChange={(e) => field.handleChange(e.target.value)}
+                          onChange={(e) => {
+                            field.handleChange(e.target.value);
+                            clearFieldError('board_xii_name');
+                          }}
                           placeholder="CBSE / CHSE / ISC"
-                          className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                          className={`w-full px-3 py-2 rounded-xl border text-sm ${
+                            fieldErrors.board_xii_name ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                          }`}
                         />
+                        {fieldErrors.board_xii_name && (
+                          <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.board_xii_name}</p>
+                        )}
                       </div>
                     )}
                   </form.Field>
                   <form.Field name="stream">
                     {(field) => (
                       <div>
-                        <label className="block text-xs font-semibold text-slate-600 mb-1">Class XII Stream</label>
+                        <label className="block text-xs font-semibold text-slate-600 mb-1">Class XII Stream *</label>
                         <input
                           value={field.state.value}
-                          onChange={(e) => field.handleChange(e.target.value)}
+                          onChange={(e) => {
+                            field.handleChange(e.target.value);
+                            clearFieldError('stream');
+                          }}
                           placeholder="PCM / PCB / Commerce"
-                          className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                          className={`w-full px-3 py-2 rounded-xl border text-sm ${
+                            fieldErrors.stream ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                          }`}
                         />
+                        {fieldErrors.stream && (
+                          <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.stream}</p>
+                        )}
                       </div>
                     )}
                   </form.Field>
@@ -602,7 +812,10 @@ export function ApplicationFormPage() {
                           type="number"
                           step="0.01"
                           value={field.state.value}
-                          onChange={(e) => field.handleChange(Number(e.target.value))}
+                          onChange={(e) => {
+                            field.handleChange(Number(e.target.value));
+                            clearFieldError('board_xii_pct');
+                          }}
                           className={`w-full px-3 py-2 rounded-xl border text-sm font-mono ${
                             fieldErrors.board_xii_pct ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
                           }`}
@@ -617,13 +830,16 @@ export function ApplicationFormPage() {
                     {(field) => (
                       <div>
                         <label className="block text-xs font-semibold text-slate-600 mb-1">
-                          Class XII Core % (Tie-Breaker)
+                          Class XII Core % (Tie-Breaker) *
                         </label>
                         <input
                           type="number"
                           step="0.01"
                           value={field.state.value}
-                          onChange={(e) => field.handleChange(Number(e.target.value))}
+                          onChange={(e) => {
+                            field.handleChange(Number(e.target.value));
+                            clearFieldError('board_xii_core_pct');
+                          }}
                           className={`w-full px-3 py-2 rounded-xl border text-sm font-mono ${
                             fieldErrors.board_xii_core_pct ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
                           }`}
@@ -639,13 +855,21 @@ export function ApplicationFormPage() {
                   <form.Field name="entrance_exam">
                     {(field) => (
                       <div>
-                        <label className="block text-xs font-semibold text-slate-600 mb-1">Entrance Exam</label>
+                        <label className="block text-xs font-semibold text-slate-600 mb-1">Entrance Exam *</label>
                         <input
                           value={field.state.value}
-                          onChange={(e) => field.handleChange(e.target.value)}
+                          onChange={(e) => {
+                            field.handleChange(e.target.value);
+                            clearFieldError('entrance_exam');
+                          }}
                           placeholder="JEE Main 2027 / OJEE / CAT"
-                          className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                          className={`w-full px-3 py-2 rounded-xl border text-sm ${
+                            fieldErrors.entrance_exam ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                          }`}
                         />
+                        {fieldErrors.entrance_exam && (
+                          <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.entrance_exam}</p>
+                        )}
                       </div>
                     )}
                   </form.Field>
@@ -659,7 +883,10 @@ export function ApplicationFormPage() {
                           type="number"
                           step="0.01"
                           value={field.state.value}
-                          onChange={(e) => field.handleChange(Number(e.target.value))}
+                          onChange={(e) => {
+                            field.handleChange(Number(e.target.value));
+                            clearFieldError('entrance_pct');
+                          }}
                           className={`w-full px-3 py-2 rounded-xl border text-sm font-mono ${
                             fieldErrors.entrance_pct ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
                           }`}
@@ -674,13 +901,21 @@ export function ApplicationFormPage() {
                     {(field) => (
                       <div>
                         <label className="block text-xs font-semibold text-slate-600 mb-1">
-                          Entrance Roll Number
+                          Entrance Roll Number *
                         </label>
                         <input
                           value={field.state.value}
-                          onChange={(e) => field.handleChange(e.target.value)}
-                          className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono"
+                          onChange={(e) => {
+                            field.handleChange(e.target.value);
+                            clearFieldError('entrance_roll_no');
+                          }}
+                          className={`w-full px-3 py-2 rounded-xl border text-sm font-mono ${
+                            fieldErrors.entrance_roll_no ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                          }`}
                         />
+                        {fieldErrors.entrance_roll_no && (
+                          <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.entrance_roll_no}</p>
+                        )}
                       </div>
                     )}
                   </form.Field>
@@ -695,7 +930,10 @@ export function ApplicationFormPage() {
                           min={1}
                           step={1}
                           value={field.state.value}
-                          onChange={(e) => field.handleChange(e.target.value)}
+                          onChange={(e) => {
+                            field.handleChange(e.target.value);
+                            clearFieldError('all_india_rank');
+                          }}
                           placeholder="Optional"
                           className={`w-full px-3 py-2 rounded-xl border text-sm font-mono ${
                             fieldErrors.all_india_rank ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
@@ -726,9 +964,10 @@ export function ApplicationFormPage() {
                         </label>
                         <select
                           value={field.state.value ?? ''}
-                          onChange={(e) =>
-                            field.handleChange(e.target.value ? Number(e.target.value) : (null as never))
-                          }
+                          onChange={(e) => {
+                            field.handleChange(e.target.value ? Number(e.target.value) : (null as never));
+                            clearFieldError('pref1_prog_id', 'prefs');
+                          }}
                           className="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs font-semibold bg-white"
                         >
                           {idx > 0 && <option value="">None</option>}
@@ -759,16 +998,22 @@ export function ApplicationFormPage() {
                   Certificate &amp; Document Vault (PDF / JPEG / PNG • Max 2 MB • Magic-Byte Verified)
                 </h2>
               </div>
+              {fieldErrors.documents && (
+                <p className="text-[11px] font-semibold text-rose-600">{fieldErrors.documents}</p>
+              )}
 
               <div className="grid sm:grid-cols-2 gap-4">
                 {docTypesToShow.map((dt) => {
                   const uploaded = dash?.documents?.find((d) => d.doc_type === dt);
                   const canReupload = !uploaded || uploaded.verify_status === 'QUERY_RAISED' || uploaded.verify_status === 'PENDING';
+                  const docErr = fieldErrors[`doc_${dt}`];
                   return (
                     <div
                       key={dt}
                       className={`p-4 rounded-xl border ${
-                        uploaded?.verify_status === 'QUERY_RAISED'
+                        docErr
+                          ? 'bg-rose-50/50 border-rose-400'
+                          : uploaded?.verify_status === 'QUERY_RAISED'
                           ? 'bg-amber-50 border-amber-300'
                           : uploaded?.verify_status === 'VERIFIED'
                           ? 'bg-emerald-50/60 border-emerald-200'
@@ -778,10 +1023,13 @@ export function ApplicationFormPage() {
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-2">
                           <FileText className="w-4 h-4 text-blue-600 shrink-0" />
-                          <div className="text-xs font-bold text-slate-900">{DOC_TYPE_LABELS[dt]}</div>
+                          <div className="text-xs font-bold text-slate-900">{DOC_TYPE_LABELS[dt]} *</div>
                         </div>
                         {uploaded && <StatusBadge status={uploaded.verify_status} />}
                       </div>
+                      {docErr && (
+                        <p className="text-[11px] font-semibold text-rose-600 mt-1">{docErr}</p>
+                      )}
 
                       {uploaded && (
                         <div className="mt-2 text-[11px] text-slate-600 space-y-0.5">
@@ -853,17 +1101,27 @@ export function ApplicationFormPage() {
 
               <form.Field name="dpdp_consent">
                 {(field) => (
-                  <label className="flex items-start gap-2.5 text-xs text-slate-700 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={field.state.value}
-                      onChange={(e) => field.handleChange(e.target.checked)}
-                      className="mt-0.5 rounded"
-                    />
-                    <span>
-                      I grant DPDP Act 2023 consent for processing my academic &amp; admission profile records.
-                    </span>
-                  </label>
+                  <div>
+                    <label className="flex items-start gap-2.5 text-xs text-slate-700 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={field.state.value}
+                        onChange={(e) => {
+                          field.handleChange(e.target.checked);
+                          clearFieldError('dpdp_consent');
+                        }}
+                        className="mt-0.5 rounded"
+                      />
+                      <span>
+                        I grant DPDP Act 2023 consent for processing my academic &amp; admission profile records.
+                      </span>
+                    </label>
+                    {fieldErrors.dpdp_consent && (
+                      <p className="text-[11px] font-semibold text-rose-600 mt-1">
+                        {fieldErrors.dpdp_consent}
+                      </p>
+                    )}
+                  </div>
                 )}
               </form.Field>
 
@@ -874,7 +1132,10 @@ export function ApplicationFormPage() {
                       <input
                         type="checkbox"
                         checked={field.state.value}
-                        onChange={(e) => field.handleChange(e.target.checked)}
+                        onChange={(e) => {
+                          field.handleChange(e.target.checked);
+                          clearFieldError('declaration_accepted');
+                        }}
                         className="mt-0.5 rounded"
                       />
                       <span>
