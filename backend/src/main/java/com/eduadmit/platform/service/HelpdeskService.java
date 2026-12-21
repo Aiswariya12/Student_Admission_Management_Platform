@@ -6,7 +6,6 @@ import com.eduadmit.platform.domain.User;
 import com.eduadmit.platform.repository.SupportTicketRepository;
 import com.eduadmit.platform.repository.UserRepository;
 import com.eduadmit.platform.security.AuthPrincipal;
-import com.eduadmit.platform.security.SecurityUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -75,8 +74,8 @@ public class HelpdeskService {
         String priority,
         String ipAddr
     ) {
-        String cleanSubject = subject == null ? "" : SecurityUtils.sanitizeHtml(subject.trim());
-        String cleanDesc = description == null ? "" : SecurityUtils.sanitizeHtml(description.trim());
+        String cleanSubject = subject == null ? "" : neutralizeMarkup(subject.trim());
+        String cleanDesc = description == null ? "" : neutralizeMarkup(description.trim());
         if (cleanSubject.length() < 4 || cleanDesc.length() < 8) {
             throw new IllegalArgumentException("Please enter a subject (min 4 chars) and query description (min 8 chars).");
         }
@@ -133,7 +132,7 @@ public class HelpdeskService {
         SupportTicket ticket = ticketRepo.findById(ticketId)
             .orElseThrow(() -> new NoSuchElementException("Support ticket not found."));
 
-        String cleanReply = reply == null ? "" : SecurityUtils.sanitizeHtml(reply.trim());
+        String cleanReply = reply == null ? "" : neutralizeMarkup(reply.trim());
         String normStatus = status == null || status.isBlank()
             ? ticket.getStatus()
             : status.trim().toUpperCase(Locale.ROOT);
@@ -175,6 +174,10 @@ public class HelpdeskService {
         );
 
         return toMap(ticket);
+    }
+
+    private String neutralizeMarkup(String text) {
+        return text.replace("<", "&lt;").replace(">", "&gt;");
     }
 
     private Map<String, Object> toMap(SupportTicket t) {

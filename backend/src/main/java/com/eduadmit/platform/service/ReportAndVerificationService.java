@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.ByteArrayOutputStream;
+import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.*;
@@ -61,7 +62,7 @@ public class ReportAndVerificationService {
         if (rawCode == null || rawCode.isBlank()) {
             throw new IllegalArgumentException("Verification code or Application No is required.");
         }
-        String input = rawCode.trim();
+        String input = URLDecoder.decode(rawCode.trim(), StandardCharsets.UTF_8);
         // Support scanning full verification URL or legacy JSON QR payload
         if (input.contains("code=")) {
             int idx = input.indexOf("code=");

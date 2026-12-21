@@ -151,11 +151,13 @@ export function VerifierWorkbenchPage() {
                     onClick={() => {
                       setSelectedAppId(app.app_id);
                       setSelectedDocId(app.documents[0]?.doc_id ?? null);
+                      setRemarks('');
+                      setRemarksError(null);
                     }}
-                    className={`w-full text-left p-3 rounded-xl border transition-all ${
+                    className={`w-full text-left p-3 rounded-2xl transition-all ${
                       isSelected
-                        ? 'bg-blue-50/90 border-blue-400 shadow-sm'
-                        : 'bg-white/60 border-white/80 hover:bg-white/90'
+                        ? 'bg-white/95 ring-2 ring-blue-500/40 shadow-md'
+                        : 'interactive-tile'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1">
@@ -196,7 +198,7 @@ export function VerifierWorkbenchPage() {
                 </span>
               </div>
 
-              <div className="rounded-xl border border-blue-100 bg-white/60 overflow-hidden min-h-[260px] sm:min-h-[380px] flex items-center justify-center">
+              <div className="rounded-2xl bg-white/55 overflow-hidden min-h-[260px] sm:min-h-[380px] flex items-center justify-center shadow-inner">
                 {activeDoc.mime_type === 'application/pdf' && !activeDoc.file_url.includes('preview-sample') ? (
                   <object data={activeDoc.file_url} type="application/pdf" className="w-full h-[320px] sm:h-[420px]">
                     <div className="p-6 text-xs text-slate-500 text-center">
@@ -233,19 +235,19 @@ export function VerifierWorkbenchPage() {
               </div>
 
               <div className="space-y-2 text-xs">
-                <div className="flex justify-between p-2.5 rounded-xl glass-pill">
+                <div className="flex justify-between p-2.5 interactive-tile">
                   <span className="text-slate-500">Claimed Class X %</span>
                   <span className="font-mono font-bold text-slate-800">{activeApp.board_x_pct}%</span>
                 </div>
-                <div className="flex justify-between p-2.5 rounded-xl glass-pill">
+                <div className="flex justify-between p-2.5 interactive-tile">
                   <span className="text-slate-500">Claimed Class XII %</span>
                   <span className="font-mono font-bold text-emerald-700">{activeApp.board_xii_pct}%</span>
                 </div>
-                <div className="flex justify-between p-2.5 rounded-xl glass-pill">
+                <div className="flex justify-between p-2.5 interactive-tile">
                   <span className="text-slate-500">Claimed PCM Core %</span>
                   <span className="font-mono font-bold text-emerald-700">{activeApp.board_xii_core_pct}%</span>
                 </div>
-                <div className="flex justify-between p-2.5 rounded-xl glass-pill">
+                <div className="flex justify-between p-2.5 interactive-tile">
                   <span className="text-slate-500">Entrance Percentile</span>
                   <span className="font-mono font-bold text-blue-700">{activeApp.entrance_pct} %ile</span>
                 </div>
@@ -265,11 +267,15 @@ export function VerifierWorkbenchPage() {
                     <button
                       key={doc.doc_id}
                       type="button"
-                      onClick={() => setSelectedDocId(doc.doc_id)}
-                      className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs border transition-colors ${
+                      onClick={() => {
+                        setSelectedDocId(doc.doc_id);
+                        setRemarks('');
+                        setRemarksError(null);
+                      }}
+                      className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs transition-all ${
                         activeDoc?.doc_id === doc.doc_id
-                          ? 'bg-blue-50/90 border-blue-400 font-bold text-blue-900 shadow-sm'
-                          : 'bg-white/60 border-white/80 text-slate-700 hover:bg-white/90'
+                          ? 'bg-white/95 ring-2 ring-blue-500/35 font-bold text-blue-900 shadow-sm'
+                          : 'interactive-tile text-slate-700'
                       }`}
                     >
                       <span className="flex items-center gap-1.5 truncate">
@@ -296,8 +302,8 @@ export function VerifierWorkbenchPage() {
                         setRemarks(e.target.value);
                         setRemarksError(null);
                       }}
-                      className={`w-full px-3 py-2 rounded-xl border text-xs ${
-                        remarksError ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                      className={`w-full px-3 py-2 rounded-xl glass-input text-xs ${
+                        remarksError ? '!border-rose-400 !bg-rose-50/50' : ''
                       }`}
                     />
                     {remarksError && (

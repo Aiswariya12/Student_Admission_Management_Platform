@@ -32,11 +32,15 @@ export function ApplicantDashboardPage() {
     (p) => p.status === 'VERIFIED' && p.fee_type !== 'APPLICATION_FEE'
   );
 
+  const requiredDocsCount =
+    data?.profile?.category && data.profile.category !== 'UNRESERVED' ? 6 : 5;
+
   let countdownLabel = 'Pending';
   if (paidPayment) countdownLabel = 'Confirmed';
+  else if (activeAlloc?.status === 'EXPIRED') countdownLabel = 'Expired';
   else if (activeAlloc?.expires_at) {
-    const hrs = Math.max(0, Math.round((new Date(activeAlloc.expires_at).getTime() - Date.now()) / 3600000));
-    countdownLabel = `${hrs}h left`;
+    const msLeft = new Date(activeAlloc.expires_at).getTime() - Date.now();
+    countdownLabel = msLeft <= 0 ? 'Expired' : `${Math.ceil(msLeft / 3600000)}h left`;
   }
 
   const pagedNotifs = paginateList(data?.notifications ?? [], notifPage, 3);
@@ -135,7 +139,7 @@ export function ApplicantDashboardPage() {
         />
         <KpiCard
           label="Document Status"
-          value={`${verifiedDocs} / ${totalDocs || 5}`}
+          value={`${verifiedDocs} / ${Math.max(totalDocs, requiredDocsCount)}`}
           sub={
             app?.status === 'VERIFIED' || app?.status === 'SEAT_ALLOTTED' || app?.status === 'ENROLLED'
               ? 'Faculty Verified'
@@ -225,33 +229,33 @@ export function ApplicantDashboardPage() {
             <div className="glass-panel rounded-2xl p-4">
               <h3 className="text-sm font-bold text-slate-900 mb-2.5">Applicant Profile Summary</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                <div className="p-2 rounded-xl glass-pill">
+                <div className="p-2.5 interactive-tile">
                   <div className="text-[10px] uppercase text-slate-400 font-bold">DOB / Gender</div>
                   <div className="font-semibold text-slate-800 mt-0.5 truncate">
                     {data.profile.dob} • {data.profile.gender}
                   </div>
                 </div>
-                <div className="p-2 rounded-xl glass-pill">
+                <div className="p-2.5 interactive-tile">
                   <div className="text-[10px] uppercase text-slate-400 font-bold">Category</div>
                   <div className="font-semibold text-slate-800 mt-0.5">{data.profile.category}</div>
                 </div>
-                <div className="p-2 rounded-xl glass-pill">
+                <div className="p-2.5 interactive-tile">
                   <div className="text-[10px] uppercase text-slate-400 font-bold">Phone / Guardian</div>
                   <div className="font-semibold text-slate-800 mt-0.5 truncate">
                     {data.profile.phone || '—'} • {data.profile.guardian_name || '—'}
                   </div>
                 </div>
-                <div className="p-2 rounded-xl glass-pill">
+                <div className="p-2.5 interactive-tile">
                   <div className="text-[10px] uppercase text-slate-400 font-bold">Address</div>
                   <div className="font-semibold text-slate-800 mt-0.5 truncate">
                     {data.profile.address || '—'}
                   </div>
                 </div>
-                <div className="p-2 rounded-xl glass-pill">
+                <div className="p-2.5 interactive-tile">
                   <div className="text-[10px] uppercase text-slate-400 font-bold">Class X ({data.profile.board_x_name})</div>
                   <div className="font-mono font-bold text-slate-900 mt-0.5">{data.profile.board_x_pct}%</div>
                 </div>
-                <div className="p-2 rounded-xl glass-pill">
+                <div className="p-2.5 interactive-tile">
                   <div className="text-[10px] uppercase text-slate-400 font-bold">
                     Class XII ({data.profile.board_xii_name} • {data.profile.stream})
                   </div>
@@ -259,7 +263,7 @@ export function ApplicantDashboardPage() {
                     {data.profile.board_xii_pct}% (Core: {data.profile.board_xii_core_pct}%)
                   </div>
                 </div>
-                <div className="p-2 rounded-xl glass-pill">
+                <div className="p-2.5 interactive-tile">
                   <div className="text-[10px] uppercase text-slate-400 font-bold">{data.profile.entrance_exam}</div>
                   <div className="font-mono font-bold text-blue-700 mt-0.5 truncate">
                     {data.profile.entrance_pct}%ile
@@ -267,7 +271,7 @@ export function ApplicantDashboardPage() {
                     {data.profile.all_india_rank ? ` • AIR #${data.profile.all_india_rank}` : ''}
                   </div>
                 </div>
-                <div className="p-2 rounded-xl glass-pill">
+                <div className="p-2.5 interactive-tile">
                   <div className="text-[10px] uppercase text-slate-400 font-bold">DPDP Consent</div>
                   <div className="font-semibold text-slate-800 mt-0.5 truncate">
                     {data.profile.dpdp_consent ? 'Accepted' : 'Pending'}

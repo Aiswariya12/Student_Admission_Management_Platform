@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { useForm } from '@tanstack/react-form';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -32,6 +32,8 @@ export function ApplicationFormPage() {
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; msg: string } | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [uploadingType, setUploadingType] = useState<string | null>(null);
+  const hydratedProfileRef = useRef<number | null>(null);
+  const hydratedAppRef = useRef<number | null>(null);
 
   const { data: dash, isLoading } = useQuery({
     queryKey: ['applicant-dashboard'],
@@ -86,7 +88,8 @@ export function ApplicationFormPage() {
   });
 
   useEffect(() => {
-    if (dash?.profile) {
+    if (dash?.profile && hydratedProfileRef.current !== dash.profile.profile_id) {
+      hydratedProfileRef.current = dash.profile.profile_id;
       form.setFieldValue('full_name', String(dash.profile.full_name ?? ''));
       form.setFieldValue('dob', String(dash.profile.dob ?? ''));
       form.setFieldValue('gender', String(dash.profile.gender ?? 'Prefer not to say'));
@@ -111,12 +114,13 @@ export function ApplicationFormPage() {
       );
       form.setFieldValue('dpdp_consent', Boolean(dash.profile.dpdp_consent ?? true));
     }
-    if (dash?.application) {
+    if (dash?.application && hydratedAppRef.current !== dash.application.app_id) {
+      hydratedAppRef.current = dash.application.app_id;
       form.setFieldValue('pref1_prog_id', Number(dash.application.pref1_prog_id));
       form.setFieldValue('pref2_prog_id', dash.application.pref2_prog_id ? Number(dash.application.pref2_prog_id) : null);
       form.setFieldValue('pref3_prog_id', dash.application.pref3_prog_id ? Number(dash.application.pref3_prog_id) : null);
       form.setFieldValue('declaration_accepted', Boolean(dash.application.declaration_accepted));
-    } else if (programs.length > 0) {
+    } else if (!dash?.application && hydratedAppRef.current === null && programs.length > 0 && !form.state.values.pref1_prog_id) {
       form.setFieldValue('pref1_prog_id', programs[0].program_id);
     }
   }, [dash, programs.length]);
@@ -560,8 +564,8 @@ export function ApplicationFormPage() {
                           field.handleChange(e.target.value);
                           clearFieldError('full_name');
                         }}
-                        className={`w-full px-3 py-2 rounded-xl border text-sm ${
-                          fieldErrors.full_name ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                        className={`w-full px-3 py-2 rounded-xl glass-input text-sm ${
+                          fieldErrors.full_name ? '!border-rose-400 !bg-rose-50/50' : ''
                         }`}
                       />
                       {fieldErrors.full_name && (
@@ -581,8 +585,8 @@ export function ApplicationFormPage() {
                           field.handleChange(e.target.value);
                           clearFieldError('dob');
                         }}
-                        className={`w-full px-3 py-2 rounded-xl border text-sm ${
-                          fieldErrors.dob ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                        className={`w-full px-3 py-2 rounded-xl glass-input text-sm ${
+                          fieldErrors.dob ? '!border-rose-400 !bg-rose-50/50' : ''
                         }`}
                       />
                       {fieldErrors.dob && (
@@ -601,8 +605,8 @@ export function ApplicationFormPage() {
                           field.handleChange(e.target.value);
                           clearFieldError('gender');
                         }}
-                        className={`w-full px-3 py-2 rounded-xl border text-sm bg-white ${
-                          fieldErrors.gender ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                        className={`w-full px-3 py-2 rounded-xl glass-input text-sm bg-white ${
+                          fieldErrors.gender ? '!border-rose-400 !bg-rose-50/50' : ''
                         }`}
                       >
                         <option value="Male">Male</option>
@@ -628,7 +632,7 @@ export function ApplicationFormPage() {
                           field.handleChange(e.target.value as CategoryType);
                           clearFieldError('category');
                         }}
-                        className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"
+                        className="w-full px-3 py-2 rounded-xl glass-input text-sm"
                       >
                         {Object.entries(CATEGORY_LABELS).map(([k, lbl]) => (
                           <option key={k} value={k}>
@@ -650,8 +654,8 @@ export function ApplicationFormPage() {
                           clearFieldError('phone');
                         }}
                         placeholder="+91-9876543210"
-                        className={`w-full px-3 py-2 rounded-xl border text-sm ${
-                          fieldErrors.phone ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                        className={`w-full px-3 py-2 rounded-xl glass-input text-sm ${
+                          fieldErrors.phone ? '!border-rose-400 !bg-rose-50/50' : ''
                         }`}
                       />
                       {fieldErrors.phone && (
@@ -670,8 +674,8 @@ export function ApplicationFormPage() {
                           field.handleChange(e.target.value);
                           clearFieldError('guardian_name');
                         }}
-                        className={`w-full px-3 py-2 rounded-xl border text-sm ${
-                          fieldErrors.guardian_name ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                        className={`w-full px-3 py-2 rounded-xl glass-input text-sm ${
+                          fieldErrors.guardian_name ? '!border-rose-400 !bg-rose-50/50' : ''
                         }`}
                       />
                       {fieldErrors.guardian_name && (
@@ -690,8 +694,8 @@ export function ApplicationFormPage() {
                           field.handleChange(e.target.value);
                           clearFieldError('address');
                         }}
-                        className={`w-full px-3 py-2 rounded-xl border text-sm ${
-                          fieldErrors.address ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                        className={`w-full px-3 py-2 rounded-xl glass-input text-sm ${
+                          fieldErrors.address ? '!border-rose-400 !bg-rose-50/50' : ''
                         }`}
                       />
                       {fieldErrors.address && (
@@ -728,8 +732,8 @@ export function ApplicationFormPage() {
                             clearFieldError('board_x_name');
                           }}
                           placeholder="CBSE / ICSE / State Board"
-                          className={`w-full px-3 py-2 rounded-xl border text-sm ${
-                            fieldErrors.board_x_name ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                          className={`w-full px-3 py-2 rounded-xl glass-input text-sm ${
+                            fieldErrors.board_x_name ? '!border-rose-400 !bg-rose-50/50' : ''
                           }`}
                         />
                         {fieldErrors.board_x_name && (
@@ -750,8 +754,8 @@ export function ApplicationFormPage() {
                             field.handleChange(Number(e.target.value));
                             clearFieldError('board_x_pct');
                           }}
-                          className={`w-full px-3 py-2 rounded-xl border text-sm font-mono ${
-                            fieldErrors.board_x_pct ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                          className={`w-full px-3 py-2 rounded-xl glass-input text-sm font-mono ${
+                            fieldErrors.board_x_pct ? '!border-rose-400 !bg-rose-50/50' : ''
                           }`}
                         />
                         {fieldErrors.board_x_pct && (
@@ -771,8 +775,8 @@ export function ApplicationFormPage() {
                             clearFieldError('board_xii_name');
                           }}
                           placeholder="CBSE / CHSE / ISC"
-                          className={`w-full px-3 py-2 rounded-xl border text-sm ${
-                            fieldErrors.board_xii_name ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                          className={`w-full px-3 py-2 rounded-xl glass-input text-sm ${
+                            fieldErrors.board_xii_name ? '!border-rose-400 !bg-rose-50/50' : ''
                           }`}
                         />
                         {fieldErrors.board_xii_name && (
@@ -792,8 +796,8 @@ export function ApplicationFormPage() {
                             clearFieldError('stream');
                           }}
                           placeholder="PCM / PCB / Commerce"
-                          className={`w-full px-3 py-2 rounded-xl border text-sm ${
-                            fieldErrors.stream ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                          className={`w-full px-3 py-2 rounded-xl glass-input text-sm ${
+                            fieldErrors.stream ? '!border-rose-400 !bg-rose-50/50' : ''
                           }`}
                         />
                         {fieldErrors.stream && (
@@ -816,8 +820,8 @@ export function ApplicationFormPage() {
                             field.handleChange(Number(e.target.value));
                             clearFieldError('board_xii_pct');
                           }}
-                          className={`w-full px-3 py-2 rounded-xl border text-sm font-mono ${
-                            fieldErrors.board_xii_pct ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                          className={`w-full px-3 py-2 rounded-xl glass-input text-sm font-mono ${
+                            fieldErrors.board_xii_pct ? '!border-rose-400 !bg-rose-50/50' : ''
                           }`}
                         />
                         {fieldErrors.board_xii_pct && (
@@ -840,8 +844,8 @@ export function ApplicationFormPage() {
                             field.handleChange(Number(e.target.value));
                             clearFieldError('board_xii_core_pct');
                           }}
-                          className={`w-full px-3 py-2 rounded-xl border text-sm font-mono ${
-                            fieldErrors.board_xii_core_pct ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                          className={`w-full px-3 py-2 rounded-xl glass-input text-sm font-mono ${
+                            fieldErrors.board_xii_core_pct ? '!border-rose-400 !bg-rose-50/50' : ''
                           }`}
                         />
                         {fieldErrors.board_xii_core_pct && (
@@ -863,8 +867,8 @@ export function ApplicationFormPage() {
                             clearFieldError('entrance_exam');
                           }}
                           placeholder="JEE Main 2027 / OJEE / CAT"
-                          className={`w-full px-3 py-2 rounded-xl border text-sm ${
-                            fieldErrors.entrance_exam ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                          className={`w-full px-3 py-2 rounded-xl glass-input text-sm ${
+                            fieldErrors.entrance_exam ? '!border-rose-400 !bg-rose-50/50' : ''
                           }`}
                         />
                         {fieldErrors.entrance_exam && (
@@ -887,8 +891,8 @@ export function ApplicationFormPage() {
                             field.handleChange(Number(e.target.value));
                             clearFieldError('entrance_pct');
                           }}
-                          className={`w-full px-3 py-2 rounded-xl border text-sm font-mono ${
-                            fieldErrors.entrance_pct ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                          className={`w-full px-3 py-2 rounded-xl glass-input text-sm font-mono ${
+                            fieldErrors.entrance_pct ? '!border-rose-400 !bg-rose-50/50' : ''
                           }`}
                         />
                         {fieldErrors.entrance_pct && (
@@ -909,8 +913,8 @@ export function ApplicationFormPage() {
                             field.handleChange(e.target.value);
                             clearFieldError('entrance_roll_no');
                           }}
-                          className={`w-full px-3 py-2 rounded-xl border text-sm font-mono ${
-                            fieldErrors.entrance_roll_no ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                          className={`w-full px-3 py-2 rounded-xl glass-input text-sm font-mono ${
+                            fieldErrors.entrance_roll_no ? '!border-rose-400 !bg-rose-50/50' : ''
                           }`}
                         />
                         {fieldErrors.entrance_roll_no && (
@@ -935,8 +939,8 @@ export function ApplicationFormPage() {
                             clearFieldError('all_india_rank');
                           }}
                           placeholder="Optional"
-                          className={`w-full px-3 py-2 rounded-xl border text-sm font-mono ${
-                            fieldErrors.all_india_rank ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                          className={`w-full px-3 py-2 rounded-xl glass-input text-sm font-mono ${
+                            fieldErrors.all_india_rank ? '!border-rose-400 !bg-rose-50/50' : ''
                           }`}
                         />
                         {fieldErrors.all_india_rank && (
@@ -968,7 +972,7 @@ export function ApplicationFormPage() {
                             field.handleChange(e.target.value ? Number(e.target.value) : (null as never));
                             clearFieldError('pref1_prog_id', 'prefs');
                           }}
-                          className="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs font-semibold bg-white"
+                          className="w-full px-2.5 py-2 rounded-xl glass-input text-xs font-semibold"
                         >
                           {idx > 0 && <option value="">None</option>}
                           {programs.map((p) => (
@@ -1017,7 +1021,7 @@ export function ApplicationFormPage() {
                           ? 'bg-amber-50 border-amber-300'
                           : uploaded?.verify_status === 'VERIFIED'
                           ? 'bg-emerald-50/60 border-emerald-200'
-                          : 'bg-slate-50 border-slate-200'
+                          : 'interactive-tile border-transparent'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
@@ -1049,7 +1053,7 @@ export function ApplicationFormPage() {
                       )}
 
                       {canReupload && !isDocsLocked && (
-                        <label className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 cursor-pointer text-xs font-semibold text-slate-700">
+                        <label className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl glass-pill cursor-pointer text-xs font-semibold text-slate-700 hover:text-blue-700">
                           <Upload className="w-3.5 h-3.5" />
                           {uploadingType === dt ? 'Checking Binary...' : uploaded ? 'Replace File' : 'Upload File'}
                           <input
@@ -1058,6 +1062,7 @@ export function ApplicationFormPage() {
                             className="hidden"
                             onChange={(e) => {
                               const f = e.target.files?.[0];
+                              e.target.value = '';
                               if (f) handleFileUpload(dt, f);
                             }}
                           />

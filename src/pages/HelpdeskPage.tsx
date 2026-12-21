@@ -276,7 +276,7 @@ export function HelpdeskPage() {
                 return (
                   <div
                     key={t.ticket_id}
-                    className="rounded-xl p-4 bg-white/75 border border-white/95 shadow-sm space-y-2.5"
+                    className="interactive-tile p-4 space-y-2.5"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-1.5">
