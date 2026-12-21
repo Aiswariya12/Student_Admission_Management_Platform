@@ -10,6 +10,7 @@ import com.eduadmit.platform.service.EmailNotificationService;
 import com.eduadmit.platform.service.MeritEngineService;
 import com.eduadmit.platform.service.OfferPdfService;
 import com.eduadmit.platform.service.PaymentWebhookService;
+import com.eduadmit.platform.service.ReportAndVerificationService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
@@ -47,6 +48,7 @@ public class ApplicantAndDocumentController {
     private final CompletenessService completenessService;
     private final OfferPdfService offerPdfService;
     private final EmailNotificationService emailNotificationService;
+    private final ReportAndVerificationService reportAndVerificationService;
     private final UserRepository userRepo;
     private final ObjectMapper objectMapper;
     private final Path uploadsDir;
@@ -66,6 +68,7 @@ public class ApplicantAndDocumentController {
         CompletenessService completenessService,
         OfferPdfService offerPdfService,
         EmailNotificationService emailNotificationService,
+        ReportAndVerificationService reportAndVerificationService,
         UserRepository userRepo,
         ObjectMapper objectMapper,
         @Value("${eduadmit.uploads.dir:data/uploads}") String uploadsDirStr
@@ -84,6 +87,7 @@ public class ApplicantAndDocumentController {
         this.completenessService = completenessService;
         this.offerPdfService = offerPdfService;
         this.emailNotificationService = emailNotificationService;
+        this.reportAndVerificationService = reportAndVerificationService;
         this.userRepo = userRepo;
         this.objectMapper = objectMapper;
         this.uploadsDir = Path.of(uploadsDirStr).toAbsolutePath().normalize();
@@ -158,7 +162,8 @@ public class ApplicantAndDocumentController {
             .filter(p -> p.getStatus() == Enums.PayStatusEnum.VERIFIED)
             .findFirst().orElse(null);
 
-        byte[] pdfBytes = offerPdfService.generateAdmissionLetterPdf(profile, app, activeAlloc, paidPayment);
+        String vCode = reportAndVerificationService.computeVerificationCode(app.getApplicationNo());
+        byte[] pdfBytes = offerPdfService.generateAdmissionLetterPdf(profile, app, activeAlloc, paidPayment, vCode);
         return ResponseEntity.ok()
             .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_PDF_VALUE)
             .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"EduAdmit_Admission_Letter_" + app.getApplicationNo() + ".pdf\"")
@@ -687,6 +692,7 @@ public class ApplicantAndDocumentController {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("app_id", a.getAppId());
         m.put("application_no", a.getApplicationNo());
+        m.put("verification_code", reportAndVerificationService.computeVerificationCode(a.getApplicationNo()));
         m.put("status", a.getStatus().name());
         m.put("composite_score", a.getCompositeScore());
         m.put("merit_rank", a.getMeritRank());

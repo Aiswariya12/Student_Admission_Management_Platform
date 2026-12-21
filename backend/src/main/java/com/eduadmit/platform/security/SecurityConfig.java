@@ -52,6 +52,7 @@ public class SecurityConfig {
                     "/api/v1/auth/verify-otp",
                     "/api/v1/programs/eligibility",
                     "/api/v1/schedule",
+                    "/api/v1/verify-letter",
                     "/api/v1/assistant/ask",
                     "/api/v1/webhooks/razorpay",
                     "/api/v1/documents/raw/**",

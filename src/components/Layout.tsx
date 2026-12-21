@@ -19,6 +19,10 @@ import {
   GraduationCap,
   ClipboardCheck,
   CalendarClock,
+  LifeBuoy,
+  FileSpreadsheet,
+  Search,
+  QrCode,
 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { clearAuthSession, getStoredUser } from '../lib/api.ts';
@@ -43,6 +47,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         { to: '/', label: 'Admission Portal', icon: Compass },
         { to: '/eligibility', label: 'Eligibility & Seat Matrix', icon: GraduationCap },
         { to: '/schedule', label: 'Admission Schedule', icon: CalendarClock },
+        { to: '/verify-letter', label: 'Verify Letter QR', icon: QrCode },
         { to: '/login', label: 'Sign In / Register', icon: LogIn },
       ];
     }
@@ -56,11 +61,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           { to: '/applicant/apply', label: '4-Step Application', icon: FileText },
           { to: '/applicant/completeness', label: 'Completeness Check', icon: ClipboardCheck },
           { to: '/applicant/payments', label: 'Fee & Offer Letter', icon: CreditCard },
+          { to: '/helpdesk', label: 'Helpdesk & Support', icon: LifeBuoy },
+          { to: '/verify-letter', label: 'Verify Letter QR', icon: QrCode },
           { to: '/', label: 'Public Portal', icon: GraduationCap },
         ];
       case 'DOC_VERIFIER':
         return [
           { to: '/verifier/workbench', label: 'Verification Workbench', icon: FileCheck2 },
+          { to: '/officer/search', label: 'Applicant Search', icon: Search },
+          { to: '/helpdesk', label: 'Support Tickets', icon: LifeBuoy },
           { to: '/schedule', label: 'Admission Schedule', icon: CalendarClock },
           { to: '/eligibility', label: 'Seat Matrix', icon: Compass },
         ];
@@ -68,17 +77,25 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         return [
           { to: '/officer/analytics', label: 'Executive Dashboard', icon: BarChart3 },
           { to: '/officer/merit', label: 'Merit & Seat Engine', icon: Award },
+          { to: '/officer/search', label: 'Applicant Search', icon: Search },
+          { to: '/officer/reports', label: 'Reports & Export', icon: FileSpreadsheet },
+          { to: '/helpdesk', label: 'Helpdesk Desk', icon: LifeBuoy },
           { to: '/schedule', label: 'Schedule & Notices', icon: CalendarClock },
           { to: '/verifier/workbench', label: 'Doc Queue View', icon: FileCheck2 },
+          { to: '/verify-letter', label: 'Verify Letter QR', icon: QrCode },
           { to: '/admin/audit', label: 'Audit Logs', icon: ScrollText },
         ];
       case 'SUPER_ADMIN':
         return [
           { to: '/officer/analytics', label: 'Dashboard', icon: LayoutDashboard },
           { to: '/officer/merit', label: 'Admissions & Merit', icon: Award },
+          { to: '/officer/search', label: 'Applicant Search', icon: Search },
+          { to: '/officer/reports', label: 'Reports & Export', icon: FileSpreadsheet },
+          { to: '/helpdesk', label: 'Helpdesk Desk', icon: LifeBuoy },
           { to: '/admin/cycles', label: 'Quota & Cycle Setup', icon: Settings },
           { to: '/schedule', label: 'Schedule & Notices', icon: CalendarClock },
           { to: '/verifier/workbench', label: 'Document Queue', icon: FileCheck2 },
+          { to: '/verify-letter', label: 'Verify Letter QR', icon: QrCode },
           { to: '/admin/audit', label: 'Security & Audit', icon: ShieldCheck },
           { to: '/eligibility', label: 'Eligibility Matrix', icon: Compass },
         ];

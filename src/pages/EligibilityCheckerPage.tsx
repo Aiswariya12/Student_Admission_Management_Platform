@@ -22,6 +22,8 @@ export function EligibilityCheckerPage() {
   const [xiiPct, setXiiPct] = useState<string>('');
   const [entrancePct, setEntrancePct] = useState<string>('');
   const [category, setCategory] = useState<CategoryType>('UNRESERVED');
+  const [qualification, setQualification] = useState<'HSC_10_2' | 'BACHELOR_CS_IT' | 'BACHELOR_ANY'>('HSC_10_2');
+  const [subjects, setSubjects] = useState<'PCM' | 'MATHS_CS' | 'ANY'>('PCM');
   const [levelFilter, setLevelFilter] = useState<'ALL' | 'UG' | 'PG'>('ALL');
 
   const hasXii = xiiPct.trim() !== '';
@@ -35,9 +37,9 @@ export function EligibilityCheckerPage() {
   const validEnt = parsedEnt !== null && !entranceError ? parsedEnt : null;
 
   const { data, isLoading } = useQuery({
-    queryKey: ['eligibility-matrix', validXii, validEnt, category],
+    queryKey: ['eligibility-matrix', validXii, validEnt, category, qualification, subjects],
     queryFn: () => {
-      const params = new URLSearchParams({ category });
+      const params = new URLSearchParams({ category, qualification, subjects });
       if (validXii !== null) params.set('xiiPct', String(validXii));
       if (validEnt !== null) params.set('entrancePct', String(validEnt));
       return apiFetch<EligibilityMatrixResponseModel>(`/api/v1/programs/eligibility?${params.toString()}`);
@@ -121,23 +123,33 @@ export function EligibilityCheckerPage() {
         cell: (info) => <span className="font-mono text-[11px] text-slate-600 whitespace-nowrap">{info.getValue()}%</span>,
       }),
       columnHelper.accessor('eligible', {
-        header: 'Status',
+        header: 'Status & Eligibility Reasons',
         cell: (info) =>
           validXii === null ? (
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">
-              Enter %
-            </span>
+            <div className="min-w-[140px]">
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">
+                Enter %
+              </span>
+              <div className="text-[10px] text-slate-500 mt-0.5">
+                {info.row.original.min_qualification ?? '10+2'} • {info.row.original.subject_requirement ?? 'PCM / Any'}
+              </div>
+            </div>
           ) : (
-            <div title={info.row.original.eligibilityReason ?? ''}>
+            <div className="min-w-[165px] space-y-1" title={info.row.original.eligibilityReason ?? ''}>
               {info.getValue() ? (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
                   <CheckCircle2 className="w-3 h-3" /> Eligible
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 whitespace-nowrap">
-                  <XCircle className="w-3 h-3" /> Below Cutoff
+                  <XCircle className="w-3 h-3" /> Not Eligible
                 </span>
               )}
+              {(info.row.original.eligibility_reasons ?? []).map((reason, idx) => (
+                <div key={idx} className="text-[10px] text-slate-600 leading-tight">
+                  • {reason}
+                </div>
+              ))}
             </div>
           ),
       }),
@@ -253,6 +265,39 @@ export function EligibilityCheckerPage() {
                   </option>
                 ))}
               </select>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  Minimum Qualification
+                </label>
+                <select
+                  value={qualification}
+                  onChange={(e) =>
+                    setQualification(e.target.value as 'HSC_10_2' | 'BACHELOR_CS_IT' | 'BACHELOR_ANY')
+                  }
+                  className="w-full px-3 py-1.5 rounded-xl glass-input text-xs font-medium"
+                >
+                  <option value="HSC_10_2">10+2 / Class XII (HSC)</option>
+                  <option value="BACHELOR_CS_IT">Bachelor&apos;s Degree (BCA / B.Sc CS / B.Tech)</option>
+                  <option value="BACHELOR_ANY">Bachelor&apos;s Degree (Any Stream)</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  Subjects Studied
+                </label>
+                <select
+                  value={subjects}
+                  onChange={(e) => setSubjects(e.target.value as 'PCM' | 'MATHS_CS' | 'ANY')}
+                  className="w-full px-3 py-1.5 rounded-xl glass-input text-xs font-medium"
+                >
+                  <option value="PCM">Physics, Chemistry &amp; Mathematics (PCM)</option>
+                  <option value="MATHS_CS">Mathematics / Computer Science</option>
+                  <option value="ANY">Commerce / Arts / Non-Math Stream</option>
+                </select>
+              </div>
             </div>
 
             <motion.div

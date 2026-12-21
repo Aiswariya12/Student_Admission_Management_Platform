@@ -269,14 +269,10 @@ export function PaymentAndOfferPage() {
     }
   };
 
-  const qrPayload = JSON.stringify({
-    platform: 'EduAdmit',
-    appNo: app?.application_no,
-    name: profile?.full_name,
-    program: activeAlloc?.program_code,
-    receiptNo: verifiedPayment?.receipt_no,
-    status: app?.status,
-  });
+  const verificationCode = app?.verification_code ?? app?.application_no ?? '';
+  const qrPayload = verificationCode
+    ? `${window.location.origin}/verify-letter?code=${encodeURIComponent(verificationCode)}`
+    : '';
 
   return (
     <motion.div
@@ -531,6 +527,14 @@ export function PaymentAndOfferPage() {
                 <div className="mt-1 px-2 py-0.5 rounded bg-white/15 text-white text-[10px] font-semibold">
                   {activeAlloc.program_code}
                 </div>
+                {verificationCode && (
+                  <a
+                    href={`/verify-letter?code=${encodeURIComponent(verificationCode)}`}
+                    className="mt-2 text-[10px] font-semibold underline text-sky-200 hover:text-white"
+                  >
+                    Verify QR Authenticity →
+                  </a>
+                )}
               </div>
             </div>
           </div>
