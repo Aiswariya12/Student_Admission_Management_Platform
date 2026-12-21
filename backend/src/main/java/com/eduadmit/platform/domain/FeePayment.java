@@ -12,12 +12,19 @@ public class FeePayment {
     private Long payId;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "alloc_id", nullable = false)
+    @JoinColumn(name = "alloc_id")
     private SeatAllocation allocation;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "app_id", nullable = false)
     private Application application;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "fee_type", length = 24)
+    private Enums.FeeTypeEnum feeType = Enums.FeeTypeEnum.ADMISSION_FEE;
+
+    @Column(name = "payment_method", length = 40)
+    private String paymentMethod = "Razorpay UPI / Card";
 
     @Column(name = "gateway_order_id", nullable = false, unique = true, length = 100)
     private String gatewayOrderId;
@@ -47,6 +54,10 @@ public class FeePayment {
     public void setAllocation(SeatAllocation allocation) { this.allocation = allocation; }
     public Application getApplication() { return application; }
     public void setApplication(Application application) { this.application = application; }
+    public Enums.FeeTypeEnum getFeeType() { return feeType != null ? feeType : Enums.FeeTypeEnum.ADMISSION_FEE; }
+    public void setFeeType(Enums.FeeTypeEnum feeType) { this.feeType = feeType; }
+    public String getPaymentMethod() { return paymentMethod; }
+    public void setPaymentMethod(String paymentMethod) { this.paymentMethod = paymentMethod; }
     public String getGatewayOrderId() { return gatewayOrderId; }
     public void setGatewayOrderId(String gatewayOrderId) { this.gatewayOrderId = gatewayOrderId; }
     public String getGatewayPaymentId() { return gatewayPaymentId; }

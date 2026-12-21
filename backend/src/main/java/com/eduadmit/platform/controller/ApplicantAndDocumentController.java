@@ -478,6 +478,129 @@ public class ApplicantAndDocumentController {
         return ResponseEntity.ok().header(HttpHeaders.CONTENT_TYPE, "image/svg+xml").body(svg);
     }
 
+    @PostMapping("/payments/application-fee/order")
+    @PreAuthorize("hasRole('APPLICANT')")
+    @Transactional
+    public ResponseEntity<?> createApplicationFeeOrder(
+        @AuthenticationPrincipal AuthPrincipal principal,
+        HttpServletRequest req
+    ) {
+        AcademicCycle cycle = cycleRepo.findFirstByActiveTrue().orElse(null);
+        ApplicantProfile profile = profileRepo.findByUser_UserId(principal.userId()).orElse(null);
+        if (cycle == null || profile == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Applicant profile or active cycle not found."));
+        }
+        Application app = appRepo.findByApplicant_ProfileIdAndCycle_CycleId(profile.getProfileId(), cycle.getCycleId()).orElse(null);
+        if (app == null) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Please save or submit Step 1 of your application before paying the application fee."));
+        }
+
+        List<FeePayment> existingAppPayments = paymentRepo.findByApplication_AppIdOrderByPayIdDesc(app.getAppId()).stream()
+            .filter(fp -> fp.getFeeType() == Enums.FeeTypeEnum.APPLICATION_FEE)
+            .toList();
+        Optional<FeePayment> paidOpt = existingAppPayments.stream()
+            .filter(fp -> fp.getStatus() == Enums.PayStatusEnum.VERIFIED)
+            .findFirst();
+        if (paidOpt.isPresent()) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+                "error", "Application fee already paid (Receipt " + paidOpt.get().getReceiptNo() + ")."
+            ));
+        }
+        Optional<FeePayment> createdOpt = existingAppPayments.stream()
+            .filter(fp -> fp.getStatus() == Enums.PayStatusEnum.CREATED)
+            .findFirst();
+        if (createdOpt.isPresent()) {
+            FeePayment existingOrder = createdOpt.get();
+            return ResponseEntity.ok(Map.of(
+                "message", "Resuming pending Application Fee order.",
+                "order", mapPayment(existingOrder)
+            ));
+        }
+
+        int appFeeAmount = (profile.getCategory() == Enums.CategoryEnum.SC || profile.getCategory() == Enums.CategoryEnum.ST)
+            ? 500
+            : 1000;
+        FeePayment fp = new FeePayment();
+        fp.setApplication(app);
+        fp.setAllocation(null);
+        fp.setFeeType(Enums.FeeTypeEnum.APPLICATION_FEE);
+        fp.setPaymentMethod("Razorpay UPI / Card");
+        fp.setGatewayOrderId("order_app_" + UUID.randomUUID().toString().substring(0, 12));
+        fp.setAmount(appFeeAmount);
+        fp.setStatus(Enums.PayStatusEnum.CREATED);
+        fp = paymentRepo.save(fp);
+
+        auditService.log(principal.userId(), principal.email(), "APPLICANT", "fee_payments",
+            fp.getGatewayOrderId(), "APPLICATION_FEE_ORDER_CREATED",
+            "Created application fee order INR " + appFeeAmount + " for " + app.getApplicationNo(),
+            201, SecurityUtils.getClientIp(req));
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
+            "message", "Application fee payment order created. Complete Razorpay checkout.",
+            "order", mapPayment(fp)
+        ));
+    }
+
+    @GetMapping("/payments/history")
+    @PreAuthorize("hasRole('APPLICANT')")
+    @Transactional(readOnly = true)
+    public ResponseEntity<?> getApplicantPaymentHistory(@AuthenticationPrincipal AuthPrincipal principal) {
+        AcademicCycle cycle = cycleRepo.findFirstByActiveTrue().orElse(null);
+        ApplicantProfile profile = profileRepo.findByUser_UserId(principal.userId()).orElse(null);
+        int expectedAppFee = (profile != null && (profile.getCategory() == Enums.CategoryEnum.SC || profile.getCategory() == Enums.CategoryEnum.ST))
+            ? 500
+            : 1000;
+        if (cycle == null || profile == null) {
+            return ResponseEntity.ok(Map.of(
+                "transactions", List.of(),
+                "application_fee_amount", expectedAppFee,
+                "application_fee_paid", false,
+                "admission_fee_paid", false,
+                "total_paid", 0
+            ));
+        }
+        Application app = appRepo.findByApplicant_ProfileIdAndCycle_CycleId(profile.getProfileId(), cycle.getCycleId()).orElse(null);
+        List<FeePayment> rows = app != null ? paymentRepo.findByApplication_AppIdOrderByPayIdDesc(app.getAppId()) : List.of();
+        List<Map<String, Object>> transactions = rows.stream().map(this::mapPayment).toList();
+        boolean appFeePaid = rows.stream().anyMatch(r -> r.getFeeType() == Enums.FeeTypeEnum.APPLICATION_FEE && r.getStatus() == Enums.PayStatusEnum.VERIFIED);
+        boolean admissionFeePaid = rows.stream().anyMatch(r -> r.getFeeType() == Enums.FeeTypeEnum.ADMISSION_FEE && r.getStatus() == Enums.PayStatusEnum.VERIFIED);
+        int totalPaid = rows.stream().filter(r -> r.getStatus() == Enums.PayStatusEnum.VERIFIED).mapToInt(FeePayment::getAmount).sum();
+
+        return ResponseEntity.ok(Map.of(
+            "transactions", transactions,
+            "application_fee_amount", expectedAppFee,
+            "application_fee_paid", appFeePaid,
+            "admission_fee_paid", admissionFeePaid,
+            "total_paid", totalPaid
+        ));
+    }
+
+    @GetMapping("/payments/{payId}/receipt-pdf")
+    @PreAuthorize("hasAnyRole('APPLICANT','ADMISSION_OFFICER','SUPER_ADMIN')")
+    @Transactional(readOnly = true)
+    public ResponseEntity<?> downloadPaymentReceiptPdf(
+        @AuthenticationPrincipal AuthPrincipal principal,
+        @PathVariable Long payId
+    ) {
+        FeePayment fp = paymentRepo.findById(payId).orElse(null);
+        if (fp == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Payment record not found."));
+        }
+        if (principal.role() == Enums.RoleEnum.APPLICANT
+            && !Objects.equals(fp.getApplication().getApplicant().getUser().getUserId(), principal.userId())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", "Forbidden: payment receipt belongs to another applicant."));
+        }
+        if (fp.getStatus() != Enums.PayStatusEnum.VERIFIED) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Automatic receipt is available only after payment verification."));
+        }
+        byte[] pdfBytes = offerPdfService.generatePaymentReceiptPdf(fp);
+        String fname = (fp.getReceiptNo() != null ? fp.getReceiptNo() : "Receipt_" + payId) + ".pdf";
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_PDF_VALUE)
+            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + fname + "\"")
+            .body(new ByteArrayResource(pdfBytes));
+    }
+
     @PostMapping("/allocations/{id}/confirm")
     @PreAuthorize("hasRole('APPLICANT')")
     public ResponseEntity<?> confirmSeat(
@@ -496,6 +619,7 @@ public class ApplicantAndDocumentController {
 
     @PostMapping("/payments/simulate-checkout")
     @PreAuthorize("hasRole('APPLICANT')")
+    @Transactional
     public ResponseEntity<?> simulateCheckout(
         @AuthenticationPrincipal AuthPrincipal principal,
         @RequestBody Map<String, Object> body,
@@ -615,12 +739,16 @@ public class ApplicantAndDocumentController {
     private Map<String, Object> mapPayment(FeePayment fp) {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("pay_id", fp.getPayId());
-        m.put("alloc_id", fp.getAllocation().getAllocId());
+        m.put("alloc_id", fp.getAllocation() != null ? fp.getAllocation().getAllocId() : null);
+        m.put("fee_type", fp.getFeeType().name());
+        m.put("payment_method", fp.getPaymentMethod());
         m.put("gateway_order_id", fp.getGatewayOrderId());
         m.put("gateway_payment_id", fp.getGatewayPaymentId());
         m.put("amount", fp.getAmount());
         m.put("status", fp.getStatus().name());
         m.put("receipt_no", fp.getReceiptNo());
+        m.put("paid_at", fp.getPaidAt() != null ? fp.getPaidAt().toString() : null);
+        m.put("created_at", fp.getCreatedAt().toString());
         return m;
     }
 

@@ -106,12 +106,24 @@ export interface SeatAllocationModel {
 
 export interface FeePaymentModel {
   pay_id: number;
-  alloc_id: number;
+  alloc_id: number | null;
+  fee_type?: 'APPLICATION_FEE' | 'ADMISSION_FEE';
+  payment_method?: string | null;
   gateway_order_id: string;
   gateway_payment_id: string | null;
   amount: number;
   status: string;
   receipt_no: string | null;
+  paid_at?: string | null;
+  created_at?: string;
+}
+
+export interface PaymentHistoryResponseModel {
+  transactions: FeePaymentModel[];
+  application_fee_amount: number;
+  application_fee_paid: boolean;
+  admission_fee_paid: boolean;
+  total_paid: number;
 }
 
 export interface NotificationModel {

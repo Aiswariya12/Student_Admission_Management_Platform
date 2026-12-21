@@ -702,6 +702,49 @@ class EduAdmitPlatformTests {
             .andExpect(jsonPath("$.allocated_seats").value(12));
     }
 
+    @Test @Order(32)
+    void tc32_applicationFeeTransactionHistoryAndReceiptPdf() throws Exception {
+        MvcResult orderRes = mockMvc.perform(post("/api/v1/payments/application-fee/order")
+                .header("Authorization", "Bearer " + newApplicantToken))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.order.fee_type").value("APPLICATION_FEE"))
+            .andExpect(jsonPath("$.order.amount").value(1000))
+            .andReturn();
+        JsonNode orderJson = objectMapper.readTree(orderRes.getResponse().getContentAsString()).get("order");
+        String orderId = orderJson.get("gateway_order_id").asText();
+        long payId = orderJson.get("pay_id").asLong();
+
+        mockMvc.perform(post("/api/v1/payments/simulate-checkout")
+                .header("Authorization", "Bearer " + newApplicantToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of("gateway_order_id", orderId))))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.verified").value(true))
+            .andExpect(jsonPath("$.fee_type").value("APPLICATION_FEE"))
+            .andExpect(jsonPath("$.receipt_no").value(org.hamcrest.Matchers.startsWith("EDU-APP-RCPT-2027-")));
+
+        mockMvc.perform(get("/api/v1/payments/history")
+                .header("Authorization", "Bearer " + newApplicantToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.application_fee_paid").value(true))
+            .andExpect(jsonPath("$.admission_fee_paid").value(true))
+            .andExpect(jsonPath("$.transactions.length()").value(org.hamcrest.Matchers.greaterThanOrEqualTo(2)));
+
+        mockMvc.perform(get("/api/v1/officer/payments")
+                .header("Authorization", "Bearer " + officerToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.transactions").isArray());
+
+        MvcResult receiptRes = mockMvc.perform(get("/api/v1/payments/" + payId + "/receipt-pdf")
+                .header("Authorization", "Bearer " + newApplicantToken))
+            .andExpect(status().isOk())
+            .andExpect(header().string("Content-Type", "application/pdf"))
+            .andReturn();
+        byte[] pdfBytes = receiptRes.getResponse().getContentAsByteArray();
+        assertTrue(pdfBytes.length > 500);
+        assertEquals("%PDF-1.4", new String(pdfBytes, 0, 8));
+    }
+
     private JsonNode findAppInQueue(JsonNode queue, long appId) {
         for (JsonNode n : queue) {
             if (n.get("app_id").asLong() == appId) return n;
