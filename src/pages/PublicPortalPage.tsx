@@ -53,8 +53,8 @@ export function PublicPortalPage() {
       exit="exit"
       className="space-y-6"
     >
-      {/* Hero Crystal Glass Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#F4F9FF]/95 via-[#E4F0FF]/90 to-[#C8E0FF]/90 backdrop-blur-2xl text-slate-900 p-5 sm:p-8 lg:p-10 shadow-[0_18px_48px_-14px_rgba(37,99,235,0.22)] border border-white/95">
+      {/* Hero Fluid Pearl-Metallic Banner */}
+      <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-white/85 via-[#EDF3FB]/80 to-[#D7E4F5]/75 backdrop-blur-2xl text-slate-900 p-5 sm:p-8 lg:p-10 shadow-[0_22px_50px_-24px_rgba(15,23,42,0.18)]">
         <div className="pointer-events-none absolute -top-24 right-10 w-80 h-80 rounded-full bg-sky-400/25 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-24 -left-10 w-72 h-72 rounded-full bg-indigo-400/20 blur-3xl" />
 
@@ -123,9 +123,9 @@ export function PublicPortalPage() {
                 animate="animate"
                 className="grid grid-cols-2 gap-3"
               >
-                <motion.div variants={staggerItem} className="glass-pill rounded-xl p-3 border-blue-200/70">
+                <motion.div variants={staggerItem} className="interactive-tile p-3.5">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-600 to-sky-500 text-white flex items-center justify-center shadow-sm">
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-600 to-sky-500 text-white flex items-center justify-center shadow-sm glass-sphere">
                       <Users className="w-4 h-4" />
                     </div>
                     <span className="text-2xl font-extrabold font-mono text-slate-900">
@@ -135,9 +135,9 @@ export function PublicPortalPage() {
                   <div className="text-[11px] font-semibold text-slate-600 mt-2">Active Programs</div>
                 </motion.div>
 
-                <motion.div variants={staggerItem} className="glass-pill rounded-xl p-3 border-emerald-200/70">
+                <motion.div variants={staggerItem} className="interactive-tile p-3.5">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-500 text-white flex items-center justify-center shadow-sm">
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-500 to-teal-500 text-white flex items-center justify-center shadow-sm glass-sphere">
                       <Armchair className="w-4 h-4" />
                     </div>
                     <span className="text-2xl font-extrabold font-mono text-emerald-700">
@@ -147,9 +147,9 @@ export function PublicPortalPage() {
                   <div className="text-[11px] font-semibold text-slate-600 mt-2">Sanctioned Seats</div>
                 </motion.div>
 
-                <motion.div variants={staggerItem} className="glass-pill rounded-xl p-3 border-violet-200/70">
+                <motion.div variants={staggerItem} className="interactive-tile p-3.5">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500 to-indigo-600 text-white flex items-center justify-center shadow-sm">
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-violet-500 to-indigo-600 text-white flex items-center justify-center shadow-sm glass-sphere">
                       <FileText className="w-4 h-4" />
                     </div>
                     <span className="text-2xl font-extrabold font-mono text-violet-700">
@@ -159,9 +159,9 @@ export function PublicPortalPage() {
                   <div className="text-[11px] font-semibold text-slate-600 mt-2">Active Applications</div>
                 </motion.div>
 
-                <motion.div variants={staggerItem} className="glass-pill rounded-xl p-3 border-amber-200/70">
+                <motion.div variants={staggerItem} className="interactive-tile p-3.5">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500 to-orange-500 text-white flex items-center justify-center shadow-sm">
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-amber-500 to-orange-500 text-white flex items-center justify-center shadow-sm glass-sphere">
                       <Lock className="w-4 h-4" />
                     </div>
                     <span className="text-xl sm:text-2xl font-extrabold font-mono text-amber-700">72 hrs</span>
@@ -191,7 +191,7 @@ export function PublicPortalPage() {
             key={item.step}
             variants={staggerItem}
             whileHover={{ y: -2 }}
-            className="flex items-center justify-between gap-2 p-2.5 rounded-xl glass-pill"
+            className="flex items-center justify-between gap-2 p-3 interactive-tile cursor-default"
           >
             <div className="flex items-center gap-3 min-w-0">
               <span

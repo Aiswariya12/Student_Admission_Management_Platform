@@ -189,7 +189,7 @@ export function WaitlistPage() {
             {data.seat_summary.map((s) => (
               <div
                 key={s.program_id}
-                className="rounded-xl p-3 bg-white/75 border border-white/95 shadow-sm flex items-center justify-between gap-2"
+                className="interactive-tile p-3.5 flex items-center justify-between gap-2"
               >
                 <div className="min-w-0">
                   <div className="text-xs font-extrabold text-slate-900">{s.program_code}</div>

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
+import { useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Lock, Mail, UserCheck, CheckCircle2, KeyRound, Eye, EyeOff } from 'lucide-react';
 import { toast } from 'react-toastify';
@@ -18,6 +19,7 @@ import { AlertBanner } from '../common/components/UiPrimitives.tsx';
 
 export function LoginPage({ initialMode = 'login' }: { initialMode?: 'login' | 'register' }) {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [mode, setMode] = useState<'login' | 'register' | 'otp'>(initialMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -40,6 +42,16 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: 'login' | '
       setPassword('');
     }
   }, [initialMode]);
+
+  const clearFieldErr = (key: string) => {
+    setFieldErrors((prev) => {
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+    if (error) setError(null);
+  };
 
   const routeAfterLogin = (user: AuthSessionUser) => {
     navigate({ to: getRoleHomePath(user.role) });
@@ -65,6 +77,7 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: 'login' | '
         method: 'POST',
         body: JSON.stringify({ email: email.trim(), password }),
       });
+      queryClient.clear();
       setAuthSession(res.token, res.user);
       toast.success(`Signed in as ${res.user.full_name} (${res.user.role.replace('_', ' ')})`);
       routeAfterLogin(res.user);
@@ -273,9 +286,12 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: 'login' | '
                     <input
                       type="email"
                       value={email}
-                      onChange={(e) => setEmail(e.target.value)}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        clearFieldErr('email');
+                      }}
                       className={`w-full pl-10 pr-4 py-2.5 rounded-xl glass-input text-sm ${
-                        fieldErrors.email ? 'border-rose-400 bg-rose-50/50' : ''
+                        fieldErrors.email ? '!border-rose-400 !bg-rose-50/50' : ''
                       }`}
                     />
                   </div>
@@ -293,9 +309,12 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: 'login' | '
                     <input
                       type={showPassword ? 'text' : 'password'}
                       value={password}
-                      onChange={(e) => setPassword(e.target.value)}
+                      onChange={(e) => {
+                        setPassword(e.target.value);
+                        clearFieldErr('password');
+                      }}
                       className={`w-full pl-10 pr-10 py-2.5 rounded-xl glass-input text-sm ${
-                        fieldErrors.password ? 'border-rose-400 bg-rose-50/50' : ''
+                        fieldErrors.password ? '!border-rose-400 !bg-rose-50/50' : ''
                       }`}
                     />
                     <button
@@ -338,10 +357,13 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: 'login' | '
                     <input
                       type="text"
                       value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
+                      onChange={(e) => {
+                        setFullName(e.target.value);
+                        clearFieldErr('fullName');
+                      }}
                       placeholder="e.g., Priya Nair"
-                      className={`w-full px-3.5 py-2.5 rounded-xl border text-sm ${
-                        fieldErrors.fullName ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                      className={`w-full px-3.5 py-2.5 rounded-xl glass-input text-sm ${
+                        fieldErrors.fullName ? '!border-rose-400 !bg-rose-50/50' : ''
                       }`}
                     />
                     {fieldErrors.fullName && (
@@ -353,9 +375,12 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: 'login' | '
                     <input
                       type="date"
                       value={dob}
-                      onChange={(e) => setDob(e.target.value)}
-                      className={`w-full px-3.5 py-2.5 rounded-xl border text-sm ${
-                        fieldErrors.dob ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                      onChange={(e) => {
+                        setDob(e.target.value);
+                        clearFieldErr('dob');
+                      }}
+                      className={`w-full px-3.5 py-2.5 rounded-xl glass-input text-sm ${
+                        fieldErrors.dob ? '!border-rose-400 !bg-rose-50/50' : ''
                       }`}
                     />
                     {fieldErrors.dob && (
@@ -369,10 +394,13 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: 'login' | '
                     <input
                       type="email"
                       value={email}
-                      onChange={(e) => setEmail(e.target.value)}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        clearFieldErr('email');
+                      }}
                       placeholder="student@example.edu"
-                      className={`w-full px-3.5 py-2.5 rounded-xl border text-sm ${
-                        fieldErrors.email ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                      className={`w-full px-3.5 py-2.5 rounded-xl glass-input text-sm ${
+                        fieldErrors.email ? '!border-rose-400 !bg-rose-50/50' : ''
                       }`}
                     />
                     {fieldErrors.email && (
@@ -386,7 +414,7 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: 'login' | '
                     <select
                       value={category}
                       onChange={(e) => setCategory(e.target.value as CategoryType)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"
+                      className="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm"
                     >
                       {Object.entries(CATEGORY_LABELS).map(([k, lbl]) => (
                         <option key={k} value={k}>
@@ -404,9 +432,12 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: 'login' | '
                     <input
                       type={showPassword ? 'text' : 'password'}
                       value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      className={`w-full px-3.5 pr-10 py-2.5 rounded-xl border text-sm ${
-                        fieldErrors.password ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                      onChange={(e) => {
+                        setPassword(e.target.value);
+                        clearFieldErr('password');
+                      }}
+                      className={`w-full px-3.5 pr-10 py-2.5 rounded-xl glass-input text-sm ${
+                        fieldErrors.password ? '!border-rose-400 !bg-rose-50/50' : ''
                       }`}
                     />
                     <button

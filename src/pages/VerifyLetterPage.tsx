@@ -118,7 +118,7 @@ export function VerifyLetterPage() {
 
       <form onSubmit={handleSubmit} className="glass-panel rounded-2xl p-4 sm:p-5 space-y-3">
         <label className="block text-xs font-bold text-slate-700">
-          Verification Code (`EDU-VRF-...`), QR Payload, or Application ID (`EDU-2027-...`)
+          Verification Code (EDU-VRF-...), QR Payload, or Application ID (EDU-2027-...)
         </label>
         <div className="flex flex-col sm:flex-row gap-2.5">
           <div className="relative flex-1">
@@ -199,23 +199,23 @@ export function VerifyLetterPage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
-            <div className="p-3 rounded-xl bg-white/75 border border-white">
+            <div className="interactive-tile p-3.5">
               <div className="text-[10px] font-bold text-slate-500 uppercase">Candidate Name</div>
               <div className="font-extrabold text-slate-900 mt-0.5">{result.candidate_name}</div>
             </div>
-            <div className="p-3 rounded-xl bg-white/75 border border-white">
+            <div className="interactive-tile p-3.5">
               <div className="text-[10px] font-bold text-slate-500 uppercase">Application No</div>
               <div className="font-mono font-extrabold text-blue-700 mt-0.5">
                 {result.application_no}
               </div>
             </div>
-            <div className="p-3 rounded-xl bg-white/75 border border-white">
+            <div className="interactive-tile p-3.5">
               <div className="text-[10px] font-bold text-slate-500 uppercase">Academic Cycle</div>
               <div className="font-bold text-slate-900 mt-0.5">
                 {result.cycle_year} ({result.category})
               </div>
             </div>
-            <div className="p-3 rounded-xl bg-white/75 border border-white sm:col-span-2">
+            <div className="interactive-tile p-3.5 sm:col-span-2">
               <div className="text-[10px] font-bold text-slate-500 uppercase">
                 Allotted / Applied Program
               </div>
@@ -224,7 +224,7 @@ export function VerifyLetterPage() {
               </div>
               <div className="text-[11px] text-slate-500">{result.department}</div>
             </div>
-            <div className="p-3 rounded-xl bg-white/75 border border-white">
+            <div className="interactive-tile p-3.5">
               <div className="text-[10px] font-bold text-slate-500 uppercase">Merit &amp; Quota</div>
               <div className="font-mono font-bold text-slate-900 mt-0.5">
                 {result.merit_rank ? `Rank #${result.merit_rank}` : 'Rank Pending'}{' '}

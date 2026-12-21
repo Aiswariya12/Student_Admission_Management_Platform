@@ -92,7 +92,7 @@ export function DataTable<TData>({
       }`}
     >
       <div>
-        <div className="p-3.5 sm:p-5 border-b border-slate-300/70 bg-gradient-to-b from-white/70 to-slate-100/50 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="p-4 sm:p-5 border-b border-slate-200/50 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           {titleIcon}
           <div>
@@ -127,7 +127,7 @@ export function DataTable<TData>({
         <table className="w-full text-left border-collapse">
           <thead>
             {table.getHeaderGroups().map((hg) => (
-              <tr key={hg.id} className="bg-gradient-to-b from-slate-200/75 via-slate-100/80 to-slate-200/70 border-b border-slate-300/80">
+              <tr key={hg.id} className="bg-slate-200/35 border-b border-slate-200/60">
                 {hg.headers.map((header) => (
                   <th
                     key={header.id}
@@ -145,7 +145,7 @@ export function DataTable<TData>({
               </tr>
             ))}
           </thead>
-          <tbody className="divide-y divide-slate-300/50">
+          <tbody className="divide-y divide-slate-200/45">
             {table.getRowModel().rows.length === 0 ? (
               <tr>
                 <td colSpan={columns.length} className="p-8 text-center text-xs text-slate-500">
@@ -154,7 +154,7 @@ export function DataTable<TData>({
               </tr>
             ) : (
               table.getRowModel().rows.map((row) => (
-                <tr key={row.id} className="hover:bg-white/70 transition-colors">
+                <tr key={row.id} className="hover:bg-white/65 transition-colors">
                   {row.getVisibleCells().map((cell) => (
                     <td
                       key={cell.id}

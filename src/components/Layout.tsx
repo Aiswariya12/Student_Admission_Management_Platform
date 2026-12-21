@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
+import { useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   LayoutDashboard,
@@ -39,6 +40,7 @@ interface NavItem {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const user = getStoredUser();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -107,6 +109,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const handleLogout = () => {
     clearAuthSession();
+    queryClient.clear();
     toast.info('Signed out safely.');
     navigate({ to: '/login' });
   };
@@ -129,9 +132,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="absolute bottom-[-140px] left-1/3 w-[500px] h-[500px] rounded-full bg-indigo-300/25 blur-3xl" />
       </div>
 
-      {/* Top Brushed-Chrome Header (hidden on desktop for Executive Dashboard to match full-bleed layout) */}
+      {/* Top Seamless Translucent Metallic Header */}
       <header
-        className={`no-print sticky top-0 z-40 h-15 bg-gradient-to-b from-white/95 via-slate-100/90 to-slate-200/85 backdrop-blur-2xl border-b border-white/90 px-3 sm:px-5 lg:px-7 flex items-center justify-between gap-2 shadow-[0_8px_24px_-8px_rgba(15,23,42,0.22),inset_0_-1px_0_rgba(148,163,184,0.35),inset_0_1px_0_rgba(255,255,255,1)] ${
+        className={`no-print sticky top-0 z-40 h-15 bg-white/62 backdrop-blur-2xl border-b border-white/50 px-3 sm:px-5 lg:px-7 flex items-center justify-between gap-2 shadow-[0_8px_28px_-18px_rgba(15,23,42,0.18)] ${
           isExecutiveDashboard ? 'lg:hidden' : ''
         }`}
       >
@@ -361,7 +364,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         {/* Main Workspace Content */}
         <main
-          className={`flex-1 min-w-0 mx-auto w-full ${
+          className={`flex-1 min-w-0 mx-auto w-full pb-20 sm:pb-24 ${
             isExecutiveDashboard ? 'p-3 sm:p-5 lg:p-6 max-w-[1440px]' : 'p-3 sm:p-6 lg:p-8 max-w-7xl'
           }`}
         >

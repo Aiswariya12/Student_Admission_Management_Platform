@@ -159,7 +159,7 @@ public class ApplicantAndDocumentController {
         }
         SeatAllocation activeAlloc = allocs.get(0);
         FeePayment paidPayment = paymentRepo.findByApplication_AppIdOrderByPayIdDesc(app.getAppId()).stream()
-            .filter(p -> p.getStatus() == Enums.PayStatusEnum.VERIFIED)
+            .filter(p -> p.getFeeType() == Enums.FeeTypeEnum.ADMISSION_FEE && p.getStatus() == Enums.PayStatusEnum.VERIFIED)
             .findFirst().orElse(null);
 
         String vCode = reportAndVerificationService.computeVerificationCode(app.getApplicationNo());

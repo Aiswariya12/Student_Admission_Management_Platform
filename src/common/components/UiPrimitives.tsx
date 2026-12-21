@@ -19,10 +19,9 @@ export function PageHeader({
       variants={fadeInScale}
       initial="initial"
       animate="animate"
-      className="glass-panel rounded-2xl p-3.5 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 sm:gap-4 relative overflow-hidden"
+      className="glass-panel rounded-3xl p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 relative overflow-hidden"
     >
-      <div className="pointer-events-none absolute -right-14 -top-14 w-56 h-56 rounded-full bg-gradient-to-br from-white/75 via-sky-200/35 to-transparent blur-xl" />
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent" />
+      <div className="pointer-events-none absolute -right-16 -top-16 w-60 h-60 rounded-full bg-gradient-to-br from-white/70 via-sky-200/25 to-transparent blur-2xl" />
       <div className="space-y-1 min-w-0 relative z-10">
         <div className="flex flex-wrap items-center gap-2.5">
           <h1 className="text-base sm:text-xl font-extrabold text-slate-900 tracking-tight">{title}</h1>
@@ -126,18 +125,15 @@ export function KpiCard({
   return (
     <motion.div
       variants={staggerItem}
-      whileHover={{ y: -3, scale: 1.01 }}
-      className={`glass-card rounded-2xl px-3.5 sm:px-4 py-3.5 h-full flex items-center relative overflow-hidden transition-all duration-200 hover:shadow-xl ${accentMap.borderTint}`}
+      whileHover={{ y: -4, scale: 1.015 }}
+      whileTap={{ scale: 0.99 }}
+      className="glass-card rounded-2xl px-4 py-4 h-full flex items-center relative overflow-hidden cursor-default"
     >
-      {/* Machined diagonal brushed-chrome reflection bands */}
+      {/* Subtle feathered diagonal metallic glow */}
       <div
-        className={`pointer-events-none absolute -right-6 -bottom-4 w-36 h-24 bg-gradient-to-tl ${accentMap.ribbonFrom} ${accentMap.ribbonTo} to-transparent -skew-x-[28deg] opacity-90`}
+        className={`pointer-events-none absolute -right-8 -bottom-6 w-36 h-24 bg-gradient-to-tl ${accentMap.ribbonFrom} ${accentMap.ribbonTo} to-transparent -skew-x-[24deg] opacity-65 blur-sm`}
       />
-      <div
-        className={`pointer-events-none absolute right-2 -bottom-6 w-16 h-24 ${accentMap.shard} -skew-x-[34deg] border-l border-white/80`}
-      />
-      <div className="pointer-events-none absolute -left-8 -top-10 w-44 h-24 bg-gradient-to-br from-white/85 via-white/30 to-transparent -rotate-12" />
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/70 to-transparent rounded-t-2xl" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/55 to-transparent rounded-t-2xl" />
       <div className="flex items-center gap-3 relative z-10 w-full">
         {Icon && (
           <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${accentMap.iconBg}`}>
@@ -169,7 +165,7 @@ export function StatusBadge({ status }: { status: string }) {
     cls = 'bg-blue-50/90 text-blue-700 border-blue-200/90';
   }
   return (
-    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold border backdrop-blur-sm ${cls}`}>
+    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold backdrop-blur-sm ${cls.replace(/border-[^\s]+/g, '')}`}>
       {status}
     </span>
   );

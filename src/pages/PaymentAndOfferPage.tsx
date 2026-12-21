@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Link } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { createColumnHelper } from '@tanstack/react-table';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -89,7 +90,14 @@ export function PaymentAndOfferPage() {
       });
       if (!res.ok) {
         const errText = await res.text();
-        throw new Error(errText || 'Could not download receipt PDF.');
+        let cleanErr = 'Could not download receipt PDF.';
+        try {
+          const parsed = JSON.parse(errText) as { error?: string };
+          if (parsed.error) cleanErr = parsed.error;
+        } catch {
+          if (errText) cleanErr = errText;
+        }
+        throw new Error(cleanErr);
       }
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
@@ -254,7 +262,14 @@ export function PaymentAndOfferPage() {
       });
       if (!res.ok) {
         const errText = await res.text();
-        throw new Error(errText || 'Failed to generate admission PDF letter.');
+        let cleanErr = 'Failed to generate admission PDF letter.';
+        try {
+          const parsed = JSON.parse(errText) as { error?: string };
+          if (parsed.error) cleanErr = parsed.error;
+        } catch {
+          if (errText) cleanErr = errText;
+        }
+        throw new Error(cleanErr);
       }
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
@@ -528,12 +543,13 @@ export function PaymentAndOfferPage() {
                   {activeAlloc.program_code}
                 </div>
                 {verificationCode && (
-                  <a
-                    href={`/verify-letter?code=${encodeURIComponent(verificationCode)}`}
+                  <Link
+                    to="/verify-letter"
+                    search={{ code: verificationCode }}
                     className="mt-2 text-[10px] font-semibold underline text-sky-200 hover:text-white"
                   >
                     Verify QR Authenticity →
-                  </a>
+                  </Link>
                 )}
               </div>
             </div>

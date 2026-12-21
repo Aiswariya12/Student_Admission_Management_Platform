@@ -42,6 +42,9 @@ export function OfficerMeritPage() {
         body: JSON.stringify({ roundNo, convertUnfilledCategories: convertSeats }),
       });
       await queryClient.invalidateQueries({ queryKey: ['officer-merit'] });
+      await queryClient.invalidateQueries({ queryKey: ['officer-waitlist'] });
+      await queryClient.invalidateQueries({ queryKey: ['officer-analytics'] });
+      await queryClient.invalidateQueries({ queryKey: ['public-programs'] });
       const okMsg = `Algorithm 5.1 (Round ${roundNo}) completed in ${res.executionMs}ms: ${res.totalVerified} verified processed, ${res.allottedCount} seats allotted, ${res.waitlistedCount} waitlisted, ${res.convertedSeatsCount} unfilled seats converted.`;
       setBanner({ type: 'ok', msg: okMsg });
       toast.success(`Merit Engine R${roundNo} complete: ${res.allottedCount} allotted!`);
@@ -63,6 +66,9 @@ export function OfficerMeritPage() {
         { method: 'POST' }
       );
       await queryClient.invalidateQueries({ queryKey: ['officer-merit'] });
+      await queryClient.invalidateQueries({ queryKey: ['officer-waitlist'] });
+      await queryClient.invalidateQueries({ queryKey: ['officer-analytics'] });
+      await queryClient.invalidateQueries({ queryKey: ['public-programs'] });
       const okMsg = `72h Expiry Job finished: ${res.expiredCount} expired offers cleared, ${res.promotedCount} waitlisted candidates promoted.`;
       setBanner({ type: 'ok', msg: okMsg });
       toast.info(okMsg);

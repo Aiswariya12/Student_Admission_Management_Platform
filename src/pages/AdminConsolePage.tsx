@@ -512,25 +512,32 @@ export function AdminCyclesPage() {
           <button
             type="button"
             onClick={async () => {
+              if (courseCode.trim().length < 2 || courseTitle.trim().length < 3) {
+                toast.warning('Enter a valid Course Code (min 2 chars) and Course Title (min 3 chars).');
+                return;
+              }
               try {
                 await apiFetch('/api/v1/admin/programs', {
                   method: 'POST',
                   body: JSON.stringify({
-                    code: courseCode,
-                    title: courseTitle,
+                    code: courseCode.trim().toUpperCase(),
+                    title: courseTitle.trim(),
                     degree_level: courseLevel,
-                    department: courseDept || 'Engineering & Technology',
+                    department: courseDept.trim() || 'Engineering & Technology',
                     duration_years: courseDuration,
                     total_intake: courseIntake,
                     min_cutoff_pct: courseCutoff,
                     annual_fee: courseFee,
                   }),
                 });
-                toast.success(`Course ${courseCode.toUpperCase()} & 5 category quotas created.`);
+                toast.success(`Course ${courseCode.trim().toUpperCase()} & 5 category quotas created.`);
                 setCourseCode('');
                 setCourseTitle('');
                 setCourseDept('');
                 await queryClient.invalidateQueries({ queryKey: ['admin-cycles'] });
+                await queryClient.invalidateQueries({ queryKey: ['public-programs'] });
+                await queryClient.invalidateQueries({ queryKey: ['eligibility-matrix'] });
+                await queryClient.invalidateQueries({ queryKey: ['officer-waitlist'] });
               } catch (err) {
                 toast.error(err instanceof ApiError ? err.message : 'Failed to create course.');
               }
@@ -606,6 +613,9 @@ export function AdminCyclesPage() {
                   });
                   toast.success('Program seat quota updated.');
                   await queryClient.invalidateQueries({ queryKey: ['admin-cycles'] });
+                  await queryClient.invalidateQueries({ queryKey: ['public-programs'] });
+                  await queryClient.invalidateQueries({ queryKey: ['eligibility-matrix'] });
+                  await queryClient.invalidateQueries({ queryKey: ['officer-waitlist'] });
                 } catch (err) {
                   toast.error(err instanceof ApiError ? err.message : 'Failed to update quota.');
                 }

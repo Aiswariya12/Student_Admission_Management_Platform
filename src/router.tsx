@@ -106,6 +106,9 @@ const scheduleRoute = createRoute({
 const verifyLetterRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/verify-letter',
+  validateSearch: (search: Record<string, unknown>): { code?: string } => ({
+    code: typeof search.code === 'string' ? search.code : undefined,
+  }),
   component: VerifyLetterPage,
 });
 

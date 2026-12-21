@@ -424,7 +424,7 @@ export function SchedulePage() {
               <motion.div
                 key={m.key}
                 variants={staggerItem}
-                className="rounded-xl p-3.5 bg-white/75 border border-white/95 shadow-sm flex flex-col justify-between gap-2"
+                className="interactive-tile p-4 flex flex-col justify-between gap-2"
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
@@ -572,7 +572,7 @@ export function SchedulePage() {
                 return (
                   <div
                     key={a.announcement_id}
-                    className="rounded-xl p-3.5 bg-white/75 border border-white/95 shadow-sm space-y-1.5"
+                    className="interactive-tile p-4 space-y-1.5"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-1.5">
@@ -660,7 +660,7 @@ export function SchedulePage() {
                 return (
                   <div
                     key={r.reminder_key}
-                    className="rounded-xl p-3 bg-white/75 border border-white/95 shadow-sm space-y-1"
+                    className="interactive-tile p-3.5 space-y-1"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${urgCls}`}>
