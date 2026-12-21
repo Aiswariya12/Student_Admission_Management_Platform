@@ -89,10 +89,10 @@ export function AiAssistantWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 14, scale: 0.95 }}
             transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-            className="w-[calc(100vw-2rem)] sm:w-[390px] max-h-[75vh] glass-panel bg-white/90 rounded-3xl shadow-2xl border border-blue-200/80 flex flex-col overflow-hidden"
+            className="w-[calc(100vw-2rem)] sm:w-[390px] max-h-[75vh] glass-panel rounded-3xl shadow-2xl flex flex-col overflow-hidden"
           >
             {/* Header */}
-            <div className="px-4 py-3.5 bg-gradient-to-r from-blue-600 via-blue-500 to-sky-500 text-white flex items-center justify-between gap-2 shrink-0">
+            <div className="px-4 py-3.5 bg-gradient-to-b from-sky-500 via-blue-600 to-blue-800 text-white flex items-center justify-between gap-2 shrink-0 border-b border-blue-300/40 shadow-inner">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="w-8 h-8 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center shrink-0">
                   <Bot className="w-4 h-4" />

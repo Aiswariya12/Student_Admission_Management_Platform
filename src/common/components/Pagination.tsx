@@ -39,7 +39,7 @@ export function Pagination({
   })();
 
   return (
-    <div className="px-4 py-3 border-t border-blue-100/80 bg-blue-50/40 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+    <div className="px-3.5 sm:px-4 py-3 border-t border-slate-300/70 bg-gradient-to-b from-slate-100/80 to-slate-200/70 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
       <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 text-slate-600">
         <span>
           Showing <strong className="font-mono text-slate-900">{startItem}</strong>–
