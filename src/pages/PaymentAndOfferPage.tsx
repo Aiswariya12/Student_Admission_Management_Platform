@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import { QRCodeSVG } from 'qrcode.react';
-import { CreditCard, ShieldCheck, Printer, Lock } from 'lucide-react';
+import { CreditCard, ShieldCheck, Printer, Lock, Download } from 'lucide-react';
 import { toast } from 'react-toastify';
-import { apiFetch, ApiError } from '../lib/api.ts';
+import { apiFetch, ApiError, getStoredToken } from '../lib/api.ts';
 import { pageVariants, springDrawer } from '../lib/motion.ts';
 import type { ApplicantDashboardModel } from '../common/models.ts';
 import { SkeletonDashboard } from '../common/components/Skeleton.tsx';
@@ -84,6 +84,29 @@ export function PaymentAndOfferPage() {
     }
   };
 
+  const handleDownloadPdf = async () => {
+    try {
+      const token = getStoredToken();
+      const res = await fetch('/api/v1/applicant/offer-pdf', {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(errText || 'Failed to generate admission PDF letter.');
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `EduAdmit_Admission_Letter_${app?.application_no ?? 'Offer'}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success('Official Admission Offer PDF downloaded.');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'PDF download failed.');
+    }
+  };
+
   const qrPayload = JSON.stringify({
     platform: 'EduAdmit',
     appNo: app?.application_no,
@@ -106,14 +129,25 @@ export function PaymentAndOfferPage() {
           title="Admission Fee Payment, Digital Receipt & Provisional Offer Letter"
           subtitle="Optimistic @Version seat locking + Razorpay HMAC-SHA256 webhook verification + QR Digital ID"
           actions={
-            verifiedPayment && (
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl glass-btn-primary text-xs font-bold transition-transform active:scale-95"
-              >
-                <Printer className="w-4 h-4" /> Print Offer Letter &amp; QR ID
-              </button>
+            activeAlloc && (
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleDownloadPdf}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl glass-pill text-blue-700 hover:bg-white text-xs font-bold transition-transform active:scale-95"
+                >
+                  <Download className="w-4 h-4" /> Download PDF Letter
+                </button>
+                {verifiedPayment && (
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl glass-btn-primary text-xs font-bold transition-transform active:scale-95"
+                  >
+                    <Printer className="w-4 h-4" /> Print Offer Letter &amp; QR ID
+                  </button>
+                )}
+              </div>
             )
           }
         />

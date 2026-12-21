@@ -592,4 +592,112 @@ public class StaffAndAdminController {
 
         return ResponseEntity.ok(Map.of("logs", logs));
     }
+
+    @PostMapping("/api/v1/admin/programs")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    @Transactional
+    public ResponseEntity<?> createProgram(
+        @AuthenticationPrincipal AuthPrincipal principal,
+        @RequestBody Map<String, Object> body,
+        HttpServletRequest req
+    ) {
+        String code = body.get("code") != null ? String.valueOf(body.get("code")).trim().toUpperCase(Locale.ROOT) : "";
+        String title = body.get("title") != null ? SecurityUtils.sanitizeHtml(String.valueOf(body.get("title")).trim()) : "";
+        String degreeLevel = body.get("degree_level") != null ? String.valueOf(body.get("degree_level")).trim() : "UG - 4 Years";
+        String department = body.get("department") != null ? SecurityUtils.sanitizeHtml(String.valueOf(body.get("department")).trim()) : "Engineering & Technology";
+        int durationYears = body.get("duration_years") instanceof Number n ? Math.max(1, n.intValue()) : 4;
+        int totalIntake = body.get("total_intake") instanceof Number n ? Math.max(5, n.intValue()) : 60;
+        double minCutoff = body.get("min_cutoff_pct") instanceof Number n ? Math.max(35.0, Math.min(99.0, n.doubleValue())) : 55.0;
+        int annualFee = body.get("annual_fee") instanceof Number n ? Math.max(1000, n.intValue()) : 65000;
+        double prevCutoff = body.get("prev_year_cutoff") instanceof Number n ? Math.max(35.0, Math.min(99.0, n.doubleValue())) : minCutoff + 10.0;
+
+        if (code.length() < 2 || title.length() < 3) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Program code and title are required."));
+        }
+        boolean duplicateCode = programRepo.findAll().stream().anyMatch(p -> p.getCode().equalsIgnoreCase(code));
+        if (duplicateCode) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", "A program with code " + code + " already exists."));
+        }
+
+        Program p = new Program();
+        p.setCode(code);
+        p.setTitle(title);
+        p.setDegreeLevel(degreeLevel);
+        p.setDepartment(department);
+        p.setDurationYears(durationYears);
+        p.setTotalIntake(totalIntake);
+        p.setMinCutoffPct(minCutoff);
+        p.setAnnualFee(annualFee);
+        p.setPrevYearCutoff(prevCutoff);
+        p = programRepo.save(p);
+
+        AcademicCycle activeCycle = cycleRepo.findFirstByActiveTrue().orElse(null);
+        if (activeCycle != null) {
+            Enums.CategoryEnum[] cats = {
+                Enums.CategoryEnum.UNRESERVED, Enums.CategoryEnum.OBC, Enums.CategoryEnum.SC, Enums.CategoryEnum.ST, Enums.CategoryEnum.EWS
+            };
+            double[] pcts = {0.40, 0.27, 0.15, 0.075, 0.105};
+            double[] deltas = {0.0, -5.6, -12.8, -18.1, -3.4};
+            int remaining = p.getTotalIntake();
+            for (int i = 0; i < cats.length; i++) {
+                int seats = (i == cats.length - 1) ? remaining : (int) Math.round(p.getTotalIntake() * pcts[i]);
+                remaining -= seats;
+                ProgramQuota q = new ProgramQuota();
+                q.setProgram(p);
+                q.setCycle(activeCycle);
+                q.setCategory(cats[i]);
+                q.setAllocatedSeats(seats);
+                q.setFilledSeats(0);
+                q.setCutoffScore(Math.round((p.getPrevYearCutoff() + deltas[i]) * 100.0) / 100.0);
+                quotaRepo.save(q);
+            }
+        }
+
+        auditService.log(principal.userId(), principal.email(), principal.role().name(), "programs",
+            String.valueOf(p.getProgramId()), "COURSE_CREATED",
+            "Added program " + p.getCode() + " (" + p.getTitle() + ") with intake " + p.getTotalIntake(),
+            201, SecurityUtils.getClientIp(req));
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("program", p));
+    }
+
+    @PutMapping("/api/v1/admin/quotas/{quotaId}")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    @Transactional
+    public ResponseEntity<?> updateQuota(
+        @AuthenticationPrincipal AuthPrincipal principal,
+        @PathVariable Long quotaId,
+        @RequestBody Map<String, Object> body,
+        HttpServletRequest req
+    ) {
+        ProgramQuota pq = quotaRepo.findById(quotaId).orElse(null);
+        if (pq == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Quota entry not found."));
+        }
+        int newSeats = body.get("allocated_seats") instanceof Number n ? n.intValue() : pq.getAllocatedSeats();
+        if (newSeats < pq.getFilledSeats()) {
+            return ResponseEntity.badRequest().body(Map.of(
+                "error", "Allocated seats (" + newSeats + ") cannot be less than already filled seats (" + pq.getFilledSeats() + ")."
+            ));
+        }
+        double newCutoff = body.get("cutoff_score") instanceof Number n ? n.doubleValue() : pq.getCutoffScore();
+        pq.setAllocatedSeats(newSeats);
+        pq.setCutoffScore(newCutoff);
+        pq = quotaRepo.save(pq);
+
+        Program prog = pq.getProgram();
+        int updatedTotalIntake = quotaRepo.findByProgram_ProgramIdAndCycle_CycleId(prog.getProgramId(), pq.getCycle().getCycleId())
+            .stream().mapToInt(ProgramQuota::getAllocatedSeats).sum();
+        if (updatedTotalIntake > 0) {
+            prog.setTotalIntake(updatedTotalIntake);
+            programRepo.save(prog);
+        }
+
+        auditService.log(principal.userId(), principal.email(), principal.role().name(), "program_quotas",
+            String.valueOf(quotaId), "QUOTA_UPDATED",
+            "Updated " + prog.getCode() + " (" + pq.getCategory().name() + ") seats=" + newSeats + ", cutoff=" + newCutoff,
+            200, SecurityUtils.getClientIp(req));
+
+        return ResponseEntity.ok(Map.of("quota_id", pq.getQuotaId(), "allocated_seats", pq.getAllocatedSeats(), "cutoff_score", pq.getCutoffScore()));
+    }
 }

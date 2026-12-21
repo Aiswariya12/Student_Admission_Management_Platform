@@ -301,3 +301,30 @@ export function paginateList<T>(items: T[], pageIndex: number, pageSize: number)
     totalPages,
   };
 }
+
+export interface CompletenessCheckItemModel {
+  id: string;
+  title: string;
+  description: string;
+  completed: boolean;
+  missing_fields: string[];
+  action_path: string;
+  action_label: string;
+}
+
+export interface CompletenessResponseModel {
+  percentage: number;
+  completed_count: number;
+  total_count: number;
+  ready_to_submit: boolean;
+  status_label: string;
+  application_no: string | null;
+  application_status: string | null;
+  items: CompletenessCheckItemModel[];
+}
+
+export interface AssistantReplyModel {
+  reply: string;
+  suggestions: string[];
+  quick_links: Array<{ label: string; to: string }>;
+}

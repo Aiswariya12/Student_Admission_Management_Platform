@@ -622,6 +622,86 @@ class EduAdmitPlatformTests {
         assertTrue(new String(bytes, 3, bytes.length - 3).startsWith("Application No,"));
     }
 
+    @Test @Order(29)
+    void tc29_aiAssistantAndCompletenessChecker() throws Exception {
+        // Public AI Assistant query
+        mockMvc.perform(post("/api/v1/assistant/ask")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of(
+                    "question", "Check eligibility with 88% and 92% for OBC"
+                ))))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.reply").value(org.hamcrest.Matchers.containsString("BT-CSE")))
+            .andExpect(jsonPath("$.suggestions").isArray());
+
+        // Applicant Completeness Checker
+        mockMvc.perform(get("/api/v1/applicant/completeness")
+                .header("Authorization", "Bearer " + newApplicantToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.percentage").isNumber())
+            .andExpect(jsonPath("$.total_count").value(7))
+            .andExpect(jsonPath("$.items").isArray());
+    }
+
+    @Test @Order(30)
+    void tc30_emailSummaryAndPdfOfferLetter() throws Exception {
+        // Dispatch email completeness summary
+        mockMvc.perform(post("/api/v1/applicant/notifications/email-summary")
+                .header("Authorization", "Bearer " + newApplicantToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.notif_id").isNumber())
+            .andExpect(jsonPath("$.status").isString());
+
+        // Download official PDF Admission Offer Letter for allotted/enrolled applicant
+        MvcResult pdfRes = mockMvc.perform(get("/api/v1/applicant/offer-pdf")
+                .header("Authorization", "Bearer " + newApplicantToken))
+            .andExpect(status().isOk())
+            .andExpect(header().string("Content-Type", "application/pdf"))
+            .andReturn();
+        byte[] pdfBytes = pdfRes.getResponse().getContentAsByteArray();
+        assertTrue(pdfBytes.length > 500);
+        assertEquals("%PDF-1.4", new String(pdfBytes, 0, 8));
+    }
+
+    @Test @Order(31)
+    void tc31_adminCourseAndSeatManagement() throws Exception {
+        MvcResult created = mockMvc.perform(post("/api/v1/admin/programs")
+                .header("Authorization", "Bearer " + adminToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of(
+                    "code", "BT-IT",
+                    "title", "B.Tech Information Technology",
+                    "degree_level", "UG - 4 Years",
+                    "department", "Dept. of IT",
+                    "duration_years", 4,
+                    "total_intake", 60,
+                    "min_cutoff_pct", 55,
+                    "annual_fee", 68000
+                ))))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.program.code").value("BT-IT"))
+            .andReturn();
+
+        assertNotNull(objectMapper.readTree(created.getResponse().getContentAsString()).get("program"));
+
+        MvcResult cyclesRes = mockMvc.perform(get("/api/v1/admin/cycles")
+                .header("Authorization", "Bearer " + adminToken))
+            .andExpect(status().isOk())
+            .andReturn();
+        JsonNode quotas = objectMapper.readTree(cyclesRes.getResponse().getContentAsString()).get("quotas");
+        long lastQuotaId = quotas.get(quotas.size() - 1).get("quota_id").asLong();
+
+        mockMvc.perform(put("/api/v1/admin/quotas/" + lastQuotaId)
+                .header("Authorization", "Bearer " + adminToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of(
+                    "allocated_seats", 12,
+                    "cutoff_score", 62.5
+                ))))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.allocated_seats").value(12));
+    }
+
     private JsonNode findAppInQueue(JsonNode queue, long appId) {
         for (JsonNode n : queue) {
             if (n.get("app_id").asLong() == appId) return n;
