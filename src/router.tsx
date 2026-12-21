@@ -20,6 +20,7 @@ import { OfficerMeritPage } from './pages/OfficerMeritPage.tsx';
 import { OfficerAnalyticsPage } from './pages/OfficerAnalyticsPage.tsx';
 import { AdminCyclesPage, AuditLogsPage } from './pages/AdminConsolePage.tsx';
 import { CompletenessCheckerPage } from './pages/CompletenessCheckerPage.tsx';
+import { SchedulePage } from './pages/SchedulePage.tsx';
 import { clearAuthSession, getRoleHomePath, getStoredUser } from './lib/api.ts';
 import type { UserRoleType } from '../shared/types.ts';
 
@@ -91,6 +92,12 @@ const eligibilityRoute = createRoute({
   component: EligibilityCheckerPage,
 });
 
+const scheduleRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/schedule',
+  component: SchedulePage,
+});
+
 const applicantDashboardRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/applicant/dashboard',
@@ -159,6 +166,7 @@ const routeTree = rootRoute.addChildren([
   loginRoute,
   registerRoute,
   eligibilityRoute,
+  scheduleRoute,
   applicantDashboardRoute,
   applicantApplyRoute,
   applicantCompletenessRoute,

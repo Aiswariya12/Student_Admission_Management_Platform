@@ -745,6 +745,73 @@ class EduAdmitPlatformTests {
         assertEquals("%PDF-1.4", new String(pdfBytes, 0, 8));
     }
 
+    @Test @Order(33)
+    void tc33_admissionScheduleAnnouncementsAndReminders() throws Exception {
+        mockMvc.perform(get("/api/v1/schedule"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.cycle.year_label").value("AY 2027-28"))
+            .andExpect(jsonPath("$.milestones.length()").value(4))
+            .andExpect(jsonPath("$.announcements.length()").value(org.hamcrest.Matchers.greaterThanOrEqualTo(2)))
+            .andExpect(jsonPath("$.reminders.length()").value(org.hamcrest.Matchers.greaterThanOrEqualTo(3)));
+
+        mockMvc.perform(put("/api/v1/admin/schedule/dates")
+                .header("Authorization", "Bearer " + newApplicantToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of(
+                    "open_date", "2027-09-01",
+                    "close_date", "2027-12-31",
+                    "merit_publish_date", "2027-12-15",
+                    "fee_cutoff_date", "2027-12-28"
+                ))))
+            .andExpect(status().isForbidden());
+
+        mockMvc.perform(put("/api/v1/admin/schedule/dates")
+                .header("Authorization", "Bearer " + adminToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of(
+                    "open_date", "2027-09-01",
+                    "close_date", "2027-12-31",
+                    "merit_publish_date", "2027-12-15",
+                    "fee_cutoff_date", "2027-12-28"
+                ))))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.cycle.close_date").value("2027-12-31"));
+
+        MvcResult createdAnn = mockMvc.perform(post("/api/v1/admin/announcements")
+                .header("Authorization", "Bearer " + officerToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of(
+                    "title", "Final Verification Window Notice",
+                    "message", "Upload pending category certificates before final cutoff.",
+                    "priority", "HIGH",
+                    "pinned", true,
+                    "deadline_date", "2027-12-31"
+                ))))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.title").value("Final Verification Window Notice"))
+            .andReturn();
+        long annId = objectMapper.readTree(createdAnn.getResponse().getContentAsString())
+            .get("announcement_id").asLong();
+
+        mockMvc.perform(delete("/api/v1/admin/announcements/" + annId)
+                .header("Authorization", "Bearer " + officerToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.deleted").value(true));
+
+        mockMvc.perform(post("/api/v1/schedule/reminders/send-me")
+                .header("Authorization", "Bearer " + newApplicantToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.sent").value(true))
+            .andExpect(jsonPath("$.email").value("priya.nair2027@student.edu"));
+
+        mockMvc.perform(post("/api/v1/admin/schedule/reminders/broadcast")
+                .header("Authorization", "Bearer " + officerToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{}"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.recipients_notified").value(org.hamcrest.Matchers.greaterThanOrEqualTo(1)));
+    }
+
     private JsonNode findAppInQueue(JsonNode queue, long appId) {
         for (JsonNode n : queue) {
             if (n.get("app_id").asLong() == appId) return n;

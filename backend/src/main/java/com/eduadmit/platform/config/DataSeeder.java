@@ -21,6 +21,7 @@ public class DataSeeder implements CommandLineRunner {
     private final ApplicantProfileRepository profileRepo;
     private final ProgramRepository programRepo;
     private final ProgramQuotaRepository quotaRepo;
+    private final AnnouncementRepository announcementRepo;
     private final AuditService auditService;
     private final PasswordEncoder passwordEncoder;
     private final JdbcTemplate jdbcTemplate;
@@ -32,6 +33,7 @@ public class DataSeeder implements CommandLineRunner {
         ApplicantProfileRepository profileRepo,
         ProgramRepository programRepo,
         ProgramQuotaRepository quotaRepo,
+        AnnouncementRepository announcementRepo,
         AuditService auditService,
         PasswordEncoder passwordEncoder,
         JdbcTemplate jdbcTemplate,
@@ -42,6 +44,7 @@ public class DataSeeder implements CommandLineRunner {
         this.profileRepo = profileRepo;
         this.programRepo = programRepo;
         this.quotaRepo = quotaRepo;
+        this.announcementRepo = announcementRepo;
         this.auditService = auditService;
         this.passwordEncoder = passwordEncoder;
         this.jdbcTemplate = jdbcTemplate;
@@ -52,6 +55,7 @@ public class DataSeeder implements CommandLineRunner {
     @Transactional
     public void run(String... args) {
         migrateLegacyCycleTo2027_28();
+        seedDefaultAnnouncementsIfEmpty();
         if (userRepo.count() > 0) return;
 
         String defaultHash = passwordEncoder.encode("EduAdmit@2026");
@@ -139,6 +143,29 @@ public class DataSeeder implements CommandLineRunner {
             }
             jdbcTemplate.execute("UPDATE fee_payments SET fee_type = 'ADMISSION_FEE' WHERE fee_type IS NULL");
         } catch (Exception ignored) {}
+    }
+
+    private void seedDefaultAnnouncementsIfEmpty() {
+        if (announcementRepo.count() > 0) return;
+        Announcement a1 = new Announcement();
+        a1.setTitle("AY 2027-28 Online Admission Schedule Published");
+        a1.setMessage("B.Tech, MCA & MBA online applications open 2027-09-01 and close 2027-12-30. Complete your 4-step form and mandatory document uploads well ahead of cutoff.");
+        a1.setPriority("HIGH");
+        a1.setPinned(true);
+        a1.setActive(true);
+        a1.setDeadlineDate(LocalDate.of(2027, 12, 30));
+        a1.setCreatedByEmail("dr.kulkarni@edu.in");
+        announcementRepo.save(a1);
+
+        Announcement a2 = new Announcement();
+        a2.setTitle("Merit List Publication & 72-Hour Seat Confirmation Rule");
+        a2.setMessage("Provisional composite merit lists (40% Class XII + 60% Entrance) release on 2027-12-15. Allotted candidates must settle admission fees within 72 hours (or before 2027-12-28).");
+        a2.setPriority("IMPORTANT");
+        a2.setPinned(false);
+        a2.setActive(true);
+        a2.setDeadlineDate(LocalDate.of(2027, 12, 28));
+        a2.setCreatedByEmail("prof.deshmukh@edu.in");
+        announcementRepo.save(a2);
     }
 
     private User createUser(String email, String hash, String name, Enums.RoleEnum role) {
