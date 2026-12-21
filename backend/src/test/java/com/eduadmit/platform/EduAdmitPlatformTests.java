@@ -920,6 +920,62 @@ class EduAdmitPlatformTests {
             .andExpect(jsonPath("$.programs[0].eligibility_reasons.length()").value(3));
     }
 
+    @Test @Order(38)
+    void tc38_waitingListMaintenanceAutoSeatsAndNotifications() throws Exception {
+        mockMvc.perform(get("/api/v1/officer/waitlist")
+                .header("Authorization", "Bearer " + newApplicantToken))
+            .andExpect(status().isForbidden());
+
+        registerVerifySubmit("wltest@student.edu", "Waitlist Candidate", "2008-05-12", 95.0, 92.0);
+        Application wlApp = appRepo.searchApplications("wltest@student.edu").get(0);
+        wlApp.setStatus(Enums.AppStatusEnum.WAITLISTED);
+        wlApp.setCompositeScore(93.2);
+        wlApp.setMeritRank(10);
+        appRepo.save(wlApp);
+
+        Program mechProg = programRepo.findAllByOrderByProgramIdAsc().stream()
+            .filter(p -> "BT-MECH".equals(p.getCode()))
+            .findFirst().orElseThrow();
+        ProgramQuota mechQuota = quotaRepo
+            .findByProgram_ProgramIdAndCycle_CycleIdAndCategory(
+                mechProg.getProgramId(), wlApp.getCycle().getCycleId(), Enums.CategoryEnum.UNRESERVED
+            ).orElseThrow();
+        int filledBefore = mechQuota.getFilledSeats();
+
+        SeatAllocation wl = new SeatAllocation();
+        wl.setApplication(wlApp);
+        wl.setProgram(mechProg);
+        wl.setQuota(mechQuota);
+        wl.setRoundNo(1);
+        wl.setStatus(Enums.AllocStatusEnum.WAITLISTED);
+        wl.setWaitlistNo(1);
+        allocRepo.save(wl);
+
+        mockMvc.perform(get("/api/v1/officer/waitlist")
+                .param("program_code", "BT-MECH")
+                .header("Authorization", "Bearer " + officerToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.summary.total_waitlisted").value(org.hamcrest.Matchers.greaterThanOrEqualTo(1)))
+            .andExpect(jsonPath("$.waitlist[0].eligible_now").value(true));
+
+        mockMvc.perform(post("/api/v1/officer/waitlist/notify-eligible")
+                .header("Authorization", "Bearer " + officerToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.notified_eligible").value(org.hamcrest.Matchers.greaterThanOrEqualTo(1)));
+
+        mockMvc.perform(post("/api/v1/officer/waitlist/auto-allocate")
+                .header("Authorization", "Bearer " + officerToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.promoted_count").value(org.hamcrest.Matchers.greaterThanOrEqualTo(1)))
+            .andExpect(jsonPath("$.notified_count").value(org.hamcrest.Matchers.greaterThanOrEqualTo(1)));
+
+        ProgramQuota mechAfter = quotaRepo.findById(mechQuota.getQuotaId()).orElseThrow();
+        assertEquals(filledBefore + 1, mechAfter.getFilledSeats());
+
+        Application promotedApp = appRepo.findById(wlApp.getAppId()).orElseThrow();
+        assertEquals(Enums.AppStatusEnum.SEAT_ALLOTTED, promotedApp.getStatus());
+    }
+
     private JsonNode findAppInQueue(JsonNode queue, long appId) {
         for (JsonNode n : queue) {
             if (n.get("app_id").asLong() == appId) return n;

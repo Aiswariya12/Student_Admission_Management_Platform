@@ -23,6 +23,7 @@ import {
   FileSpreadsheet,
   Search,
   QrCode,
+  ListOrdered,
 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { clearAuthSession, getStoredUser } from '../lib/api.ts';
@@ -77,6 +78,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         return [
           { to: '/officer/analytics', label: 'Executive Dashboard', icon: BarChart3 },
           { to: '/officer/merit', label: 'Merit & Seat Engine', icon: Award },
+          { to: '/officer/waitlist', label: 'Waiting List', icon: ListOrdered },
           { to: '/officer/search', label: 'Applicant Search', icon: Search },
           { to: '/officer/reports', label: 'Reports & Export', icon: FileSpreadsheet },
           { to: '/helpdesk', label: 'Helpdesk Desk', icon: LifeBuoy },
@@ -89,6 +91,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         return [
           { to: '/officer/analytics', label: 'Dashboard', icon: LayoutDashboard },
           { to: '/officer/merit', label: 'Admissions & Merit', icon: Award },
+          { to: '/officer/waitlist', label: 'Waiting List', icon: ListOrdered },
           { to: '/officer/search', label: 'Applicant Search', icon: Search },
           { to: '/officer/reports', label: 'Reports & Export', icon: FileSpreadsheet },
           { to: '/helpdesk', label: 'Helpdesk Desk', icon: LifeBuoy },

@@ -480,3 +480,43 @@ export interface VerifyLetterResponseModel {
   verified_at?: string;
   error?: string;
 }
+
+export interface WaitlistEntryModel {
+  alloc_id: number;
+  app_id: number;
+  application_no: string;
+  full_name: string;
+  email: string;
+  category: string;
+  program_code: string;
+  program_title: string;
+  quota_category: string;
+  round_no: number;
+  waitlist_no: number | null;
+  merit_rank: number | null;
+  composite_score: number | null;
+  vacant_seats: number;
+  eligible_now: boolean;
+  eligible_quota: string | null;
+}
+
+export interface WaitlistSeatSummaryModel {
+  program_id: number;
+  program_code: string;
+  program_title: string;
+  allocated_seats: number;
+  filled_seats: number;
+  vacant_seats: number;
+  waitlisted_count: number;
+}
+
+export interface WaitlistOverviewResponse {
+  cycle: { cycle_id: number; year_label: string };
+  summary: {
+    total_waitlisted: number;
+    eligible_now: number;
+    total_vacant_seats: number;
+  };
+  waitlist: WaitlistEntryModel[];
+  seat_summary: WaitlistSeatSummaryModel[];
+}

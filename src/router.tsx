@@ -25,6 +25,7 @@ import { HelpdeskPage } from './pages/HelpdeskPage.tsx';
 import { ReportsPage } from './pages/ReportsPage.tsx';
 import { ApplicationSearchPage } from './pages/ApplicationSearchPage.tsx';
 import { VerifyLetterPage } from './pages/VerifyLetterPage.tsx';
+import { WaitlistPage } from './pages/WaitlistPage.tsx';
 import { clearAuthSession, getRoleHomePath, getStoredUser } from './lib/api.ts';
 import type { UserRoleType } from '../shared/types.ts';
 
@@ -129,6 +130,13 @@ const officerSearchRoute = createRoute({
   component: ApplicationSearchPage,
 });
 
+const officerWaitlistRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/officer/waitlist',
+  beforeLoad: () => requireAuthRole('ADMISSION_OFFICER', 'SUPER_ADMIN'),
+  component: WaitlistPage,
+});
+
 const applicantDashboardRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/applicant/dashboard',
@@ -209,6 +217,7 @@ const routeTree = rootRoute.addChildren([
   officerAnalyticsRoute,
   officerReportsRoute,
   officerSearchRoute,
+  officerWaitlistRoute,
   adminCyclesRoute,
   adminAuditRoute,
 ]);
