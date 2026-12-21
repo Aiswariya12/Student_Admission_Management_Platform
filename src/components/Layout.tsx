@@ -129,9 +129,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="absolute bottom-[-140px] left-1/3 w-[500px] h-[500px] rounded-full bg-indigo-300/25 blur-3xl" />
       </div>
 
-      {/* Top Frosted Crystal Glass Header (hidden on desktop for Executive Dashboard to match full-bleed layout) */}
+      {/* Top Brushed-Chrome Header (hidden on desktop for Executive Dashboard to match full-bleed layout) */}
       <header
-        className={`no-print sticky top-0 z-40 h-15 bg-white/75 backdrop-blur-xl border-b border-blue-200/70 px-3 sm:px-5 lg:px-7 flex items-center justify-between gap-2 shadow-[0_4px_24px_-6px_rgba(37,99,235,0.12)] ${
+        className={`no-print sticky top-0 z-40 h-15 bg-gradient-to-b from-white/95 via-slate-100/90 to-slate-200/85 backdrop-blur-2xl border-b border-white/90 px-3 sm:px-5 lg:px-7 flex items-center justify-between gap-2 shadow-[0_8px_24px_-8px_rgba(15,23,42,0.22),inset_0_-1px_0_rgba(148,163,184,0.35),inset_0_1px_0_rgba(255,255,255,1)] ${
           isExecutiveDashboard ? 'lg:hidden' : ''
         }`}
       >
@@ -145,7 +145,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
           <Link to="/" className="flex items-center gap-2.5 group min-w-0">
-            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-600 via-blue-500 to-sky-400 flex items-center justify-center font-extrabold text-xs tracking-tight shadow-md shadow-blue-500/35 shrink-0 text-white border border-white/60">
+            <div className="w-9 h-9 rounded-full bg-gradient-to-b from-sky-400 via-blue-600 to-blue-800 flex items-center justify-center font-extrabold text-xs tracking-tight glass-sphere shrink-0 text-white">
               EA
             </div>
             <div className="min-w-0">
@@ -227,7 +227,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       <motion.div
                         layoutId="sidebarActivePill"
                         transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                        className="absolute inset-0 bg-gradient-to-r from-blue-600 via-blue-500 to-sky-500 rounded-xl shadow-[0_8px_18px_-4px_rgba(37,99,235,0.45)] border border-blue-300/40"
+                        className="absolute inset-0 glass-btn-primary rounded-xl"
                       />
                     )}
                     <Icon className="w-4 h-4 relative z-10 shrink-0" />
@@ -320,7 +320,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -260 }}
                 transition={{ type: 'spring', stiffness: 320, damping: 30 }}
-                className="no-print fixed inset-y-15 left-0 z-30 w-64 bg-white/85 backdrop-blur-2xl text-slate-700 p-4 border-r border-blue-200/70 lg:hidden shadow-2xl flex flex-col justify-between overflow-y-auto"
+                className="no-print fixed inset-y-15 left-0 z-30 w-64 max-w-[85vw] glass-sidebar text-slate-700 p-4 lg:hidden shadow-2xl flex flex-col justify-between overflow-y-auto"
               >
                 <div>
                   <div className="px-3 py-2 text-[10px] font-extrabold uppercase tracking-widest text-slate-400">
