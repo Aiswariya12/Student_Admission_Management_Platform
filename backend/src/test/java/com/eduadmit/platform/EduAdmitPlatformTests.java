@@ -812,6 +812,114 @@ class EduAdmitPlatformTests {
             .andExpect(jsonPath("$.recipients_notified").value(org.hamcrest.Matchers.greaterThanOrEqualTo(1)));
     }
 
+    @Test @Order(34)
+    void tc34_studentHelpdeskSupportTickets() throws Exception {
+        MvcResult created = mockMvc.perform(post("/api/v1/helpdesk/tickets")
+                .header("Authorization", "Bearer " + newApplicantToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of(
+                    "category", "PAYMENT",
+                    "priority", "HIGH",
+                    "subject", "Verify fee receipt reference",
+                    "description", "Need confirmation on my tuition fee payment receipt."
+                ))))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.ticket.ticket_no").value(org.hamcrest.Matchers.startsWith("TKT-2027-")))
+            .andExpect(jsonPath("$.ticket.status").value("OPEN"))
+            .andReturn();
+
+        long ticketId = objectMapper.readTree(created.getResponse().getContentAsString())
+            .get("ticket").get("ticket_id").asLong();
+
+        mockMvc.perform(patch("/api/v1/helpdesk/tickets/" + ticketId + "/reply")
+                .header("Authorization", "Bearer " + adminToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of(
+                    "status", "RESOLVED",
+                    "admin_reply", "Your receipt has been verified in the financial ledger."
+                ))))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.ticket.status").value("RESOLVED"))
+            .andExpect(jsonPath("$.ticket.admin_reply").value("Your receipt has been verified in the financial ledger."));
+
+        mockMvc.perform(get("/api/v1/helpdesk/tickets")
+                .header("Authorization", "Bearer " + newApplicantToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.summary.resolved").value(org.hamcrest.Matchers.greaterThanOrEqualTo(1)));
+    }
+
+    @Test @Order(35)
+    void tc35_reportsPdfAndExcelExports() throws Exception {
+        for (String type : new String[]{"COURSE_WISE", "STUDENT_ADMISSIONS", "MERIT_LIST"}) {
+            mockMvc.perform(get("/api/v1/officer/reports?type=" + type)
+                    .header("Authorization", "Bearer " + officerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.report_type").value(type))
+                .andExpect(jsonPath("$.columns.length()").value(org.hamcrest.Matchers.greaterThanOrEqualTo(8)));
+        }
+
+        MvcResult pdfRes = mockMvc.perform(get("/api/v1/officer/reports/export/pdf?type=COURSE_WISE")
+                .header("Authorization", "Bearer " + officerToken))
+            .andExpect(status().isOk())
+            .andExpect(header().string("Content-Type", "application/pdf"))
+            .andReturn();
+        byte[] pdfBytes = pdfRes.getResponse().getContentAsByteArray();
+        assertTrue(pdfBytes.length > 400);
+        assertEquals("%PDF-1.4", new String(pdfBytes, 0, 8));
+
+        MvcResult xlsxRes = mockMvc.perform(get("/api/v1/officer/reports/export/excel?type=MERIT_LIST")
+                .header("Authorization", "Bearer " + officerToken))
+            .andExpect(status().isOk())
+            .andReturn();
+        byte[] xlsxBytes = xlsxRes.getResponse().getContentAsByteArray();
+        assertTrue(xlsxBytes.length > 400);
+        assertEquals('P', (char) xlsxBytes[0]);
+        assertEquals('K', (char) xlsxBytes[1]);
+    }
+
+    @Test @Order(36)
+    void tc36_advancedApplicationSearchFilteringSorting() throws Exception {
+        mockMvc.perform(get("/api/v1/officer/applications/search")
+                .param("q", "Priya")
+                .param("program_code", "BT-CSE")
+                .param("sort_by", "merit_rank")
+                .param("sort_dir", "asc")
+                .header("Authorization", "Bearer " + officerToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.total").value(org.hamcrest.Matchers.greaterThanOrEqualTo(1)))
+            .andExpect(jsonPath("$.filters.courses.length()").value(org.hamcrest.Matchers.greaterThanOrEqualTo(6)));
+    }
+
+    @Test @Order(37)
+    void tc37_qrAdmissionLetterVerificationAndEligibilityReasons() throws Exception {
+        MvcResult dashRes = mockMvc.perform(get("/api/v1/applicant/dashboard")
+                .header("Authorization", "Bearer " + newApplicantToken))
+            .andExpect(status().isOk())
+            .andReturn();
+        String vCode = objectMapper.readTree(dashRes.getResponse().getContentAsString())
+            .get("application").get("verification_code").asText();
+        assertTrue(vCode.startsWith("EDU-VRF-"));
+
+        mockMvc.perform(get("/api/v1/verify-letter").param("code", vCode))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.verified").value(true))
+            .andExpect(jsonPath("$.signature_verified").value(true))
+            .andExpect(jsonPath("$.candidate_name").value("Priya Nair"));
+
+        mockMvc.perform(get("/api/v1/verify-letter").param("code", vCode.substring(0, vCode.length() - 4) + "0000"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.verified").value(false));
+
+        mockMvc.perform(get("/api/v1/programs/eligibility")
+                .param("xiiPct", "75")
+                .param("qualification", "HSC_10_2")
+                .param("subjects", "PCM"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.programs[0].min_qualification").exists())
+            .andExpect(jsonPath("$.programs[0].subject_requirement").exists())
+            .andExpect(jsonPath("$.programs[0].eligibility_reasons.length()").value(3));
+    }
+
     private JsonNode findAppInQueue(JsonNode queue, long appId) {
         for (JsonNode n : queue) {
             if (n.get("app_id").asLong() == appId) return n;

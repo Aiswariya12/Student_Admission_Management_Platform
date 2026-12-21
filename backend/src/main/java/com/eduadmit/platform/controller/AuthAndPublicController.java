@@ -273,7 +273,9 @@ public class AuthAndPublicController {
     public ResponseEntity<?> eligibility(
         @RequestParam(required = false) Double xiiPct,
         @RequestParam(required = false) Double entrancePct,
-        @RequestParam(defaultValue = "UNRESERVED") String category
+        @RequestParam(defaultValue = "UNRESERVED") String category,
+        @RequestParam(required = false) String qualification,
+        @RequestParam(required = false) String subjects
     ) {
         AcademicCycle cycle = cycleRepo.findFirstByActiveTrue().orElse(null);
         if (cycle == null) {
@@ -282,6 +284,8 @@ public class AuthAndPublicController {
 
         Enums.CategoryEnum catEnum = parseCategory(category);
         double relaxation = catEnum.getRelaxation();
+        String normQual = qualification != null ? qualification.trim().toUpperCase(Locale.ROOT) : "";
+        String normSubj = subjects != null ? subjects.trim().toUpperCase(Locale.ROOT) : "";
 
         List<Program> programs = programRepo.findAllByOrderByProgramIdAsc();
         List<Map<String, Object>> enriched = new ArrayList<>();
@@ -304,6 +308,14 @@ public class AuthAndPublicController {
                 return qm;
             }).toList();
 
+            boolean isPg = prog.getDegreeLevel().toUpperCase(Locale.ROOT).startsWith("PG");
+            String minQual = isPg ? "Bachelor's Degree (Graduation)" : "10+2 (Class XII / HSC)";
+            String subjReq = prog.getCode().startsWith("BT-")
+                ? "Physics, Chemistry & Mathematics (PCM)"
+                : ("PG-MCA".equalsIgnoreCase(prog.getCode())
+                    ? "Mathematics / Computer Science"
+                    : "Any Recognized Stream / Discipline");
+
             double effectiveCutoff = Math.max(40.0, prog.getMinCutoffPct() - relaxation);
             Map<String, Object> pm = new LinkedHashMap<>();
             pm.put("program_id", prog.getProgramId());
@@ -317,21 +329,53 @@ public class AuthAndPublicController {
             pm.put("annual_fee", prog.getAnnualFee());
             pm.put("prev_year_cutoff", prog.getPrevYearCutoff());
             pm.put("effective_cutoff_pct", effectiveCutoff);
+            pm.put("min_qualification", minQual);
+            pm.put("subject_requirement", subjReq);
             pm.put("quotas", qList);
 
+            boolean qualOk = true;
+            boolean subjOk = true;
+            boolean pctOk = true;
+            List<String> reasons = new ArrayList<>();
+
+            if (!normQual.isBlank()) {
+                qualOk = !isPg || normQual.startsWith("BACHELOR") || normQual.contains("GRADUATE");
+                reasons.add(qualOk
+                    ? "Qualification met (" + minQual + ")."
+                    : "Requires " + minQual + " for postgraduate admission.");
+            }
+            if (!normSubj.isBlank()) {
+                if (prog.getCode().startsWith("BT-")) {
+                    subjOk = "PCM".equals(normSubj);
+                    reasons.add(subjOk
+                        ? "Subject requirement met (PCM verified)."
+                        : "Requires Physics, Chemistry & Mathematics (PCM).");
+                } else if ("PG-MCA".equalsIgnoreCase(prog.getCode())) {
+                    subjOk = "PCM".equals(normSubj) || "MATHS_CS".equals(normSubj) || "BACHELOR_CS_IT".equals(normSubj);
+                    reasons.add(subjOk
+                        ? "Subject requirement met (Mathematics / CS)."
+                        : "Requires Mathematics or Computer Science background.");
+                } else {
+                    reasons.add("Subject requirement met (" + subjReq + ").");
+                }
+            }
             if (xiiPct != null) {
-                boolean ok = xiiPct >= effectiveCutoff;
-                pm.put("eligible", ok);
-                pm.put("eligibilityReason", ok
+                pctOk = xiiPct >= effectiveCutoff;
+                reasons.add(pctOk
                     ? (relaxation > 0
-                        ? "Eligible under " + catEnum.name() + " (" + relaxation + "% statutory relaxation applied)."
-                        : "Meets minimum " + effectiveCutoff + "% cutoff requirement.")
-                    : "Class XII aggregate " + xiiPct + "% is below " + effectiveCutoff + "% threshold.");
+                        ? "Percentage met: " + xiiPct + "% >= " + effectiveCutoff + "% (" + catEnum.name() + " -" + relaxation + "% relaxation)."
+                        : "Percentage met: " + xiiPct + "% >= " + effectiveCutoff + "% minimum cutoff.")
+                    : "Percentage shortfall: " + xiiPct + "% is below " + effectiveCutoff + "% cutoff.");
                 if (entrancePct != null) {
                     pm.put("predictedComposite", MeritEngineService.computeCompositeScore(
                         xiiPct, entrancePct, cycle.getWeightXii(), cycle.getWeightEntrance()
                     ));
                 }
+            }
+            if (xiiPct != null || !normQual.isBlank() || !normSubj.isBlank()) {
+                pm.put("eligible", qualOk && subjOk && pctOk);
+                pm.put("eligibility_reasons", reasons);
+                pm.put("eligibilityReason", String.join(" ", reasons));
             }
             enriched.add(pm);
         }

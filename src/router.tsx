@@ -21,6 +21,10 @@ import { OfficerAnalyticsPage } from './pages/OfficerAnalyticsPage.tsx';
 import { AdminCyclesPage, AuditLogsPage } from './pages/AdminConsolePage.tsx';
 import { CompletenessCheckerPage } from './pages/CompletenessCheckerPage.tsx';
 import { SchedulePage } from './pages/SchedulePage.tsx';
+import { HelpdeskPage } from './pages/HelpdeskPage.tsx';
+import { ReportsPage } from './pages/ReportsPage.tsx';
+import { ApplicationSearchPage } from './pages/ApplicationSearchPage.tsx';
+import { VerifyLetterPage } from './pages/VerifyLetterPage.tsx';
 import { clearAuthSession, getRoleHomePath, getStoredUser } from './lib/api.ts';
 import type { UserRoleType } from '../shared/types.ts';
 
@@ -98,6 +102,33 @@ const scheduleRoute = createRoute({
   component: SchedulePage,
 });
 
+const verifyLetterRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/verify-letter',
+  component: VerifyLetterPage,
+});
+
+const helpdeskRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/helpdesk',
+  beforeLoad: () => requireAuthRole('APPLICANT', 'DOC_VERIFIER', 'ADMISSION_OFFICER', 'SUPER_ADMIN'),
+  component: HelpdeskPage,
+});
+
+const officerReportsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/officer/reports',
+  beforeLoad: () => requireAuthRole('ADMISSION_OFFICER', 'SUPER_ADMIN'),
+  component: ReportsPage,
+});
+
+const officerSearchRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/officer/search',
+  beforeLoad: () => requireAuthRole('ADMISSION_OFFICER', 'SUPER_ADMIN', 'DOC_VERIFIER'),
+  component: ApplicationSearchPage,
+});
+
 const applicantDashboardRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/applicant/dashboard',
@@ -167,6 +198,8 @@ const routeTree = rootRoute.addChildren([
   registerRoute,
   eligibilityRoute,
   scheduleRoute,
+  verifyLetterRoute,
+  helpdeskRoute,
   applicantDashboardRoute,
   applicantApplyRoute,
   applicantCompletenessRoute,
@@ -174,6 +207,8 @@ const routeTree = rootRoute.addChildren([
   verifierWorkbenchRoute,
   officerMeritRoute,
   officerAnalyticsRoute,
+  officerReportsRoute,
+  officerSearchRoute,
   adminCyclesRoute,
   adminAuditRoute,
 ]);

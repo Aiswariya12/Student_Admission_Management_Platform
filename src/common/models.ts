@@ -26,6 +26,9 @@ export interface TelemetryModel {
 
 export interface ProgramEligibilityModel extends ProgramWithQuotas {
   effective_cutoff_pct: number;
+  min_qualification?: string;
+  subject_requirement?: string;
+  eligibility_reasons?: string[];
 }
 
 export interface EligibilityMatrixResponseModel {
@@ -60,6 +63,7 @@ export interface ApplicantProfileModel {
 export interface ApplicationModel {
   app_id: number;
   application_no: string;
+  verification_code?: string;
   status: string;
   composite_score: number | null;
   merit_rank: number | null;
@@ -388,4 +392,91 @@ export interface ScheduleOverviewResponse {
   milestones: ScheduleMilestoneModel[];
   announcements: AnnouncementModel[];
   reminders: DeadlineReminderModel[];
+}
+
+export interface SupportTicketModel {
+  ticket_id: number;
+  ticket_no: string;
+  student_name: string;
+  student_email: string;
+  category: string;
+  subject: string;
+  description: string;
+  priority: 'LOW' | 'NORMAL' | 'HIGH' | 'URGENT';
+  status: 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED';
+  admin_reply: string | null;
+  resolved_by_email: string | null;
+  resolved_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SupportTicketListResponse {
+  tickets: SupportTicketModel[];
+  summary: {
+    total: number;
+    open: number;
+    in_progress: number;
+    resolved: number;
+  };
+}
+
+export interface ReportResponseModel {
+  report_type: 'COURSE_WISE' | 'STUDENT_ADMISSIONS' | 'MERIT_LIST';
+  title: string;
+  cycle_label: string;
+  generated_at: string;
+  columns: string[];
+  rows: string[][];
+}
+
+export interface ApplicationSearchRowModel {
+  app_id: number;
+  application_no: string;
+  full_name: string;
+  email: string;
+  category: string;
+  course_code: string;
+  course_title: string;
+  department: string;
+  board_xii_pct: number;
+  entrance_pct: number;
+  composite_score: number | null;
+  merit_rank: number | null;
+  status: string;
+  allotted_program_code: string | null;
+  application_date: string;
+}
+
+export interface ApplicationSearchResponseModel {
+  results: ApplicationSearchRowModel[];
+  total: number;
+  filters: {
+    courses: string[];
+    departments: string[];
+    statuses: string[];
+  };
+}
+
+export interface VerifyLetterResponseModel {
+  verified: boolean;
+  signature_verified?: boolean;
+  verification_code?: string;
+  application_no?: string;
+  candidate_name?: string;
+  category?: string;
+  cycle_year?: string;
+  application_status?: string;
+  merit_rank?: number | null;
+  composite_score?: number | null;
+  program_code?: string;
+  program_title?: string;
+  department?: string;
+  allotted_quota?: string | null;
+  round_no?: number | null;
+  allocation_status?: string | null;
+  payment_receipt_no?: string | null;
+  paid_amount?: number | null;
+  verified_at?: string;
+  error?: string;
 }

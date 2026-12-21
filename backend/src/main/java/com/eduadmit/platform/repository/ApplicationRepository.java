@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface ApplicationRepository extends JpaRepository<Application, Long> {
+    Optional<Application> findByApplicationNo(String applicationNo);
     Optional<Application> findByApplicant_ProfileIdAndCycle_CycleId(Long applicantId, Long cycleId);
     List<Application> findByCycle_CycleIdAndStatusIn(Long cycleId, List<Enums.AppStatusEnum> statuses);
     List<Application> findByCycle_CycleIdAndStatusNot(Long cycleId, Enums.AppStatusEnum excluded);
