@@ -3,7 +3,7 @@ import { useForm } from '@tanstack/react-form';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { createColumnHelper } from '@tanstack/react-table';
 import { motion } from 'framer-motion';
-import { ShieldCheck, Save, Lock, Unlock } from 'lucide-react';
+import { ShieldCheck, Save, Lock, Unlock, PlusCircle, SlidersHorizontal } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { apiFetch, ApiError } from '../lib/api.ts';
 import { pageVariants } from '../lib/motion.ts';
@@ -26,6 +26,17 @@ export function AdminCyclesPage() {
   const queryClient = useQueryClient();
   const [msg, setMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [catFilter, setCatFilter] = useState<'ALL' | 'UNRESERVED' | 'OBC' | 'SC' | 'ST' | 'EWS'>('ALL');
+  const [courseCode, setCourseCode] = useState('');
+  const [courseTitle, setCourseTitle] = useState('');
+  const [courseLevel, setCourseLevel] = useState('UG - 4 Years');
+  const [courseDept, setCourseDept] = useState('');
+  const [courseDuration, setCourseDuration] = useState(4);
+  const [courseIntake, setCourseIntake] = useState(60);
+  const [courseCutoff, setCourseCutoff] = useState(55);
+  const [courseFee, setCourseFee] = useState(68000);
+  const [selectedQuotaId, setSelectedQuotaId] = useState<number>(0);
+  const [quotaSeats, setQuotaSeats] = useState<number>(0);
+  const [quotaCutoff, setQuotaCutoff] = useState<number>(0);
 
   const { data, isLoading } = useQuery({
     queryKey: ['admin-cycles'],
@@ -406,6 +417,206 @@ export function AdminCyclesPage() {
         pageSizeOptions={[5, 10, 20]}
         searchPlaceholder="Search user name or email..."
       />
+
+      {/* Additive Course & Seat Management Console */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="lg:col-span-7 glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
+          <div className="flex items-center gap-2">
+            <PlusCircle className="w-4 h-4 text-blue-600" />
+            <h2 className="text-sm font-bold text-slate-900">Add New Degree Program (Course &amp; Seat Matrix)</h2>
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+            <div>
+              <label className="block font-semibold text-slate-600 mb-1">Course Code</label>
+              <input
+                value={courseCode}
+                onChange={(e) => setCourseCode(e.target.value)}
+                placeholder="e.g. BT-IT"
+                className="w-full px-3 py-2 rounded-xl glass-input font-mono"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="block font-semibold text-slate-600 mb-1">Course Title</label>
+              <input
+                value={courseTitle}
+                onChange={(e) => setCourseTitle(e.target.value)}
+                placeholder="e.g. B.Tech Information Technology"
+                className="w-full px-3 py-2 rounded-xl glass-input"
+              />
+            </div>
+            <div>
+              <label className="block font-semibold text-slate-600 mb-1">Degree Level</label>
+              <select
+                value={courseLevel}
+                onChange={(e) => setCourseLevel(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl glass-input"
+              >
+                <option value="UG - 4 Years">UG - 4 Years</option>
+                <option value="PG - 2 Years">PG - 2 Years</option>
+              </select>
+            </div>
+            <div>
+              <label className="block font-semibold text-slate-600 mb-1">Department</label>
+              <input
+                value={courseDept}
+                onChange={(e) => setCourseDept(e.target.value)}
+                placeholder="Dept. of IT"
+                className="w-full px-3 py-2 rounded-xl glass-input"
+              />
+            </div>
+            <div>
+              <label className="block font-semibold text-slate-600 mb-1">Duration (Yrs)</label>
+              <input
+                type="number"
+                min={1}
+                max={6}
+                value={courseDuration}
+                onChange={(e) => setCourseDuration(Number(e.target.value))}
+                className="w-full px-3 py-2 rounded-xl glass-input font-mono"
+              />
+            </div>
+            <div>
+              <label className="block font-semibold text-slate-600 mb-1">Total Intake</label>
+              <input
+                type="number"
+                min={5}
+                value={courseIntake}
+                onChange={(e) => setCourseIntake(Number(e.target.value))}
+                className="w-full px-3 py-2 rounded-xl glass-input font-mono"
+              />
+            </div>
+            <div>
+              <label className="block font-semibold text-slate-600 mb-1">Min Cutoff %</label>
+              <input
+                type="number"
+                step="0.5"
+                min={35}
+                max={99}
+                value={courseCutoff}
+                onChange={(e) => setCourseCutoff(Number(e.target.value))}
+                className="w-full px-3 py-2 rounded-xl glass-input font-mono"
+              />
+            </div>
+            <div>
+              <label className="block font-semibold text-slate-600 mb-1">Annual Fee (INR)</label>
+              <input
+                type="number"
+                min={1000}
+                step={500}
+                value={courseFee}
+                onChange={(e) => setCourseFee(Number(e.target.value))}
+                className="w-full px-3 py-2 rounded-xl glass-input font-mono"
+              />
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={async () => {
+              try {
+                await apiFetch('/api/v1/admin/programs', {
+                  method: 'POST',
+                  body: JSON.stringify({
+                    code: courseCode,
+                    title: courseTitle,
+                    degree_level: courseLevel,
+                    department: courseDept || 'Engineering & Technology',
+                    duration_years: courseDuration,
+                    total_intake: courseIntake,
+                    min_cutoff_pct: courseCutoff,
+                    annual_fee: courseFee,
+                  }),
+                });
+                toast.success(`Course ${courseCode.toUpperCase()} & 5 category quotas created.`);
+                setCourseCode('');
+                setCourseTitle('');
+                setCourseDept('');
+                await queryClient.invalidateQueries({ queryKey: ['admin-cycles'] });
+              } catch (err) {
+                toast.error(err instanceof ApiError ? err.message : 'Failed to create course.');
+              }
+            }}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl glass-btn-primary text-xs font-bold"
+          >
+            <PlusCircle className="w-4 h-4" /> Create Course &amp; Generate Seat Matrix
+          </button>
+        </div>
+
+        <div className="lg:col-span-5 glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
+          <div className="flex items-center gap-2">
+            <SlidersHorizontal className="w-4 h-4 text-blue-600" />
+            <h2 className="text-sm font-bold text-slate-900">Adjust Program Seat Quota</h2>
+          </div>
+          <div className="space-y-3 text-xs">
+            <div>
+              <label className="block font-semibold text-slate-600 mb-1">Select Program Quota Row</label>
+              <select
+                value={selectedQuotaId}
+                onChange={(e) => {
+                  const id = Number(e.target.value);
+                  setSelectedQuotaId(id);
+                  const row = (data?.quotas ?? []).find((q) => q.quota_id === id);
+                  if (row) {
+                    setQuotaSeats(row.allocated_seats);
+                    setQuotaCutoff(row.cutoff_score);
+                  }
+                }}
+                className="w-full px-3 py-2 rounded-xl glass-input"
+              >
+                <option value={0}>-- Choose Program &amp; Category --</option>
+                {(data?.quotas ?? []).map((q) => (
+                  <option key={q.quota_id} value={q.quota_id}>
+                    {q.program_code} • {q.category} (Seats: {q.allocated_seats}, Cutoff: {q.cutoff_score}%)
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block font-semibold text-slate-600 mb-1">Allocated Seats</label>
+                <input
+                  type="number"
+                  min={0}
+                  value={quotaSeats}
+                  onChange={(e) => setQuotaSeats(Number(e.target.value))}
+                  className="w-full px-3 py-2 rounded-xl glass-input font-mono"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-600 mb-1">Cutoff Score %</label>
+                <input
+                  type="number"
+                  step="0.1"
+                  min={0}
+                  max={100}
+                  value={quotaCutoff}
+                  onChange={(e) => setQuotaCutoff(Number(e.target.value))}
+                  className="w-full px-3 py-2 rounded-xl glass-input font-mono"
+                />
+              </div>
+            </div>
+            <button
+              type="button"
+              disabled={!selectedQuotaId}
+              onClick={async () => {
+                if (!selectedQuotaId) return;
+                try {
+                  await apiFetch(`/api/v1/admin/quotas/${selectedQuotaId}`, {
+                    method: 'PUT',
+                    body: JSON.stringify({ allocated_seats: quotaSeats, cutoff_score: quotaCutoff }),
+                  });
+                  toast.success('Program seat quota updated.');
+                  await queryClient.invalidateQueries({ queryKey: ['admin-cycles'] });
+                } catch (err) {
+                  toast.error(err instanceof ApiError ? err.message : 'Failed to update quota.');
+                }
+              }}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl glass-btn-primary disabled:opacity-50 text-xs font-bold"
+            >
+              <Save className="w-4 h-4" /> Update Seat Quota
+            </button>
+          </div>
+        </div>
+      </div>
     </motion.div>
   );
 }

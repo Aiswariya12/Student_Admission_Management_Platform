@@ -5,7 +5,10 @@ import com.eduadmit.platform.repository.*;
 import com.eduadmit.platform.security.AuthPrincipal;
 import com.eduadmit.platform.security.SecurityUtils;
 import com.eduadmit.platform.service.AuditService;
+import com.eduadmit.platform.service.CompletenessService;
+import com.eduadmit.platform.service.EmailNotificationService;
 import com.eduadmit.platform.service.MeritEngineService;
+import com.eduadmit.platform.service.OfferPdfService;
 import com.eduadmit.platform.service.PaymentWebhookService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
@@ -41,6 +44,10 @@ public class ApplicantAndDocumentController {
     private final MeritEngineService meritEngineService;
     private final PaymentWebhookService webhookService;
     private final AuditService auditService;
+    private final CompletenessService completenessService;
+    private final OfferPdfService offerPdfService;
+    private final EmailNotificationService emailNotificationService;
+    private final UserRepository userRepo;
     private final ObjectMapper objectMapper;
     private final Path uploadsDir;
 
@@ -56,6 +63,10 @@ public class ApplicantAndDocumentController {
         MeritEngineService meritEngineService,
         PaymentWebhookService webhookService,
         AuditService auditService,
+        CompletenessService completenessService,
+        OfferPdfService offerPdfService,
+        EmailNotificationService emailNotificationService,
+        UserRepository userRepo,
         ObjectMapper objectMapper,
         @Value("${eduadmit.uploads.dir:data/uploads}") String uploadsDirStr
     ) throws Exception {
@@ -70,6 +81,10 @@ public class ApplicantAndDocumentController {
         this.meritEngineService = meritEngineService;
         this.webhookService = webhookService;
         this.auditService = auditService;
+        this.completenessService = completenessService;
+        this.offerPdfService = offerPdfService;
+        this.emailNotificationService = emailNotificationService;
+        this.userRepo = userRepo;
         this.objectMapper = objectMapper;
         this.uploadsDir = Path.of(uploadsDirStr).toAbsolutePath().normalize();
         Files.createDirectories(this.uploadsDir);
@@ -112,6 +127,69 @@ public class ApplicantAndDocumentController {
             "sent_at", n.getSentAt().toString()
         )).toList());
         return ResponseEntity.ok(resp);
+    }
+
+    @GetMapping("/applicant/completeness")
+    @PreAuthorize("hasRole('APPLICANT')")
+    @Transactional(readOnly = true)
+    public ResponseEntity<?> getCompleteness(@AuthenticationPrincipal AuthPrincipal principal) {
+        return ResponseEntity.ok(completenessService.evaluateForUser(principal.userId()));
+    }
+
+    @GetMapping("/applicant/offer-pdf")
+    @PreAuthorize("hasRole('APPLICANT')")
+    @Transactional(readOnly = true)
+    public ResponseEntity<?> downloadOfferPdf(@AuthenticationPrincipal AuthPrincipal principal) {
+        AcademicCycle cycle = cycleRepo.findFirstByActiveTrue().orElse(null);
+        ApplicantProfile profile = profileRepo.findByUser_UserId(principal.userId()).orElse(null);
+        if (cycle == null || profile == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Applicant profile or active cycle not found."));
+        }
+        Application app = appRepo.findByApplicant_ProfileIdAndCycle_CycleId(profile.getProfileId(), cycle.getCycleId()).orElse(null);
+        if (app == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "No application found for active cycle."));
+        }
+        List<SeatAllocation> allocs = allocRepo.findByApplication_AppIdOrderByAllocIdDesc(app.getAppId());
+        if (allocs.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "No seat allotment found to generate PDF offer letter."));
+        }
+        SeatAllocation activeAlloc = allocs.get(0);
+        FeePayment paidPayment = paymentRepo.findByApplication_AppIdOrderByPayIdDesc(app.getAppId()).stream()
+            .filter(p -> p.getStatus() == Enums.PayStatusEnum.VERIFIED)
+            .findFirst().orElse(null);
+
+        byte[] pdfBytes = offerPdfService.generateAdmissionLetterPdf(profile, app, activeAlloc, paidPayment);
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_PDF_VALUE)
+            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"EduAdmit_Admission_Letter_" + app.getApplicationNo() + ".pdf\"")
+            .body(new ByteArrayResource(pdfBytes));
+    }
+
+    @PostMapping("/applicant/notifications/email-summary")
+    @PreAuthorize("hasRole('APPLICANT')")
+    @Transactional
+    public ResponseEntity<?> sendEmailSummary(
+        @AuthenticationPrincipal AuthPrincipal principal,
+        HttpServletRequest req
+    ) {
+        User user = userRepo.findById(principal.userId()).orElse(null);
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "User account not found."));
+        }
+        Map<String, Object> comp = completenessService.evaluateForUser(principal.userId());
+        String subject = "EduAdmit Application Completeness Summary (" + comp.get("percentage") + "%)";
+        String body = "Hello " + user.getFullName() + ", your application completeness is currently "
+            + comp.get("percentage") + "% (" + comp.get("completed_count") + "/" + comp.get("total_count")
+            + " checks complete, Status: " + comp.get("status_label") + ").";
+        NotificationRecord saved = emailNotificationService.sendEmailNotification(user, subject, body);
+        auditService.log(principal.userId(), principal.email(), "APPLICANT", "notifications",
+            String.valueOf(saved.getNotifId()), "EMAIL_SUMMARY_SENT", "Dispatched application summary email to " + user.getEmail(),
+            200, SecurityUtils.getClientIp(req));
+        return ResponseEntity.ok(Map.of(
+            "message", "Email notification dispatched to " + user.getEmail() + ".",
+            "notif_id", saved.getNotifId(),
+            "status", saved.getStatus()
+        ));
     }
 
     @PostMapping("/applications")

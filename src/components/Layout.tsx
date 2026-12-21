@@ -17,9 +17,11 @@ import {
   Menu,
   X,
   GraduationCap,
+  ClipboardCheck,
 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { clearAuthSession, getStoredUser } from '../lib/api.ts';
+import { AiAssistantWidget } from './AiAssistantWidget.tsx';
 
 interface NavItem {
   to: string;
@@ -49,6 +51,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           { to: '/applicant/dashboard', label: 'My Dashboard', icon: LayoutDashboard },
           { to: '/eligibility', label: 'Eligibility Checker', icon: Compass },
           { to: '/applicant/apply', label: '4-Step Application', icon: FileText },
+          { to: '/applicant/completeness', label: 'Completeness Check', icon: ClipboardCheck },
           { to: '/applicant/payments', label: 'Fee & Offer Letter', icon: CreditCard },
           { to: '/', label: 'Public Portal', icon: GraduationCap },
         ];
@@ -339,6 +342,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {children}
         </main>
       </div>
+      <AiAssistantWidget />
     </div>
   );
 }

@@ -19,6 +19,7 @@ import { VerifierWorkbenchPage } from './pages/VerifierWorkbenchPage.tsx';
 import { OfficerMeritPage } from './pages/OfficerMeritPage.tsx';
 import { OfficerAnalyticsPage } from './pages/OfficerAnalyticsPage.tsx';
 import { AdminCyclesPage, AuditLogsPage } from './pages/AdminConsolePage.tsx';
+import { CompletenessCheckerPage } from './pages/CompletenessCheckerPage.tsx';
 import { clearAuthSession, getRoleHomePath, getStoredUser } from './lib/api.ts';
 import type { UserRoleType } from '../shared/types.ts';
 
@@ -104,6 +105,13 @@ const applicantApplyRoute = createRoute({
   component: ApplicationFormPage,
 });
 
+const applicantCompletenessRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/applicant/completeness',
+  beforeLoad: () => requireAuthRole('APPLICANT'),
+  component: CompletenessCheckerPage,
+});
+
 const applicantPaymentsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/applicant/payments',
@@ -153,6 +161,7 @@ const routeTree = rootRoute.addChildren([
   eligibilityRoute,
   applicantDashboardRoute,
   applicantApplyRoute,
+  applicantCompletenessRoute,
   applicantPaymentsRoute,
   verifierWorkbenchRoute,
   officerMeritRoute,
