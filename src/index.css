@@ -84,18 +84,24 @@
   transition: box-shadow 220ms ease, background 220ms ease;
 }
 
-/* Seamless Brushed Silver Sidebar Rail */
+/* Rich Midnight Sapphire-Indigo Metallic Sidebar Rail */
 .glass-sidebar {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.68) 0%,
-    rgba(239, 244, 250, 0.62) 52%,
-    rgba(227, 235, 246, 0.72) 100%
-  );
-  backdrop-filter: blur(28px) saturate(165%);
-  -webkit-backdrop-filter: blur(28px) saturate(165%);
-  border-right: 1px solid rgba(255, 255, 255, 0.55);
-  box-shadow: 12px 0 36px -22px rgba(15, 23, 42, 0.14);
+  background:
+    radial-gradient(ellipse 100% 35% at 50% 0%, rgba(56, 189, 248, 0.22) 0%, transparent 70%),
+    radial-gradient(ellipse 90% 32% at 20% 100%, rgba(99, 102, 241, 0.26) 0%, transparent 72%),
+    linear-gradient(180deg, #0D1B35 0%, #112447 44%, #142B54 78%, #0B162B 100%);
+  border-right: 1px solid rgba(147, 197, 253, 0.16);
+  box-shadow:
+    14px 0 38px -18px rgba(10, 22, 46, 0.45),
+    inset -1px 0 0 rgba(255, 255, 255, 0.08);
+}
+
+.glass-sidebar::-webkit-scrollbar-thumb {
+  background: rgba(148, 197, 255, 0.25);
+}
+
+.glass-sidebar::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 197, 255, 0.42);
 }
 
 /* Interactive Sculpted Alloy Card (soft floating depth + specular hover sweep) */
