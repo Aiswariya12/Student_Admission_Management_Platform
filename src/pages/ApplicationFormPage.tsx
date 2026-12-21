@@ -156,6 +156,68 @@ export function ApplicationFormPage() {
     return Object.keys(errs).length === 0;
   };
 
+  const validateStep1PersonalInfo = (vals = form.state.values) => {
+    const errs: Record<string, string> = {};
+    if (vals.full_name.trim().length < 2) {
+      errs.full_name = 'Full Name is required (at least 2 characters).';
+    }
+    if (!vals.dob) {
+      errs.dob = 'Date of Birth is required.';
+    }
+    if (!vals.gender) {
+      errs.gender = 'Please select your gender.';
+    }
+    if (!vals.category) {
+      errs.category = 'Statutory Category is required.';
+    }
+    if (!vals.phone.trim()) {
+      errs.phone = 'Mobile Number is required.';
+    } else {
+      const phoneErr = validatePhone(vals.phone);
+      if (phoneErr) errs.phone = phoneErr;
+    }
+    if (vals.guardian_name.trim().length < 2) {
+      errs.guardian_name = 'Guardian Name is required.';
+    }
+    if (vals.address.trim().length < 5) {
+      errs.address = 'Residential Address is required (at least 5 characters).';
+    }
+
+    if (Object.keys(errs).length > 0) {
+      setFieldErrors((prev) => ({ ...prev, ...errs }));
+      const msg =
+        'Please complete all Personal Information fields in Step 1 (Full Name, Date of Birth, Mobile Number, Guardian Name, and Address) before moving to the next step.';
+      setFeedback({ type: 'err', msg });
+      toast.warning(msg);
+      return false;
+    }
+    setFieldErrors((prev) => {
+      const next = { ...prev };
+      delete next.full_name;
+      delete next.dob;
+      delete next.gender;
+      delete next.category;
+      delete next.phone;
+      delete next.guardian_name;
+      delete next.address;
+      return next;
+    });
+    setFeedback(null);
+    return true;
+  };
+
+  const goToStep = (targetStep: number) => {
+    if (targetStep > step && step === 1 && !validateStep1PersonalInfo()) {
+      return;
+    }
+    if (targetStep > 1 && step !== 1 && !validateStep1PersonalInfo()) {
+      setStep(1);
+      return;
+    }
+    setFeedback(null);
+    setStep(targetStep);
+  };
+
   const buildPayload = (action: 'DRAFT' | 'SUBMIT', vals: typeof form.state.values) => ({
     ...vals,
     all_india_rank: vals.all_india_rank.trim() ? Number(vals.all_india_rank) : null,
@@ -292,7 +354,7 @@ export function ApplicationFormPage() {
           <button
             key={s.num}
             type="button"
-            onClick={() => setStep(s.num)}
+            onClick={() => goToStep(s.num)}
             className={`px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
               step === s.num
                 ? 'glass-btn-primary'
@@ -351,25 +413,35 @@ export function ApplicationFormPage() {
                         type="date"
                         value={field.state.value}
                         onChange={(e) => field.handleChange(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                        className={`w-full px-3 py-2 rounded-xl border text-sm ${
+                          fieldErrors.dob ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                        }`}
                       />
+                      {fieldErrors.dob && (
+                        <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.dob}</p>
+                      )}
                     </div>
                   )}
                 </form.Field>
                 <form.Field name="gender">
                   {(field) => (
                     <div>
-                      <label className="block text-xs font-semibold text-slate-600 mb-1">Gender</label>
+                      <label className="block text-xs font-semibold text-slate-600 mb-1">Gender *</label>
                       <select
                         value={field.state.value}
                         onChange={(e) => field.handleChange(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"
+                        className={`w-full px-3 py-2 rounded-xl border text-sm bg-white ${
+                          fieldErrors.gender ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                        }`}
                       >
                         <option value="Male">Male</option>
                         <option value="Female">Female</option>
                         <option value="Non-Binary">Non-Binary</option>
                         <option value="Prefer not to say">Prefer not to say</option>
                       </select>
+                      {fieldErrors.gender && (
+                        <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.gender}</p>
+                      )}
                     </div>
                   )}
                 </form.Field>
@@ -396,7 +468,7 @@ export function ApplicationFormPage() {
                 <form.Field name="phone">
                   {(field) => (
                     <div>
-                      <label className="block text-xs font-semibold text-slate-600 mb-1">Mobile Number</label>
+                      <label className="block text-xs font-semibold text-slate-600 mb-1">Mobile Number *</label>
                       <input
                         value={field.state.value}
                         onChange={(e) => field.handleChange(e.target.value)}
@@ -414,24 +486,34 @@ export function ApplicationFormPage() {
                 <form.Field name="guardian_name">
                   {(field) => (
                     <div>
-                      <label className="block text-xs font-semibold text-slate-600 mb-1">Guardian Name</label>
+                      <label className="block text-xs font-semibold text-slate-600 mb-1">Guardian Name *</label>
                       <input
                         value={field.state.value}
                         onChange={(e) => field.handleChange(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                        className={`w-full px-3 py-2 rounded-xl border text-sm ${
+                          fieldErrors.guardian_name ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                        }`}
                       />
+                      {fieldErrors.guardian_name && (
+                        <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.guardian_name}</p>
+                      )}
                     </div>
                   )}
                 </form.Field>
                 <form.Field name="address">
                   {(field) => (
                     <div className="sm:col-span-2">
-                      <label className="block text-xs font-semibold text-slate-600 mb-1">Address</label>
+                      <label className="block text-xs font-semibold text-slate-600 mb-1">Address *</label>
                       <input
                         value={field.state.value}
                         onChange={(e) => field.handleChange(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                        className={`w-full px-3 py-2 rounded-xl border text-sm ${
+                          fieldErrors.address ? 'border-rose-400 bg-rose-50/40' : 'border-slate-300'
+                        }`}
                       />
+                      {fieldErrors.address && (
+                        <p className="text-[11px] font-semibold text-rose-600 mt-1">{fieldErrors.address}</p>
+                      )}
                     </div>
                   )}
                 </form.Field>
@@ -833,7 +915,7 @@ export function ApplicationFormPage() {
           <button
             type="button"
             disabled={step === 4}
-            onClick={() => setStep((s) => Math.min(4, s + 1))}
+            onClick={() => goToStep(Math.min(4, step + 1))}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl glass-btn-primary text-xs font-semibold disabled:opacity-40 transition-colors"
           >
             Next Step <ArrowRight className="w-3.5 h-3.5" />
