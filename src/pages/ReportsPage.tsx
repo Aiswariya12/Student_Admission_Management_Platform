@@ -76,7 +76,7 @@ export function ReportsPage() {
         subtitle="Generate Course-wise Admission Reports, Student Admission Reports & Merit List Reports in PDF and Excel (.xlsx)"
         badge={
           data && (
-            <span className="px-3 py-1 rounded-full glass-pill text-blue-700 text-xs font-bold">
+            <span className="px-3 py-1 rounded-full glass-pill text-teal-700 text-xs font-bold">
               {data.cycle_label} • {data.rows.length} Rows
             </span>
           )
@@ -87,7 +87,7 @@ export function ReportsPage() {
               type="button"
               disabled={downloading !== null}
               onClick={() => handleDownload('pdf')}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl glass-pill text-blue-700 hover:bg-white text-xs font-bold disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl glass-pill text-teal-700 hover:bg-white text-xs font-bold disabled:opacity-60"
             >
               <FileText className="w-3.5 h-3.5" />
               {downloading === 'pdf' ? 'Exporting PDF...' : 'Export PDF'}
@@ -138,9 +138,9 @@ export function ReportsPage() {
         <SkeletonTable rows={6} />
       ) : (
         <div className="glass-panel rounded-2xl overflow-hidden">
-          <div className="p-4 sm:p-5 border-b border-blue-100/70 flex items-center justify-between gap-2">
+          <div className="p-4 sm:p-5 border-b border-teal-100/70 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 text-white flex items-center justify-center shadow-sm">
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-teal-600 to-teal-500 text-white flex items-center justify-center shadow-sm">
                 <BarChart3 className="w-4 h-4" />
               </div>
               <div>
@@ -158,7 +158,7 @@ export function ReportsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-blue-50/60 border-b border-blue-100/80 text-[10px] font-extrabold uppercase tracking-wider text-slate-600">
+                <tr className="bg-teal-50/60 border-b border-teal-100/80 text-[10px] font-extrabold uppercase tracking-wider text-slate-600">
                   {data.columns.map((col) => (
                     <th key={col} className="px-4 py-3 whitespace-nowrap">
                       {col}
@@ -166,7 +166,7 @@ export function ReportsPage() {
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-blue-100/50 text-xs">
+              <tbody className="divide-y divide-teal-100/50 text-xs">
                 {paged.items.length === 0 ? (
                   <tr>
                     <td
@@ -178,7 +178,7 @@ export function ReportsPage() {
                   </tr>
                 ) : (
                   paged.items.map((row, rIdx) => (
-                    <tr key={rIdx} className="hover:bg-blue-50/40 transition-colors">
+                    <tr key={rIdx} className="hover:bg-teal-50/40 transition-colors">
                       {row.map((cell, cIdx) => (
                         <td
                           key={cIdx}

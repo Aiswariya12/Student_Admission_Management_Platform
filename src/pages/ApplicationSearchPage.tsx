@@ -60,7 +60,7 @@ export function ApplicationSearchPage() {
         subtitle="Search by Application ID or Candidate, filter by Course, Department & Admission Status, and sort by Date or Merit Rank"
         badge={
           data && (
-            <span className="px-3 py-1 rounded-full glass-pill text-blue-700 text-xs font-bold">
+            <span className="px-3 py-1 rounded-full glass-pill text-teal-700 text-xs font-bold">
               {data.total} Matching Records
             </span>
           )
@@ -78,7 +78,7 @@ export function ApplicationSearchPage() {
 
       <div className="glass-panel rounded-2xl p-4 sm:p-5 space-y-3">
         <div className="flex items-center gap-2 text-xs font-bold text-slate-700">
-          <Filter className="w-3.5 h-3.5 text-blue-600" />
+          <Filter className="w-3.5 h-3.5 text-teal-600" />
           Search &amp; Multi-Attribute Filter Controls
         </div>
 
@@ -181,7 +181,7 @@ export function ApplicationSearchPage() {
                 type="button"
                 onClick={() => setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))}
                 title={`Direction: ${sortDir.toUpperCase()}`}
-                className="px-2.5 rounded-xl glass-pill text-xs font-bold text-blue-700 inline-flex items-center gap-1"
+                className="px-2.5 rounded-xl glass-pill text-xs font-bold text-teal-700 inline-flex items-center gap-1"
               >
                 <ArrowUpDown className="w-3.5 h-3.5" />
                 {sortDir === 'asc' ? 'ASC' : 'DESC'}
@@ -198,7 +198,7 @@ export function ApplicationSearchPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-blue-50/60 border-b border-blue-100/80 text-[10px] font-extrabold uppercase tracking-wider text-slate-600">
+                <tr className="bg-teal-50/60 border-b border-teal-100/80 text-[10px] font-extrabold uppercase tracking-wider text-slate-600">
                   <th className="px-4 py-3">Application ID</th>
                   <th className="px-4 py-3">Applicant</th>
                   <th className="px-4 py-3">Course &amp; Department</th>
@@ -209,7 +209,7 @@ export function ApplicationSearchPage() {
                   <th className="px-4 py-3">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-blue-100/50 text-xs">
+              <tbody className="divide-y divide-teal-100/50 text-xs">
                 {paged.items.length === 0 ? (
                   <tr>
                     <td colSpan={8} className="px-4 py-10 text-center text-slate-500">
@@ -218,8 +218,8 @@ export function ApplicationSearchPage() {
                   </tr>
                 ) : (
                   paged.items.map((r) => (
-                    <tr key={r.app_id} className="hover:bg-blue-50/40 transition-colors">
-                      <td className="px-4 py-3 font-mono font-bold text-blue-700 whitespace-nowrap">
+                    <tr key={r.app_id} className="hover:bg-teal-50/40 transition-colors">
+                      <td className="px-4 py-3 font-mono font-bold text-teal-700 whitespace-nowrap">
                         {r.application_no}
                       </td>
                       <td className="px-4 py-3">

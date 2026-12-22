@@ -126,7 +126,7 @@ export function HelpdeskPage() {
             : 'Respond to student queries, resolve admission/payment issues, and track ticket SLAs'
         }
         badge={
-          <span className="px-3 py-1 rounded-full glass-pill text-blue-700 text-xs font-bold">
+          <span className="px-3 py-1 rounded-full glass-pill text-teal-700 text-xs font-bold">
             {data.summary.open} Open • {data.summary.resolved} Resolved
           </span>
         }
@@ -151,7 +151,7 @@ export function HelpdeskPage() {
             className="lg:col-span-5 glass-panel rounded-2xl p-4 sm:p-5 space-y-3"
           >
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 text-white flex items-center justify-center shadow-sm">
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-teal-600 to-teal-500 text-white flex items-center justify-center shadow-sm">
                 <MessageSquarePlus className="w-4 h-4" />
               </div>
               <div>
@@ -231,7 +231,7 @@ export function HelpdeskPage() {
         )}
 
         <div className={`${isApplicant ? 'lg:col-span-7' : 'lg:col-span-12'} glass-panel rounded-2xl overflow-hidden flex flex-col`}>
-          <div className="p-4 sm:p-5 border-b border-blue-100/70 flex flex-wrap items-center justify-between gap-3">
+          <div className="p-4 sm:p-5 border-b border-teal-100/70 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-sm font-extrabold text-slate-900">
                 {isApplicant ? 'My Support Tickets' : 'All Student Support Tickets'}
@@ -266,7 +266,7 @@ export function HelpdeskPage() {
                   t.status === 'RESOLVED' || t.status === 'CLOSED'
                     ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                     : t.status === 'IN_PROGRESS'
-                    ? 'bg-blue-50 text-blue-700 border-blue-200'
+                    ? 'bg-teal-50 text-teal-700 border-teal-200'
                     : 'bg-amber-50 text-amber-800 border-amber-200';
                 const priCls =
                   t.priority === 'URGENT' || t.priority === 'HIGH'
@@ -280,7 +280,7 @@ export function HelpdeskPage() {
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="font-mono text-xs font-extrabold text-blue-700">
+                        <span className="font-mono text-xs font-extrabold text-teal-700">
                           {t.ticket_no}
                         </span>
                         <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${statusCls}`}>
@@ -322,7 +322,7 @@ export function HelpdeskPage() {
                         {activeReplyId === t.ticket_id ? (
                           <form
                             onSubmit={(e) => handleStaffReply(e, t.ticket_id)}
-                            className="p-3 rounded-xl bg-blue-50/50 border border-blue-100 space-y-2.5"
+                            className="p-3 rounded-xl bg-teal-50/50 border border-teal-100 space-y-2.5"
                           >
                             <textarea
                               rows={2}
@@ -372,7 +372,7 @@ export function HelpdeskPage() {
                               setReplyText(t.admin_reply ?? '');
                               setNextStatus(t.status === 'RESOLVED' ? 'CLOSED' : 'RESOLVED');
                             }}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg glass-pill text-xs font-bold text-blue-700 hover:bg-white"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg glass-pill text-xs font-bold text-teal-700 hover:bg-white"
                           >
                             <Send className="w-3 h-3" /> Reply / Update Status
                           </button>

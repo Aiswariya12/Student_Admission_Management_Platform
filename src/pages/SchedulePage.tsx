@@ -37,7 +37,7 @@ export function SchedulePage() {
   const isApplicant = user?.role === 'APPLICANT';
   const queryClient = useQueryClient();
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['admission-schedule', user?.user_id ?? 'public'],
     queryFn: () => apiFetch<ScheduleOverviewResponse>('/api/v1/schedule'),
   });
@@ -79,8 +79,35 @@ export function SchedulePage() {
     }
   }, [data?.cycle]);
 
-  if (isLoading || !data) {
+  if (isLoading) {
     return <SkeletonDashboard />;
+  }
+
+  if (isError || !data) {
+    return (
+      <div className="space-y-5">
+        <PageHeader
+          title="Admission Schedule & Important Announcements"
+          subtitle="Track application opening/closing dates, merit publication milestones, and official notices."
+        />
+        <div className="glass-panel rounded-2xl p-8 text-center space-y-3">
+          <div className="w-11 h-11 mx-auto rounded-2xl bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center">
+            <CalendarClock className="w-5 h-5" />
+          </div>
+          <p className="text-sm font-bold text-slate-900">Unable to load schedule right now</p>
+          <p className="text-xs text-slate-500">
+            Please ensure the backend server is reachable and try refreshing.
+          </p>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl glass-btn-primary text-xs font-bold"
+          >
+            Retry Loading
+          </button>
+        </div>
+      </div>
+    );
   }
 
   const { cycle, milestones, announcements, reminders } = data;
@@ -90,7 +117,7 @@ export function SchedulePage() {
     cycle.window_status === 'OPEN'
       ? 'bg-emerald-50/90 text-emerald-700 border-emerald-200'
       : cycle.window_status === 'UPCOMING'
-      ? 'bg-blue-50/90 text-blue-700 border-blue-200'
+      ? 'bg-teal-50/90 text-teal-700 border-teal-200'
       : 'bg-rose-50/90 text-rose-700 border-rose-200';
 
   const handleSaveDates = async (e: React.FormEvent) => {
@@ -244,7 +271,7 @@ export function SchedulePage() {
                 onClick={() => setEditingDates((v) => !v)}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl glass-pill text-xs font-bold text-slate-800 hover:bg-white/95"
               >
-                <Edit3 className="w-3.5 h-3.5 text-blue-600" />
+                <Edit3 className="w-3.5 h-3.5 text-teal-600" />
                 {editingDates ? 'Close Date Editor' : 'Edit Window Dates'}
               </button>
             )}
@@ -311,7 +338,7 @@ export function SchedulePage() {
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
           onSubmit={handleSaveDates}
-          className="glass-panel rounded-2xl p-4 sm:p-5 space-y-3 border border-blue-200/80"
+          className="glass-panel rounded-2xl p-4 sm:p-5 space-y-3 border border-teal-200/80"
         >
           <div className="flex items-center justify-between">
             <div>
@@ -403,7 +430,7 @@ export function SchedulePage() {
               Live countdown tracker synchronized with {cycle.year_label}
             </p>
           </div>
-          <span className="text-[11px] font-bold text-blue-700 glass-pill px-3 py-1 rounded-full">
+          <span className="text-[11px] font-bold text-teal-700 glass-pill px-3 py-1 rounded-full">
             4 Statutory Phases
           </span>
         </div>
@@ -419,7 +446,7 @@ export function SchedulePage() {
                 ? 'bg-amber-50 text-amber-800 border-amber-200'
                 : m.status === 'PASSED'
                 ? 'bg-slate-100 text-slate-600 border-slate-200'
-                : 'bg-blue-50 text-blue-700 border-blue-200';
+                : 'bg-teal-50 text-teal-700 border-teal-200';
             return (
               <motion.div
                 key={m.key}
@@ -428,7 +455,7 @@ export function SchedulePage() {
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-extrabold text-blue-600 uppercase tracking-wider">
+                    <span className="text-[10px] font-extrabold text-teal-600 uppercase tracking-wider">
                       Phase {idx + 1}
                     </span>
                     <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${statusCls}`}>
@@ -436,7 +463,7 @@ export function SchedulePage() {
                     </span>
                   </div>
                   <div className="text-xs font-extrabold text-slate-900">{m.title}</div>
-                  <div className="text-[11px] font-mono font-bold text-blue-700">{m.date}</div>
+                  <div className="text-[11px] font-mono font-bold text-teal-700">{m.date}</div>
                   <p className="text-[11px] text-slate-600 leading-relaxed">{m.description}</p>
                 </div>
               </motion.div>
@@ -449,9 +476,9 @@ export function SchedulePage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         {/* Important Admission Announcements */}
         <div className="lg:col-span-7 glass-panel rounded-2xl overflow-hidden flex flex-col">
-          <div className="p-4 sm:p-5 border-b border-blue-100/70 flex flex-wrap items-center justify-between gap-2">
+          <div className="p-4 sm:p-5 border-b border-teal-100/70 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 text-white flex items-center justify-center shadow-sm">
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-teal-400 to-teal-600 text-white flex items-center justify-center shadow-sm">
                 <Megaphone className="w-4 h-4" />
               </div>
               <div>
@@ -478,7 +505,7 @@ export function SchedulePage() {
           {isStaffManager && showComposer && (
             <form
               onSubmit={handlePublishAnnouncement}
-              className="p-4 sm:p-5 border-b border-blue-100/70 bg-blue-50/40 space-y-3"
+              className="p-4 sm:p-5 border-b border-teal-100/70 bg-teal-50/40 space-y-3"
             >
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="sm:col-span-2">
@@ -540,7 +567,7 @@ export function SchedulePage() {
                       type="checkbox"
                       checked={annPinned}
                       onChange={(e) => setAnnPinned(e.target.checked)}
-                      className="rounded border-blue-300"
+                      className="rounded border-teal-300"
                     />
                     Pin to top
                   </label>
@@ -568,7 +595,7 @@ export function SchedulePage() {
                     ? 'bg-rose-50 text-rose-700 border-rose-200'
                     : a.priority === 'IMPORTANT'
                     ? 'bg-amber-50 text-amber-800 border-amber-200'
-                    : 'bg-blue-50 text-blue-700 border-blue-200';
+                    : 'bg-teal-50 text-teal-700 border-teal-200';
                 return (
                   <div
                     key={a.announcement_id}
@@ -577,7 +604,7 @@ export function SchedulePage() {
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-1.5">
                         {a.pinned && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-teal-800 border border-slate-300">
                             <Pin className="w-2.5 h-2.5" /> PINNED
                           </span>
                         )}
@@ -656,7 +683,7 @@ export function SchedulePage() {
                     ? 'bg-amber-50 text-amber-800 border-amber-200'
                     : r.urgency === 'COMPLETED'
                     ? 'bg-slate-100 text-slate-600 border-slate-200'
-                    : 'bg-blue-50 text-blue-700 border-blue-200';
+                    : 'bg-teal-50 text-teal-700 border-teal-200';
                 return (
                   <div
                     key={r.reminder_key}
@@ -672,7 +699,7 @@ export function SchedulePage() {
                     </div>
                     <div className="text-xs font-bold text-slate-900">{r.title}</div>
                     <p className="text-[11px] text-slate-600 leading-relaxed">{r.message}</p>
-                    <div className="text-[10px] font-semibold text-blue-600">{r.channel}</div>
+                    <div className="text-[10px] font-semibold text-teal-600">{r.channel}</div>
                   </div>
                 );
               })}
@@ -699,7 +726,7 @@ export function SchedulePage() {
               className="glass-panel rounded-2xl p-4 sm:p-5 space-y-3"
             >
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 text-white flex items-center justify-center shadow-sm">
+                <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-600 text-white flex items-center justify-center shadow-sm">
                   <Send className="w-4 h-4" />
                 </div>
                 <div>

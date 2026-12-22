@@ -1,7 +1,7 @@
 export function SkeletonBox({ className = '' }: { className?: string }) {
   return (
     <div
-      className={`relative overflow-hidden rounded-xl bg-blue-100/70 ${className}`}
+      className={`relative overflow-hidden rounded-xl bg-slate-200/70 ${className}`}
       aria-hidden="true"
     >
       <div className="absolute inset-0 -translate-x-full animate-[shimmer_1.4s_infinite] bg-gradient-to-r from-transparent via-white/80 to-transparent" />
@@ -29,7 +29,7 @@ export function SkeletonKpiGrid({ count = 4 }: { count?: number }) {
 export function SkeletonTable({ rows = 6, cols = 6 }: { rows?: number; cols?: number }) {
   return (
     <div className="glass-panel rounded-2xl overflow-hidden">
-      <div className="p-4 border-b border-blue-100/70 flex items-center justify-between gap-4">
+      <div className="p-4 border-b border-slate-200/70 flex items-center justify-between gap-4">
         <SkeletonBox className="h-5 w-48" />
         <SkeletonBox className="h-8 w-56" />
       </div>

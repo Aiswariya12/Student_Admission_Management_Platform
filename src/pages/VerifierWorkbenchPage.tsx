@@ -156,12 +156,12 @@ export function VerifierWorkbenchPage() {
                     }}
                     className={`w-full text-left p-3 rounded-2xl transition-all ${
                       isSelected
-                        ? 'bg-white/95 ring-2 ring-blue-500/40 shadow-md'
+                        ? 'bg-white/95 ring-2 ring-teal-500/40 shadow-md'
                         : 'interactive-tile'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1">
-                      <span className="font-mono text-[11px] font-bold text-blue-700">
+                      <span className="font-mono text-[11px] font-bold text-teal-700">
                         {app.application_no}
                       </span>
                       <StatusBadge status={app.status} />
@@ -186,7 +186,7 @@ export function VerifierWorkbenchPage() {
         <div className="lg:col-span-5 glass-panel rounded-2xl p-4 space-y-3">
           {activeDoc ? (
             <>
-              <div className="flex items-center justify-between gap-2 border-b border-blue-100/80 pb-3">
+              <div className="flex items-center justify-between gap-2 border-b border-teal-100/80 pb-3">
                 <div className="min-w-0">
                   <div className="text-xs font-bold text-slate-900 truncate">{activeDoc.file_name}</div>
                   <div className="text-[10px] font-mono text-slate-400 truncate">
@@ -203,7 +203,7 @@ export function VerifierWorkbenchPage() {
                   <object data={activeDoc.file_url} type="application/pdf" className="w-full h-[320px] sm:h-[420px]">
                     <div className="p-6 text-xs text-slate-500 text-center">
                       PDF uploaded ({activeDoc.file_name}).{' '}
-                      <a href={activeDoc.file_url} target="_blank" rel="noreferrer" className="text-blue-700 underline">
+                      <a href={activeDoc.file_url} target="_blank" rel="noreferrer" className="text-teal-700 underline">
                         Open PDF
                       </a>
                     </div>
@@ -227,7 +227,7 @@ export function VerifierWorkbenchPage() {
         <div className="lg:col-span-4 glass-panel rounded-2xl p-4 space-y-4">
           {activeApp ? (
             <>
-              <div className="border-b border-blue-100/80 pb-3">
+              <div className="border-b border-teal-100/80 pb-3">
                 <h2 className="text-sm font-bold text-slate-900">Claim vs. Document Check</h2>
                 <p className="text-[11px] text-slate-500">
                   {activeApp.full_name} • <span className="font-mono">{activeApp.email}</span>
@@ -249,7 +249,7 @@ export function VerifierWorkbenchPage() {
                 </div>
                 <div className="flex justify-between p-2.5 interactive-tile">
                   <span className="text-slate-500">Entrance Percentile</span>
-                  <span className="font-mono font-bold text-blue-700">{activeApp.entrance_pct} %ile</span>
+                  <span className="font-mono font-bold text-teal-700">{activeApp.entrance_pct} %ile</span>
                 </div>
                 {activeDoc?.verifier_remarks && (
                   <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
@@ -274,7 +274,7 @@ export function VerifierWorkbenchPage() {
                       }}
                       className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs transition-all ${
                         activeDoc?.doc_id === doc.doc_id
-                          ? 'bg-white/95 ring-2 ring-blue-500/35 font-bold text-blue-900 shadow-sm'
+                          ? 'bg-white/95 ring-2 ring-teal-500/35 font-bold text-teal-900 shadow-sm'
                           : 'interactive-tile text-slate-700'
                       }`}
                     >

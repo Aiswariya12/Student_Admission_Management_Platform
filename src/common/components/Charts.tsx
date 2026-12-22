@@ -133,8 +133,8 @@ export function GroupedBarChart({
                       className="relative flex-1 h-full flex items-end justify-center gap-1 sm:gap-1.5 group cursor-pointer max-w-[84px]"
                     >
                       {isHovered && (
-                        <div className="absolute -top-2 left-1/2 -translate-x-1/2 -translate-y-full z-20 bg-slate-900/95 backdrop-blur-md text-white rounded-xl px-2.5 py-2 shadow-xl text-[10px] whitespace-nowrap pointer-events-none border border-blue-400/30">
-                          <div className="font-bold text-sky-300 mb-0.5">{group.label}</div>
+                        <div className="absolute -top-2 left-1/2 -translate-x-1/2 -translate-y-full z-20 bg-[#071A1F]/95 backdrop-blur-md text-white rounded-xl px-2.5 py-2 shadow-xl text-[10px] whitespace-nowrap pointer-events-none border border-teal-400/35">
+                          <div className="font-bold text-amber-300 mb-0.5">{group.label}</div>
                           {group.values.map((v) => (
                             <div key={v.key} className="flex items-center justify-between gap-3 font-mono">
                               <span className="text-slate-300">{v.label}:</span>
@@ -292,8 +292,8 @@ export function DonutRingChart({
                 onMouseLeave={() => setActiveIdx(null)}
                 className={`flex items-center justify-between px-3 py-2 rounded-xl border text-xs transition-colors cursor-pointer ${
                   activeIdx === i
-                    ? 'bg-blue-50/90 border-blue-300 shadow-sm'
-                    : 'bg-white/60 border-blue-100/80 hover:bg-white/85'
+                    ? 'bg-teal-50/90 border-teal-300 shadow-sm'
+                    : 'bg-slate-50/70 border-slate-200/80 hover:bg-white'
                 }`}
               >
                 <div className="flex items-center gap-2 min-w-0">
@@ -360,7 +360,7 @@ export function ScoreBarChart({
         })}
       </div>
 
-      <div className="flex justify-between text-[10px] font-mono text-slate-400 pt-1 border-t border-blue-100/70">
+      <div className="flex justify-between text-[10px] font-mono text-slate-400 pt-1 border-t border-slate-200/70">
         <span>0</span>
         <span>25</span>
         <span>50</span>

@@ -165,8 +165,8 @@ export function EligibilityCheckerPage() {
         label: p.code,
         subLabel: validXii === null ? `Min ${p.effective_cutoff_pct}%` : p.eligible ? 'Eligible' : 'Below Cutoff',
         values: [
-          { key: 'eff', label: 'Min Qualifying %', value: p.effective_cutoff_pct, color: '#2563EB' },
-          { key: 'prev', label: 'Prev Year Cutoff %', value: p.prev_year_cutoff, color: '#7C3AED' },
+          { key: 'eff', label: 'Min Qualifying %', value: p.effective_cutoff_pct, color: '#0D9488' },
+          { key: 'prev', label: 'Prev Year Cutoff %', value: p.prev_year_cutoff, color: '#0F172A' },
         ],
       })),
     [filteredPrograms, validXii]
@@ -302,16 +302,16 @@ export function EligibilityCheckerPage() {
 
             <motion.div
               layout
-              className="rounded-2xl bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-700 text-white p-3.5 space-y-0.5 shadow-lg shadow-blue-500/25 border border-blue-300/40"
+              className="rounded-2xl bg-gradient-to-br from-teal-600 via-teal-700 to-teal-800 text-white p-3.5 space-y-0.5 shadow-lg shadow-teal-500/25 border border-teal-300/40"
             >
-              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-sky-100">
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-teal-100">
                 <Calculator className="w-3.5 h-3.5" />
                 Predicted Composite Merit Score
               </div>
               <div className="text-2xl font-extrabold font-mono">
                 {predictedScore !== null ? `${predictedScore} / 100` : '—'}
               </div>
-              <div className="text-[10.5px] text-blue-100/90 font-mono">
+              <div className="text-[10.5px] text-teal-100/90 font-mono">
                 Formula: ({data?.cycle.weight_xii ?? 0.4} × {validXii ?? 'XII'}) + (
                 {data?.cycle.weight_entrance ?? 0.6} × {validEnt ?? 'Entrance'})
               </div>
@@ -329,7 +329,7 @@ export function EligibilityCheckerPage() {
               {Object.entries(DOC_TYPE_LABELS).map(([k, label]) => (
                 <div key={k} className="px-3 py-2 rounded-xl glass-pill flex items-center justify-between gap-2">
                   <span className="text-[11px] font-bold text-slate-800 truncate">{label}</span>
-                  <span className="text-[10px] text-blue-700 font-semibold shrink-0">
+                  <span className="text-[10px] text-teal-700 font-semibold shrink-0">
                     {k === 'CATEGORY_CERTIFICATE' ? 'Conditional' : 'Mandatory'}
                   </span>
                 </div>
