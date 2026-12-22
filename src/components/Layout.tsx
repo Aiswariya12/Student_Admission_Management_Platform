@@ -121,10 +121,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     SUPER_ADMIN: 'SUPER ADMIN CONSOLE',
   };
 
-  const isExecutiveDashboard = Boolean(user && pathname === '/officer/analytics');
-
   return (
-    <div className="min-h-screen relative flex flex-col overflow-x-hidden">
+    <div className="min-h-screen relative flex flex-col overflow-x-clip">
       {/* Ambient Frosted Glass Background Mesh */}
       <div className="no-print pointer-events-none fixed inset-0 -z-10 overflow-hidden">
         <div className="absolute -top-32 -left-24 w-[480px] h-[480px] rounded-full bg-sky-300/35 blur-3xl" />
@@ -193,8 +191,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <div className="flex flex-1">
         {/* Desktop Midnight Sapphire Metallic Sidebar */}
-        <aside className="no-print hidden lg:flex w-64 shrink-0 glass-sidebar text-slate-200 flex-col justify-between lg:sticky lg:top-15 lg:h-[calc(100vh-3.75rem)] overflow-y-auto relative">
-          <div className="pointer-events-none absolute -bottom-16 -left-12 w-60 h-60 rounded-full bg-gradient-to-tr from-cyan-400/20 via-indigo-500/20 to-transparent blur-3xl" />
+        <aside className="no-print hidden lg:flex w-64 shrink-0 glass-sidebar text-slate-200 flex-col justify-between lg:sticky lg:top-15 lg:self-start lg:h-[calc(100vh-3.75rem)] overflow-y-auto overflow-x-hidden">
+          <div className="pointer-events-none absolute inset-0 overflow-hidden">
+            <div className="absolute -bottom-16 -left-12 w-60 h-60 rounded-full bg-gradient-to-tr from-cyan-400/20 via-indigo-500/20 to-transparent blur-3xl" />
+          </div>
           <div className="p-3.5 relative z-10">
             <div className="px-3 py-2 mb-1 flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.9)]" />
@@ -375,11 +375,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </AnimatePresence>
 
         {/* Main Workspace Content */}
-        <main
-          className={`flex-1 min-w-0 mx-auto w-full pb-20 sm:pb-24 ${
-            isExecutiveDashboard ? 'p-3 sm:p-5 lg:p-6 max-w-[1440px]' : 'p-3 sm:p-6 lg:p-8 max-w-7xl'
-          }`}
-        >
+        <main className="flex-1 min-w-0 mx-auto w-full max-w-[1440px] px-3 pt-3 sm:px-5 sm:pt-5 lg:px-6 lg:pt-6 pb-20 sm:pb-24">
           {children}
         </main>
       </div>
