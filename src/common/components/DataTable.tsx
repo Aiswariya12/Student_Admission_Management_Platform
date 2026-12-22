@@ -110,7 +110,7 @@ export function DataTable<TData>({
           {headerExtra}
           {showSearch && (
             <div className="relative w-full sm:w-56">
-              <Search className="w-3.5 h-3.5 text-blue-500/70 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-teal-600/75 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={globalFilter ?? ''}
@@ -133,7 +133,7 @@ export function DataTable<TData>({
                     key={header.id}
                     onClick={header.column.getToggleSortingHandler()}
                     className={`${compactFooter || dense ? 'px-2 py-2 text-[10.5px]' : 'px-3 py-2.5 text-[11px]'} font-bold tracking-wide text-slate-600 whitespace-nowrap ${
-                      header.column.getCanSort() ? 'cursor-pointer select-none hover:text-blue-700' : ''
+                      header.column.getCanSort() ? 'cursor-pointer select-none hover:text-teal-800' : ''
                     }`}
                   >
                     <span className="inline-flex items-center gap-1">
@@ -172,12 +172,12 @@ export function DataTable<TData>({
       </div>
 
       {compactFooter ? (
-        <div className="px-4 py-2.5 border-t border-blue-100/80 bg-blue-50/30 flex items-center justify-center gap-1.5">
+        <div className="px-4 py-2.5 border-t border-slate-200/70 bg-slate-50/70 flex items-center justify-center gap-1.5">
           {pageIdx > 0 && (
             <button
               type="button"
               onClick={() => table.previousPage()}
-              className="w-7 h-7 rounded-lg glass-pill text-xs font-bold text-slate-600 hover:text-blue-700 flex items-center justify-center"
+              className="w-7 h-7 rounded-lg glass-pill text-xs font-bold text-slate-600 hover:text-teal-800 flex items-center justify-center"
               aria-label="Previous page"
             >
               ‹
@@ -189,7 +189,7 @@ export function DataTable<TData>({
               type="button"
               onClick={() => table.setPageIndex(i)}
               className={`w-7 h-7 rounded-lg text-xs font-bold flex items-center justify-center transition-all ${
-                i === pageIdx ? 'glass-btn-primary' : 'glass-pill text-slate-700 hover:text-blue-700'
+                i === pageIdx ? 'glass-btn-primary' : 'glass-pill text-slate-700 hover:text-teal-800'
               }`}
             >
               {i + 1}
@@ -199,7 +199,7 @@ export function DataTable<TData>({
             type="button"
             disabled={!table.getCanNextPage()}
             onClick={() => table.nextPage()}
-            className="w-7 h-7 rounded-lg glass-pill text-xs font-bold text-slate-600 hover:text-blue-700 disabled:opacity-40 flex items-center justify-center"
+            className="w-7 h-7 rounded-lg glass-pill text-xs font-bold text-slate-600 hover:text-teal-800 disabled:opacity-40 flex items-center justify-center"
             aria-label="Next page"
           >
             ›

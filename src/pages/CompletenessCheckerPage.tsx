@@ -58,7 +58,7 @@ export function CompletenessCheckerPage() {
             className={`px-3 py-1 rounded-full text-xs font-bold border ${
               data.percentage === 100
                 ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                : 'glass-pill text-blue-700'
+                : 'glass-pill text-teal-700'
             }`}
           >
             {data.percentage}% Complete • {data.status_label}
@@ -81,13 +81,13 @@ export function CompletenessCheckerPage() {
         <div className="lg:col-span-4 glass-panel rounded-2xl p-5 flex flex-col items-center text-center space-y-4">
           <div className="relative w-32 h-32">
             <svg viewBox="0 0 112 112" className="w-full h-full -rotate-90">
-              <circle cx="56" cy="56" r={radius} fill="none" stroke="#DBEAFE" strokeWidth="10" />
+              <circle cx="56" cy="56" r={radius} fill="none" stroke="#E2E8F0" strokeWidth="10" />
               <motion.circle
                 cx="56"
                 cy="56"
                 r={radius}
                 fill="none"
-                stroke={data.percentage === 100 ? '#10B981' : '#2563EB'}
+                stroke={data.percentage === 100 ? '#10B981' : '#0D9488'}
                 strokeWidth="10"
                 strokeLinecap="round"
                 strokeDasharray={circumference}
@@ -106,7 +106,7 @@ export function CompletenessCheckerPage() {
 
           <div className="space-y-1.5 w-full">
             <div className="text-sm font-bold text-slate-900 flex items-center justify-center gap-1.5">
-              <ClipboardCheck className="w-4 h-4 text-blue-600" />
+              <ClipboardCheck className="w-4 h-4 text-teal-600" />
               {data.status_label}
             </div>
             {data.application_no && (
@@ -175,7 +175,7 @@ export function CompletenessCheckerPage() {
               {!item.completed && (
                 <Link
                   to={item.action_path}
-                  className="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-xl glass-pill text-[11px] font-bold text-blue-700 hover:bg-white shrink-0 transition-colors"
+                  className="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-xl glass-pill text-[11px] font-bold text-teal-700 hover:bg-white shrink-0 transition-colors"
                 >
                   {item.action_label} <ArrowRight className="w-3 h-3" />
                 </Link>

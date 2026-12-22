@@ -177,7 +177,7 @@ export function AdminCyclesPage() {
       }),
       quotaColHelper.accessor('version', {
         header: '@Version',
-        cell: (info) => <span className="font-mono text-xs text-blue-700 font-bold">v{info.getValue()}</span>,
+        cell: (info) => <span className="font-mono text-xs text-teal-700 font-bold">v{info.getValue()}</span>,
       }),
     ],
     []
@@ -267,7 +267,7 @@ export function AdminCyclesPage() {
         title="Academic Cycle, Category Quotas & RBAC Governance Console"
         subtitle="Super Admin configuration mapped to academic_cycles, program_quotas, and users"
         badge={
-          <span className="px-3 py-1 rounded-full glass-pill text-blue-700 text-xs font-bold">
+          <span className="px-3 py-1 rounded-full glass-pill text-teal-700 text-xs font-bold">
             {activeCycle.year_label}
           </span>
         }
@@ -422,7 +422,7 @@ export function AdminCyclesPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div className="lg:col-span-7 glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
           <div className="flex items-center gap-2">
-            <PlusCircle className="w-4 h-4 text-blue-600" />
+            <PlusCircle className="w-4 h-4 text-teal-600" />
             <h2 className="text-sm font-bold text-slate-900">Add New Degree Program (Course &amp; Seat Matrix)</h2>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
@@ -550,7 +550,7 @@ export function AdminCyclesPage() {
 
         <div className="lg:col-span-5 glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
           <div className="flex items-center gap-2">
-            <SlidersHorizontal className="w-4 h-4 text-blue-600" />
+            <SlidersHorizontal className="w-4 h-4 text-teal-600" />
             <h2 className="text-sm font-bold text-slate-900">Adjust Program Seat Quota</h2>
           </div>
           <div className="space-y-3 text-xs">
@@ -667,7 +667,7 @@ export function AuditLogsPage() {
       }),
       auditColHelper.accessor('action', {
         header: 'Action Type',
-        cell: (info) => <span className="font-mono text-xs font-bold text-blue-700">{info.getValue()}</span>,
+        cell: (info) => <span className="font-mono text-xs font-bold text-teal-700">{info.getValue()}</span>,
       }),
       auditColHelper.display({
         id: 'entity',

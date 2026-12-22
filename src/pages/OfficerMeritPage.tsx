@@ -139,7 +139,7 @@ export function OfficerMeritPage() {
       columnHelper.accessor('composite_score', {
         header: 'Merit Score',
         cell: (info) => (
-          <span className="font-mono text-xs font-extrabold text-blue-700">
+          <span className="font-mono text-xs font-extrabold text-teal-700">
             {info.getValue() ?? '—'}
           </span>
         ),
@@ -209,7 +209,7 @@ export function OfficerMeritPage() {
                 type="checkbox"
                 checked={convertSeats}
                 onChange={(e) => setConvertSeats(e.target.checked)}
-                className="rounded accent-blue-600"
+                className="rounded accent-teal-600"
               />
               Convert Unfilled Quota Seats
             </label>
@@ -217,14 +217,14 @@ export function OfficerMeritPage() {
               type="button"
               disabled={running}
               onClick={handlePromoteWaitlist}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl glass-pill text-xs font-bold text-slate-700 hover:text-blue-700 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl glass-pill text-xs font-bold text-slate-700 hover:text-teal-700 transition-colors"
             >
               <RefreshCw className="w-3.5 h-3.5" /> Promote Waitlist (72h SLA)
             </button>
             <button
               type="button"
               onClick={handleDownloadCsv}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl glass-pill text-xs font-bold text-slate-700 hover:text-blue-700 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl glass-pill text-xs font-bold text-slate-700 hover:text-teal-700 transition-colors"
             >
               <Download className="w-3.5 h-3.5" /> Export BOM CSV
             </button>
@@ -266,10 +266,10 @@ export function OfficerMeritPage() {
           centerValue={data?.ledger?.length ?? 0}
           segments={[
             { label: 'Enrolled', value: statusCounts.enrolled, color: '#10B981' },
-            { label: 'Seat Allotted', value: statusCounts.allotted, color: '#2563EB' },
-            { label: 'Verified (Eligible)', value: statusCounts.verified, color: '#0EA5E9' },
+            { label: 'Seat Allotted', value: statusCounts.allotted, color: '#0D9488' },
+            { label: 'Verified (Eligible)', value: statusCounts.verified, color: '#0891B2' },
             { label: 'Waitlisted', value: statusCounts.waitlisted, color: '#F59E0B' },
-            { label: 'Pending / Verification', value: statusCounts.pending, color: '#7C3AED' },
+            { label: 'Pending / Verification', value: statusCounts.pending, color: '#0F172A' },
           ]}
         />
       )}

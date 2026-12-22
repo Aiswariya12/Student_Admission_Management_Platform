@@ -164,9 +164,9 @@ export function ApplicantDashboardPage() {
               title="Academic Credentials & Merit Score Profile"
               subtitle="Class X, Class XII, Core Stream & Entrance Percentile"
               items={[
-                { label: `Class X (${data.profile.board_x_name})`, value: data.profile.board_x_pct, color: '#2563EB' },
-                { label: `Class XII (${data.profile.board_xii_name})`, value: data.profile.board_xii_pct, color: '#0EA5E9' },
-                { label: `Class XII Core (${data.profile.stream})`, value: data.profile.board_xii_core_pct, color: '#7C3AED' },
+                { label: `Class X (${data.profile.board_x_name})`, value: data.profile.board_x_pct, color: '#0D9488' },
+                { label: `Class XII (${data.profile.board_xii_name})`, value: data.profile.board_xii_pct, color: '#0891B2' },
+                { label: `Class XII Core (${data.profile.stream})`, value: data.profile.board_xii_core_pct, color: '#0F172A' },
                 { label: `${data.profile.entrance_exam}`, value: data.profile.entrance_pct, hint: '%ile', color: '#F59E0B' },
                 ...(app?.composite_score !== null && app?.composite_score !== undefined
                   ? [{ label: 'Composite Merit Score', value: app.composite_score, hint: 'pts', color: '#10B981' }]
@@ -181,14 +181,14 @@ export function ApplicantDashboardPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-blue-100 text-slate-500 uppercase text-[10px]">
+                    <tr className="border-b border-teal-100 text-slate-500 uppercase text-[10px]">
                       <th className="py-1.5">Pref</th>
                       <th className="py-1.5">Program</th>
                       <th className="py-1.5">Merit</th>
                       <th className="py-1.5">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-blue-100/60">
+                  <tbody className="divide-y divide-teal-100/60">
                     {[
                       { num: '#1', code: app.pref1_code, title: app.pref1_title },
                       app.pref2_code ? { num: '#2', code: app.pref2_code, title: app.pref2_title } : null,
@@ -216,7 +216,7 @@ export function ApplicantDashboardPage() {
             ) : (
               <div className="py-4 text-center text-xs text-slate-500">
                 No application draft created yet.{' '}
-                <Link to="/applicant/apply" className="text-blue-700 font-bold underline">
+                <Link to="/applicant/apply" className="text-teal-700 font-bold underline">
                   Start Application
                 </Link>
               </div>
@@ -265,7 +265,7 @@ export function ApplicantDashboardPage() {
                 </div>
                 <div className="p-2.5 interactive-tile">
                   <div className="text-[10px] uppercase text-slate-400 font-bold">{data.profile.entrance_exam}</div>
-                  <div className="font-mono font-bold text-blue-700 mt-0.5 truncate">
+                  <div className="font-mono font-bold text-teal-700 mt-0.5 truncate">
                     {data.profile.entrance_pct}%ile
                     {data.profile.entrance_roll_no ? ` • ${data.profile.entrance_roll_no}` : ''}
                     {data.profile.all_india_rank ? ` • AIR #${data.profile.all_india_rank}` : ''}
@@ -286,7 +286,7 @@ export function ApplicantDashboardPage() {
             <div className="p-4">
               <div className="flex items-center justify-between mb-2.5">
                 <h3 className="text-sm font-bold text-slate-900">Recent System Notifications</h3>
-                <Bell className="w-4 h-4 text-blue-600" />
+                <Bell className="w-4 h-4 text-teal-600" />
               </div>
               <div className="space-y-2">
                 {pagedNotifs.items.length === 0 ? (

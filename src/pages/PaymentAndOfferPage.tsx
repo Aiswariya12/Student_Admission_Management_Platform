@@ -144,7 +144,7 @@ export function PaymentAndOfferPage() {
       txColHelper.accessor('receipt_no', {
         header: 'Receipt No',
         cell: (info) => (
-          <span className="font-mono text-xs font-semibold text-blue-700">
+          <span className="font-mono text-xs font-semibold text-teal-700">
             {info.getValue() ?? '—'}
           </span>
         ),
@@ -173,7 +173,7 @@ export function PaymentAndOfferPage() {
             <button
               type="button"
               onClick={() => handleDownloadReceiptPdf(row.pay_id, row.receipt_no)}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg glass-pill text-[11px] font-bold text-blue-700 hover:bg-white transition-colors"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg glass-pill text-[11px] font-bold text-teal-700 hover:bg-white transition-colors"
             >
               <Download className="w-3 h-3" /> PDF Receipt
             </button>
@@ -307,7 +307,7 @@ export function PaymentAndOfferPage() {
                 <button
                   type="button"
                   onClick={handleDownloadPdf}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl glass-pill text-blue-700 hover:bg-white text-xs font-bold transition-transform active:scale-95"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl glass-pill text-teal-700 hover:bg-white text-xs font-bold transition-transform active:scale-95"
                 >
                   <Download className="w-4 h-4" /> Download PDF Letter
                 </button>
@@ -335,13 +335,13 @@ export function PaymentAndOfferPage() {
       {/* Application Fee Payment Card (Available prior to Merit Allotment) */}
       <div className="no-print glass-panel rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 text-white flex items-center justify-center shrink-0 glass-sphere">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-600 to-teal-500 text-white flex items-center justify-center shrink-0 glass-sphere">
             <Receipt className="w-5 h-5" />
           </div>
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-sm font-bold text-slate-900">Application Processing Fee</h2>
-              <span className="px-2.5 py-0.5 rounded-full glass-pill text-[11px] font-bold font-mono text-blue-700">
+              <span className="px-2.5 py-0.5 rounded-full glass-pill text-[11px] font-bold font-mono text-teal-700">
                 ₹{(historyData?.application_fee_amount ?? 1000).toLocaleString('en-IN')}.00 ({profile?.category ?? 'UNRESERVED'})
               </span>
               {appFeeVerified && <StatusBadge status="VERIFIED" />}
@@ -361,7 +361,7 @@ export function PaymentAndOfferPage() {
             <button
               type="button"
               onClick={() => handleDownloadReceiptPdf(appFeeVerified.pay_id, appFeeVerified.receipt_no)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl glass-pill text-blue-700 hover:bg-white text-xs font-bold"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl glass-pill text-teal-700 hover:bg-white text-xs font-bold"
             >
               <Download className="w-3.5 h-3.5" /> Download Receipt ({appFeeVerified.receipt_no})
             </button>
@@ -405,13 +405,13 @@ export function PaymentAndOfferPage() {
           <div className="no-print lg:col-span-5 glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold text-slate-900">Allotted Seat &amp; Fee Breakdown</h2>
-              <span className="px-2.5 py-0.5 rounded-full glass-pill text-blue-700 text-[11px] font-bold">
+              <span className="px-2.5 py-0.5 rounded-full glass-pill text-teal-700 text-[11px] font-bold">
                 Round {activeAlloc.round_no}
               </span>
             </div>
 
-            <div className="p-4 rounded-xl bg-blue-50/70 border border-blue-200/80 space-y-1">
-              <div className="text-[11px] font-bold uppercase text-blue-700">
+            <div className="p-4 rounded-xl bg-teal-50/70 border border-teal-200/80 space-y-1">
+              <div className="text-[11px] font-bold uppercase text-teal-700">
                 {activeAlloc.program_code} • {activeAlloc.status}
               </div>
               <div className="text-base font-extrabold text-slate-900">{activeAlloc.program_title}</div>
@@ -483,9 +483,9 @@ export function PaymentAndOfferPage() {
           </div>
 
           <div className="lg:col-span-7 glass-panel rounded-2xl p-5 sm:p-8 space-y-6">
-            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-blue-100 pb-4">
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-teal-100 pb-4">
               <div>
-                <div className="text-[11px] font-bold uppercase tracking-widest text-blue-700">
+                <div className="text-[11px] font-bold uppercase tracking-widest text-teal-700">
                   BPUT • HI-TECH INSTITUTE OF TECHNOLOGY
                 </div>
                 <h2 className="text-xl font-extrabold text-slate-900 mt-1">
@@ -530,15 +530,15 @@ export function PaymentAndOfferPage() {
                 </div>
               </div>
 
-              <div className="sm:col-span-4 bg-gradient-to-br from-blue-700 via-blue-800 to-indigo-900 text-white rounded-2xl p-4 flex flex-col items-center text-center shadow-lg border border-blue-300/40">
-                <div className="text-[10px] font-bold uppercase tracking-widest text-sky-200 mb-2">
+              <div className="sm:col-span-4 bg-gradient-to-br from-teal-700 via-teal-800 to-slate-900 text-white rounded-2xl p-4 flex flex-col items-center text-center shadow-lg border border-teal-300/40">
+                <div className="text-[10px] font-bold uppercase tracking-widest text-teal-200 mb-2">
                   Digital Student ID
                 </div>
                 <div className="bg-white p-2 rounded-xl shadow-inner">
                   <QRCodeSVG value={qrPayload} size={108} level="M" />
                 </div>
                 <div className="mt-2.5 text-xs font-bold truncate max-w-full">{profile?.full_name}</div>
-                <div className="text-[10px] font-mono text-blue-200/80">{app?.application_no}</div>
+                <div className="text-[10px] font-mono text-teal-200/80">{app?.application_no}</div>
                 <div className="mt-1 px-2 py-0.5 rounded bg-white/15 text-white text-[10px] font-semibold">
                   {activeAlloc.program_code}
                 </div>
@@ -546,7 +546,7 @@ export function PaymentAndOfferPage() {
                   <Link
                     to="/verify-letter"
                     search={{ code: verificationCode }}
-                    className="mt-2 text-[10px] font-semibold underline text-sky-200 hover:text-white"
+                    className="mt-2 text-[10px] font-semibold underline text-teal-200 hover:text-white"
                   >
                     Verify QR Authenticity →
                   </Link>
@@ -562,7 +562,7 @@ export function PaymentAndOfferPage() {
         <DataTable
           title="Online Fee Transaction History & Automatic Payment Receipts"
           titleIcon={
-            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-600 to-sky-500 text-white flex items-center justify-center shrink-0">
+            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-teal-600 to-teal-500 text-white flex items-center justify-center shrink-0">
               <FileText className="w-3.5 h-3.5" />
             </div>
           }
@@ -589,7 +589,7 @@ export function PaymentAndOfferPage() {
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <CreditCard className="w-5 h-5 text-blue-600" />
+                  <CreditCard className="w-5 h-5 text-teal-600" />
                   <h3 className="text-base font-bold text-slate-900">Razorpay Gateway Checkout</h3>
                 </div>
                 <span className="font-mono text-[11px] px-2 py-0.5 rounded glass-pill text-slate-600">
@@ -604,7 +604,7 @@ export function PaymentAndOfferPage() {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500">Payable Tuition:</span>
-                  <span className="font-mono font-extrabold text-blue-700 text-sm">
+                  <span className="font-mono font-extrabold text-teal-700 text-sm">
                     ₹{checkoutOrder.amount.toLocaleString('en-IN')}.00
                   </span>
                 </div>

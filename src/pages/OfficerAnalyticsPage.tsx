@@ -47,41 +47,41 @@ import { FilterChips, KpiCard } from '../common/components/UiPrimitives.tsx';
 
 const eligColHelper = createColumnHelper<ProgramEligibilityModel>();
 
-const PROGRAM_DOT_COLORS = ['#2563EB', '#7C3AED', '#10B981', '#0EA5E9', '#F59E0B', '#EC4899'];
+const PROGRAM_DOT_COLORS = ['#0D9488', '#0F172A', '#059669', '#D97706', '#0891B2', '#E11D48'];
 
 const CATEGORY_CHIP_STYLES: Record<
   string,
   { bg: string; border: string; text: string; donut: string }
 > = {
   UNRESERVED: {
-    bg: 'bg-sky-50/90',
-    border: 'border-sky-200/90',
-    text: 'text-blue-700',
-    donut: '#2563EB',
+    bg: 'bg-teal-50/90',
+    border: 'border-teal-200/90',
+    text: 'text-teal-800',
+    donut: '#0D9488',
   },
   OBC: {
     bg: 'bg-emerald-50/90',
     border: 'border-emerald-200/90',
-    text: 'text-emerald-700',
-    donut: '#10B981',
+    text: 'text-emerald-800',
+    donut: '#059669',
   },
   SC: {
     bg: 'bg-amber-50/90',
     border: 'border-amber-200/90',
-    text: 'text-amber-700',
-    donut: '#F59E0B',
+    text: 'text-amber-800',
+    donut: '#D97706',
   },
   ST: {
-    bg: 'bg-violet-50/90',
-    border: 'border-violet-200/90',
-    text: 'text-violet-700',
-    donut: '#7C3AED',
+    bg: 'bg-slate-100/90',
+    border: 'border-slate-300/80',
+    text: 'text-slate-800',
+    donut: '#0F172A',
   },
   EWS: {
     bg: 'bg-cyan-50/90',
     border: 'border-cyan-200/90',
-    text: 'text-cyan-700',
-    donut: '#0EA5E9',
+    text: 'text-cyan-800',
+    donut: '#0891B2',
   },
 };
 
@@ -165,7 +165,7 @@ export function OfficerAnalyticsPage() {
               type="button"
               onClick={() => setSelectedCode(info.getValue())}
               className={`font-mono text-xs font-extrabold transition-colors text-left ${
-                isActive ? 'text-blue-700 underline decoration-blue-400 underline-offset-4' : 'text-slate-800 hover:text-blue-600'
+                isActive ? 'text-teal-700 underline decoration-teal-400 underline-offset-4' : 'text-slate-800 hover:text-teal-600'
               }`}
             >
               {info.getValue()}
@@ -256,14 +256,14 @@ export function OfficerAnalyticsPage() {
       sub: 'Registered',
       count: data.funnel.registered_accounts,
       icon: Users,
-      sphere: 'from-sky-400 via-blue-500 to-blue-700',
+      sphere: 'from-teal-400 via-teal-500 to-teal-700',
     },
     {
       label: 'Submitted',
       sub: 'Applications',
       count: data.funnel.submitted_applications,
       icon: FileText,
-      sphere: 'from-cyan-400 via-sky-500 to-blue-600',
+      sphere: 'from-cyan-400 via-teal-500 to-teal-600',
     },
     {
       label: 'Verified',
@@ -284,7 +284,7 @@ export function OfficerAnalyticsPage() {
       sub: 'Confirmed',
       count: data.funnel.fee_paid_enrolled,
       icon: ShieldCheck,
-      sphere: 'from-violet-400 via-indigo-500 to-purple-700',
+      sphere: 'from-violet-400 via-emerald-600 to-purple-700',
     },
   ];
 
@@ -313,7 +313,7 @@ export function OfficerAnalyticsPage() {
     subLabel: p.avg_merit !== null ? `Avg Merit: ${p.avg_merit}` : 'Awaiting Merit Run',
     values: [
       { key: 'intake', label: 'Sanctioned Intake', value: p.total_intake, color: '#93C5FD' },
-      { key: 'filled', label: 'Filled Seats', value: p.filled_seats, color: '#2563EB' },
+      { key: 'filled', label: 'Filled Seats', value: p.filled_seats, color: '#0D9488' },
     ],
   }));
 
@@ -321,8 +321,8 @@ export function OfficerAnalyticsPage() {
     label: p.code,
     subLabel: validXii === null ? `Min ${p.effective_cutoff_pct}%` : p.eligible ? 'Eligible' : 'Below Cutoff',
     values: [
-      { key: 'eff', label: 'Min Qualifying %', value: p.effective_cutoff_pct, color: '#0EA5E9' },
-      { key: 'prev', label: 'Prev Year Cutoff %', value: p.prev_year_cutoff, color: '#7C3AED' },
+      { key: 'eff', label: 'Min Qualifying %', value: p.effective_cutoff_pct, color: '#0891B2' },
+      { key: 'prev', label: 'Prev Year Cutoff %', value: p.prev_year_cutoff, color: '#0F172A' },
     ],
   }));
 
@@ -340,34 +340,27 @@ export function OfficerAnalyticsPage() {
       exit="exit"
       className="space-y-5"
     >
-      {/* Top Executive Glass Header with Sunlit Campus Skyline Backdrop */}
-      <div className="no-print glass-panel rounded-2xl p-4 sm:p-5 relative overflow-hidden">
-        {/* Soft Architectural Campus & Greenery Skyline SVG Backdrop */}
+      {/* Top Executive Header with Obsidian-Teal & Gold Campus Skyline */}
+      <div className="no-print hero-obsidian text-white rounded-2xl p-4 sm:p-5 relative overflow-hidden">
+        <div className="hero-grid-pattern pointer-events-none absolute inset-0 opacity-60" />
+        {/* Architectural Campus Silhouette SVG */}
         <svg
           viewBox="0 0 640 120"
           preserveAspectRatio="xMaxYMax slice"
-          className="pointer-events-none absolute right-0 top-0 bottom-0 h-full w-full sm:w-2/3 opacity-45"
+          className="pointer-events-none absolute right-0 top-0 bottom-0 h-full w-full sm:w-2/3 opacity-30"
           aria-hidden="true"
         >
           <defs>
-            <linearGradient id="skyFade" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="1" />
-              <stop offset="38%" stopColor="#E0F2FE" stopOpacity="0.65" />
-              <stop offset="100%" stopColor="#BAE6FD" stopOpacity="0.85" />
-            </linearGradient>
             <linearGradient id="campusBldg" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#EFF6FF" />
-              <stop offset="100%" stopColor="#BFDBFE" />
+              <stop offset="0%" stopColor="#14B8A6" stopOpacity="0.45" />
+              <stop offset="100%" stopColor="#071A1F" stopOpacity="0.7" />
             </linearGradient>
           </defs>
-          <rect width="640" height="120" fill="url(#skyFade)" />
-          {/* Main Modern Campus Block */}
-          <rect x="260" y="34" width="135" height="86" rx="4" fill="url(#campusBldg)" stroke="#93C5FD" strokeWidth="1" />
-          <rect x="395" y="48" width="95" height="72" rx="3" fill="#DBEAFE" stroke="#93C5FD" strokeWidth="1" />
-          <rect x="210" y="56" width="52" height="64" rx="3" fill="#E0F2FE" stroke="#BAE6FD" strokeWidth="1" />
-          {/* Campus Windows */}
+          <rect x="260" y="34" width="135" height="86" rx="4" fill="url(#campusBldg)" stroke="#5EEAD4" strokeWidth="1" />
+          <rect x="395" y="48" width="95" height="72" rx="3" fill="#0F3941" stroke="#5EEAD4" strokeWidth="1" />
+          <rect x="210" y="56" width="52" height="64" rx="3" fill="#0B2A32" stroke="#5EEAD4" strokeWidth="1" />
           {[46, 60, 74, 88].map((y) => (
-            <g key={y} fill="#38BDF8" fillOpacity="0.45">
+            <g key={y} fill="#FBBF24" fillOpacity="0.45">
               <rect x="274" y={y} width="16" height="8" rx="1.5" />
               <rect x="298" y={y} width="16" height="8" rx="1.5" />
               <rect x="322" y={y} width="16" height="8" rx="1.5" />
@@ -376,42 +369,41 @@ export function OfficerAnalyticsPage() {
             </g>
           ))}
           {[60, 74, 88].map((y) => (
-            <g key={`w2-${y}`} fill="#60A5FA" fillOpacity="0.4">
+            <g key={`w2-${y}`} fill="#5EEAD4" fillOpacity="0.4">
               <rect x="406" y={y} width="16" height="8" rx="1.5" />
               <rect x="430" y={y} width="16" height="8" rx="1.5" />
               <rect x="454" y={y} width="16" height="8" rx="1.5" />
             </g>
           ))}
-          {/* Sunlit Campus Trees */}
-          <circle cx="515" cy="96" r="24" fill="#34D399" fillOpacity="0.42" />
-          <circle cx="548" cy="90" r="28" fill="#10B981" fillOpacity="0.38" />
-          <circle cx="586" cy="98" r="22" fill="#34D399" fillOpacity="0.45" />
-          <circle cx="235" cy="102" r="18" fill="#34D399" fillOpacity="0.35" />
+          <circle cx="515" cy="96" r="24" fill="#10B981" fillOpacity="0.32" />
+          <circle cx="548" cy="90" r="28" fill="#14B8A6" fillOpacity="0.28" />
+          <circle cx="586" cy="98" r="22" fill="#F59E0B" fillOpacity="0.25" />
+          <circle cx="235" cy="102" r="18" fill="#10B981" fillOpacity="0.28" />
         </svg>
 
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 relative z-10">
           <div className="flex items-start sm:items-center gap-3.5 min-w-0">
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-300 via-amber-500 to-orange-500 text-white flex items-center justify-center shrink-0 glass-sphere">
+            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-300 via-amber-500 to-amber-700 text-[#071A1F] flex items-center justify-center shrink-0 glass-sphere">
               <Crown className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <h1 className="text-base sm:text-xl font-extrabold text-slate-900 tracking-tight">
+              <h1 className="text-base sm:text-xl font-extrabold text-white tracking-tight">
                 Executive Admission Analytics &amp; Conversion Funnel
               </h1>
-              <p className="text-xs text-slate-600 mt-0.5">
+              <p className="text-xs text-teal-100/80 mt-0.5">
                 Real-time intake telemetry across {data.cycle.year_label} • Statutory Quota Utilization
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl glass-pill text-xs font-bold text-slate-800">
-              <Calendar className="w-3.5 h-3.5 text-blue-600" />
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/18 text-xs font-bold text-amber-200">
+              <Calendar className="w-3.5 h-3.5 text-amber-300" />
               {data.cycle.year_label}
             </span>
             {user && (
-              <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl glass-pill text-xs font-bold text-slate-800">
-                <span className="w-5 h-5 rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 text-white text-[10px] flex items-center justify-center">
+              <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 border border-white/18 text-xs font-bold text-white">
+                <span className="w-5 h-5 rounded-full bg-gradient-to-br from-teal-400 to-emerald-600 text-white text-[10px] flex items-center justify-center">
                   {user.full_name.slice(0, 1)}
                 </span>
                 <span className="truncate max-w-[140px]">
@@ -422,7 +414,7 @@ export function OfficerAnalyticsPage() {
             <button
               type="button"
               onClick={handleExportCsv}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl glass-pill text-xs font-bold text-slate-700 hover:text-blue-700 transition-colors"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/12 border border-white/20 text-xs font-bold text-white hover:bg-white/20 transition-colors"
               title="Export CSV"
             >
               <Download className="w-3.5 h-3.5" /> CSV
@@ -430,7 +422,7 @@ export function OfficerAnalyticsPage() {
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl glass-btn-primary text-xs font-bold transition-transform active:scale-95"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl glass-btn-gold text-xs font-extrabold transition-transform active:scale-95"
               title="Print PDF"
             >
               <Printer className="w-3.5 h-3.5" /> Print
@@ -486,7 +478,7 @@ export function OfficerAnalyticsPage() {
           className="xl:col-span-6 glass-panel rounded-2xl p-4 sm:p-5 h-full flex flex-col justify-between space-y-4"
         >
           <div className="flex items-start gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 text-white flex items-center justify-center shrink-0 glass-sphere">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-teal-600 to-teal-500 text-white flex items-center justify-center shrink-0 glass-sphere">
               <Filter className="w-4 h-4" />
             </div>
             <div>
@@ -515,7 +507,7 @@ export function OfficerAnalyticsPage() {
                       >
                         <Icon className="w-5 h-5" />
                       </div>
-                      <span className="absolute -bottom-1 -right-1.5 px-1.5 py-0.5 rounded-full bg-white text-slate-900 border border-blue-200 text-[10px] font-extrabold font-mono shadow-sm">
+                      <span className="absolute -bottom-1 -right-1.5 px-1.5 py-0.5 rounded-full bg-white text-slate-900 border border-teal-200 text-[10px] font-extrabold font-mono shadow-sm">
                         {st.count}
                       </span>
                     </div>
@@ -540,7 +532,7 @@ export function OfficerAnalyticsPage() {
         >
           <div className="p-4 sm:p-5 pb-2 flex items-start justify-between gap-2">
             <div className="flex items-start gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shrink-0 glass-sphere">
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-teal-600 to-teal-700 text-white flex items-center justify-center shrink-0 glass-sphere">
                 <BarChart3 className="w-4 h-4" />
               </div>
               <div>
@@ -553,7 +545,7 @@ export function OfficerAnalyticsPage() {
             <button
               type="button"
               onClick={() => setIntakeViewMode((m) => (m === 'table' ? 'chart' : 'table'))}
-              className="w-8 h-8 rounded-xl glass-pill text-blue-700 hover:bg-white transition-colors flex items-center justify-center shrink-0"
+              className="w-8 h-8 rounded-xl glass-pill text-teal-700 hover:bg-white transition-colors flex items-center justify-center shrink-0"
               title={intakeViewMode === 'table' ? 'Switch to Graph View' : 'Switch to Table View'}
             >
               <ArrowUpRight className="w-4 h-4" />
@@ -569,7 +561,7 @@ export function OfficerAnalyticsPage() {
               <div className="overflow-x-auto px-4 sm:px-5 pb-2">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-blue-100/90 text-[11px] font-bold text-slate-600">
+                    <tr className="border-b border-teal-100/90 text-[11px] font-bold text-slate-600">
                       <th className="py-2">Program</th>
                       <th className="py-2 text-center">Sanctioned Intake</th>
                       <th className="py-2 text-center">Filled Seats</th>
@@ -577,7 +569,7 @@ export function OfficerAnalyticsPage() {
                       <th className="py-2 text-center">Avg Merit</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-blue-100/50">
+                  <tbody className="divide-y divide-teal-100/50">
                     {pagedIntake.items.map((row, idx) => {
                       const fillPct = row.total_intake
                         ? ((row.filled_seats / row.total_intake) * 100).toFixed(1)
@@ -587,7 +579,7 @@ export function OfficerAnalyticsPage() {
                         <tr
                           key={row.program_id}
                           onClick={() => setSelectedCode(row.code)}
-                          className="cursor-pointer hover:bg-blue-50/60 transition-colors"
+                          className="cursor-pointer hover:bg-teal-50/60 transition-colors"
                         >
                           <td className="py-2.5 font-mono font-bold text-slate-800 flex items-center gap-2">
                             <span
@@ -633,7 +625,7 @@ export function OfficerAnalyticsPage() {
           className="xl:col-span-6 glass-panel rounded-2xl p-4 sm:p-5 h-full flex flex-col justify-between space-y-4"
         >
           <div className="flex items-start gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-white flex items-center justify-center shrink-0 glass-sphere">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-teal-500 to-teal-600 text-white flex items-center justify-center shrink-0 glass-sphere">
               <Scale className="w-4 h-4" />
             </div>
             <div>
@@ -647,7 +639,7 @@ export function OfficerAnalyticsPage() {
           <div className="flex flex-col sm:flex-row items-center gap-4">
             <div className="relative w-28 h-28 shrink-0">
               <svg viewBox="0 0 110 110" className="w-full h-full -rotate-90">
-                <circle cx="55" cy="55" r={donutRadius} fill="none" stroke="#DBEAFE" strokeWidth="12" />
+                <circle cx="55" cy="55" r={donutRadius} fill="none" stroke="#E2E8F0" strokeWidth="12" />
                 {categoryRows.map((c) => {
                   const style = CATEGORY_CHIP_STYLES[c.category] ?? CATEGORY_CHIP_STYLES.UNRESERVED;
                   const dashLen = (c.filled / donutSum) * donutCircumference;
@@ -673,7 +665,7 @@ export function OfficerAnalyticsPage() {
                 <div className="text-sm font-extrabold font-mono text-slate-900 leading-none">
                   {totalCatFilled}
                 </div>
-                <div className="w-12 h-px bg-blue-200 my-1" />
+                <div className="w-12 h-px bg-teal-200 my-1" />
                 <div className="text-xs font-extrabold font-mono text-slate-700 leading-none">
                   {totalCatFilled} / {totalCatAlloc}
                 </div>
@@ -711,7 +703,7 @@ export function OfficerAnalyticsPage() {
         >
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="flex items-start gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shrink-0 glass-sphere">
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-teal-600 to-teal-700 text-white flex items-center justify-center shrink-0 glass-sphere">
                 <ShieldCheck className="w-4 h-4" />
               </div>
               <div>
@@ -780,7 +772,7 @@ export function OfficerAnalyticsPage() {
           <DataTable
             title={`Matched Programs & Seat Matrix (${eligData?.cycle.year_label ?? data.cycle.year_label})`}
             titleIcon={
-              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-600 to-sky-500 text-white flex items-center justify-center shrink-0">
+              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-teal-600 to-teal-500 text-white flex items-center justify-center shrink-0">
                 <LayoutGrid className="w-3.5 h-3.5" />
               </div>
             }
@@ -813,7 +805,7 @@ export function OfficerAnalyticsPage() {
                 <button
                   type="button"
                   onClick={() => setCutoffViewMode('selected')}
-                  className="px-3 py-1 rounded-lg glass-pill text-[11px] font-bold text-blue-700"
+                  className="px-3 py-1 rounded-lg glass-pill text-[11px] font-bold text-teal-700"
                 >
                   Focus Selected ({selectedProgram?.code})
                 </button>
@@ -839,7 +831,7 @@ export function OfficerAnalyticsPage() {
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-start gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 text-white flex items-center justify-center shrink-0 glass-sphere">
+                  <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-teal-600 to-teal-500 text-white flex items-center justify-center shrink-0 glass-sphere">
                     <BarChart3 className="w-4 h-4" />
                   </div>
                   <div>
@@ -848,7 +840,7 @@ export function OfficerAnalyticsPage() {
                     </h3>
                     <div className="flex flex-wrap items-center gap-2 text-[10px] font-semibold text-slate-600 mt-1">
                       <span className="inline-flex items-center gap-1">
-                        <span className="w-2 h-2 rounded-full bg-sky-500" /> Min Qualifying %
+                        <span className="w-2 h-2 rounded-full bg-teal-500" /> Min Qualifying %
                       </span>
                       <span className="inline-flex items-center gap-1">
                         <span className="w-2 h-2 rounded-full bg-violet-600" /> Prev Year %
@@ -864,7 +856,7 @@ export function OfficerAnalyticsPage() {
                 <button
                   type="button"
                   onClick={() => setCutoffViewMode('all')}
-                  className="px-2 py-1 rounded-lg glass-pill text-[10px] font-bold text-blue-700 shrink-0"
+                  className="px-2 py-1 rounded-lg glass-pill text-[10px] font-bold text-teal-700 shrink-0"
                 >
                   All
                 </button>
@@ -873,7 +865,7 @@ export function OfficerAnalyticsPage() {
               {selectedProgram && (
                 <div className="flex flex-col sm:flex-row items-stretch gap-3 flex-1">
                   <div className="flex-1 flex flex-col justify-end">
-                    <div className="relative h-48 sm:min-h-[192px] sm:flex-1 border-b border-blue-100 px-2 pt-6 flex items-end justify-around gap-2.5">
+                    <div className="relative h-48 sm:min-h-[192px] sm:flex-1 border-b border-teal-100 px-2 pt-6 flex items-end justify-around gap-2.5">
                       {/* Dashed threshold line */}
                       {validXii !== null && (
                         <div
@@ -886,12 +878,12 @@ export function OfficerAnalyticsPage() {
                         {
                           label: 'Min %',
                           val: selectedProgram.effective_cutoff_pct,
-                          grad: 'from-sky-400 via-blue-500 to-blue-600',
+                          grad: 'from-teal-400 via-teal-500 to-teal-600',
                         },
                         {
                           label: 'Prev %',
                           val: selectedProgram.prev_year_cutoff,
-                          grad: 'from-violet-400 via-indigo-500 to-purple-600',
+                          grad: 'from-violet-400 via-emerald-600 to-purple-600',
                         },
                         ...(validXii !== null
                           ? [
@@ -971,7 +963,7 @@ export function OfficerAnalyticsPage() {
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-start gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 text-white flex items-center justify-center shrink-0 glass-sphere">
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-teal-600 to-teal-500 text-white flex items-center justify-center shrink-0 glass-sphere">
                 <SlidersHorizontal className="w-4 h-4" />
               </div>
               <div>
@@ -993,7 +985,7 @@ export function OfficerAnalyticsPage() {
               to={user?.role === 'SUPER_ADMIN' ? '/admin/cycles' : '/officer/merit'}
               className="glass-pill rounded-xl p-3 flex items-center gap-2.5 hover:bg-white transition-colors group"
             >
-              <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+              <div className="w-8 h-8 rounded-lg bg-teal-100 text-teal-700 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                 <SlidersHorizontal className="w-4 h-4" />
               </div>
               <div className="text-xs font-bold text-slate-800 leading-tight">
@@ -1007,7 +999,7 @@ export function OfficerAnalyticsPage() {
               to={user?.role === 'SUPER_ADMIN' ? '/admin/cycles' : '/verifier/workbench'}
               className="glass-pill rounded-xl p-3 flex items-center gap-2.5 hover:bg-white transition-colors group"
             >
-              <div className="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+              <div className="w-8 h-8 rounded-lg bg-teal-100 text-teal-700 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                 <Layers className="w-4 h-4" />
               </div>
               <div className="text-xs font-bold text-slate-800 leading-tight">
@@ -1054,7 +1046,7 @@ export function OfficerAnalyticsPage() {
                 </span>
               </div>
               <div className="flex items-start gap-2">
-                <TrendingUp className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                <TrendingUp className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" />
                 <span>
                   Overall Seat Fill Rate:{' '}
                   <strong className="font-mono">
@@ -1081,12 +1073,12 @@ export function OfficerAnalyticsPage() {
             >
               <defs>
                 <linearGradient id="insightBar" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#60A5FA" />
-                  <stop offset="100%" stopColor="#2563EB" />
+                  <stop offset="0%" stopColor="#2DD4BF" />
+                  <stop offset="100%" stopColor="#0D9488" />
                 </linearGradient>
                 <linearGradient id="insightArrow" x1="0" y1="1" x2="1" y2="0">
                   <stop offset="0%" stopColor="#93C5FD" />
-                  <stop offset="100%" stopColor="#3B82F6" />
+                  <stop offset="100%" stopColor="#14B8A6" />
                 </linearGradient>
               </defs>
               <rect x="16" y="68" width="16" height="24" rx="3" fill="url(#insightBar)" opacity="0.65" />

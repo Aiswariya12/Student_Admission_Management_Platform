@@ -503,7 +503,7 @@ export function ApplicationFormPage() {
             type="button"
             disabled={isFinalSubmitted}
             onClick={() => saveApplication('DRAFT')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl glass-pill hover:text-blue-700 disabled:opacity-40 text-xs font-bold text-slate-700"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl glass-pill hover:text-teal-700 disabled:opacity-40 text-xs font-bold text-slate-700"
           >
             <Save className="w-3.5 h-3.5" /> Save Draft
           </button>
@@ -524,7 +524,7 @@ export function ApplicationFormPage() {
             className={`px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
               step === s.num
                 ? 'glass-btn-primary'
-                : 'glass-pill text-slate-600 hover:text-blue-700'
+                : 'glass-pill text-slate-600 hover:text-teal-700'
             }`}
           >
             {s.label}
@@ -962,8 +962,8 @@ export function ApplicationFormPage() {
                 {(['pref1_prog_id', 'pref2_prog_id', 'pref3_prog_id'] as const).map((prefKey, idx) => (
                   <form.Field key={prefKey} name={prefKey}>
                     {(field) => (
-                      <div className="p-3 rounded-xl glass-pill border-blue-200/70">
-                        <label className="block text-[11px] font-bold uppercase text-blue-700 mb-1">
+                      <div className="p-3 rounded-xl glass-pill border-teal-200/70">
+                        <label className="block text-[11px] font-bold uppercase text-teal-700 mb-1">
                           Preference #{idx + 1} {idx === 0 ? '(Top Choice)' : '(Optional)'}
                         </label>
                         <select
@@ -1026,7 +1026,7 @@ export function ApplicationFormPage() {
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <FileText className="w-4 h-4 text-blue-600 shrink-0" />
+                          <FileText className="w-4 h-4 text-teal-600 shrink-0" />
                           <div className="text-xs font-bold text-slate-900">{DOC_TYPE_LABELS[dt]} *</div>
                         </div>
                         {uploaded && <StatusBadge status={uploaded.verify_status} />}
@@ -1053,7 +1053,7 @@ export function ApplicationFormPage() {
                       )}
 
                       {canReupload && !isDocsLocked && (
-                        <label className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl glass-pill cursor-pointer text-xs font-semibold text-slate-700 hover:text-blue-700">
+                        <label className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl glass-pill cursor-pointer text-xs font-semibold text-slate-700 hover:text-teal-700">
                           <Upload className="w-3.5 h-3.5" />
                           {uploadingType === dt ? 'Checking Binary...' : uploaded ? 'Replace File' : 'Upload File'}
                           <input

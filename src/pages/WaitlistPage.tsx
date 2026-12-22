@@ -118,7 +118,7 @@ export function WaitlistPage() {
         title={`Waiting List Management (${data.cycle.year_label})`}
         subtitle="Maintain ordered program waiting lists, automatically synchronize vacant quota seats, and notify eligible candidates"
         badge={
-          <span className="px-3 py-1 rounded-full glass-pill text-blue-700 text-xs font-bold">
+          <span className="px-3 py-1 rounded-full glass-pill text-teal-700 text-xs font-bold">
             {data.summary.total_waitlisted} Waitlisted • {data.summary.eligible_now} Ready to Promote
           </span>
         }
@@ -218,7 +218,7 @@ export function WaitlistPage() {
         </div>
 
         <div className="lg:col-span-8 glass-panel rounded-2xl overflow-hidden flex flex-col">
-          <div className="p-4 sm:p-5 border-b border-blue-100/70 flex flex-wrap items-center justify-between gap-3">
+          <div className="p-4 sm:p-5 border-b border-teal-100/70 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-sm font-extrabold text-slate-900">Waiting List Queue</h2>
               <p className="text-[11px] text-slate-500">
@@ -238,7 +238,7 @@ export function WaitlistPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-blue-50/60 border-b border-blue-100/80 text-[10px] font-extrabold uppercase tracking-wider text-slate-600">
+                <tr className="bg-teal-50/60 border-b border-teal-100/80 text-[10px] font-extrabold uppercase tracking-wider text-slate-600">
                   <th className="px-4 py-3">WL #</th>
                   <th className="px-4 py-3">Rank</th>
                   <th className="px-4 py-3">Candidate</th>
@@ -248,7 +248,7 @@ export function WaitlistPage() {
                   <th className="px-4 py-3 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-blue-100/50 text-xs">
+              <tbody className="divide-y divide-teal-100/50 text-xs">
                 {paged.items.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="px-4 py-10 text-center text-slate-500">
@@ -257,7 +257,7 @@ export function WaitlistPage() {
                   </tr>
                 ) : (
                   paged.items.map((w) => (
-                    <tr key={w.alloc_id} className="hover:bg-blue-50/40 transition-colors">
+                    <tr key={w.alloc_id} className="hover:bg-teal-50/40 transition-colors">
                       <td className="px-4 py-3 font-mono font-extrabold text-amber-700">
                         #{w.waitlist_no ?? '—'}
                       </td>
@@ -274,7 +274,7 @@ export function WaitlistPage() {
                         <div className="font-bold text-slate-800">{w.program_code}</div>
                         <div className="text-[10px] text-slate-500">Round {w.round_no} • {w.quota_category}</div>
                       </td>
-                      <td className="px-4 py-3 font-mono font-bold text-blue-700">
+                      <td className="px-4 py-3 font-mono font-bold text-teal-700">
                         {w.composite_score ?? '—'}
                       </td>
                       <td className="px-4 py-3">

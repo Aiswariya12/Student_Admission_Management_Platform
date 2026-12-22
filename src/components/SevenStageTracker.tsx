@@ -41,16 +41,16 @@ export function SevenStageTracker({
             • 7 Institutional Admission Gates
           </span>
         </div>
-        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold glass-pill text-blue-700">
+        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-teal-50 border border-teal-200 text-teal-800">
           Stage {Math.max(1, completedStep)} of 7
         </span>
       </div>
 
       <div className="relative pt-1 pb-0.5">
         {/* Background track */}
-        <div className="hidden md:block absolute top-4 left-6 right-6 h-1.5 bg-blue-100/80 rounded-full overflow-hidden">
+        <div className="hidden md:block absolute top-4 left-6 right-6 h-1.5 bg-slate-200/80 rounded-full overflow-hidden">
           <motion.div
-            className="h-full bg-gradient-to-r from-emerald-500 via-blue-500 to-sky-500 rounded-full"
+            className="h-full bg-gradient-to-r from-emerald-500 via-teal-600 to-amber-500 rounded-full"
             initial={{ width: 0 }}
             animate={{ width: `${progressPct}%` }}
             transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
@@ -74,8 +74,8 @@ export function SevenStageTracker({
                     isDone
                       ? 'bg-gradient-to-br from-emerald-500 to-teal-500 border-white text-white shadow-md shadow-emerald-500/30'
                       : isCurrent
-                      ? 'bg-gradient-to-br from-blue-600 to-sky-500 border-white text-white ring-4 ring-blue-200/70 shadow-md shadow-blue-500/35'
-                      : 'bg-white/80 border-blue-200/70 text-slate-400'
+                      ? 'bg-gradient-to-br from-teal-600 to-[#071A1F] border-white text-amber-300 ring-4 ring-teal-200/80 shadow-md shadow-teal-600/35'
+                      : 'bg-white border-slate-200 text-slate-400'
                   }`}
                 >
                   {isDone ? (
@@ -88,7 +88,7 @@ export function SevenStageTracker({
                 </div>
                 <span
                   className={`mt-1.5 text-[10.5px] font-semibold leading-tight ${
-                    isDone ? 'text-slate-900' : isCurrent ? 'text-blue-700' : 'text-slate-400'
+                    isDone ? 'text-slate-900' : isCurrent ? 'text-teal-800 font-bold' : 'text-slate-400'
                   }`}
                 >
                   {stage.label}
