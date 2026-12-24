@@ -38,12 +38,15 @@ public class ScheduleController {
         HttpServletRequest req
     ) {
         try {
+            String yearLabel = body.containsKey("year_label") && body.get("year_label") != null
+                ? String.valueOf(body.get("year_label"))
+                : null;
             LocalDate openDate = parseDate(body.get("open_date"));
             LocalDate closeDate = parseDate(body.get("close_date"));
             LocalDate meritPublishDate = parseDate(body.get("merit_publish_date"));
             LocalDate feeCutoffDate = parseDate(body.get("fee_cutoff_date"));
             return ResponseEntity.ok(scheduleService.updateCycleDates(
-                openDate, closeDate, meritPublishDate, feeCutoffDate, principal, SecurityUtils.getClientIp(req)
+                yearLabel, openDate, closeDate, meritPublishDate, feeCutoffDate, principal, SecurityUtils.getClientIp(req)
             ));
         } catch (IllegalArgumentException ex) {
             return ResponseEntity.badRequest().body(Map.of("error", ex.getMessage()));

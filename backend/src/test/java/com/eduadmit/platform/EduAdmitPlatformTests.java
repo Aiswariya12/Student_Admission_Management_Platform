@@ -976,6 +976,74 @@ class EduAdmitPlatformTests {
         assertEquals(Enums.AppStatusEnum.SEAT_ALLOTTED, promotedApp.getStatus());
     }
 
+    @Test
+    @Order(39)
+    void tc39_manualCycleYearAndDatesAdminOnly() throws Exception {
+        MvcResult schedRes = mockMvc.perform(get("/api/v1/schedule"))
+            .andExpect(status().isOk())
+            .andReturn();
+        JsonNode origCycle = objectMapper.readTree(schedRes.getResponse().getContentAsString()).get("cycle");
+        long cycleId = origCycle.get("cycle_id").asLong();
+        String originalYear = origCycle.get("year_label").asText();
+        String originalOpen = origCycle.get("open_date").asText();
+        String originalClose = origCycle.get("close_date").asText();
+        String originalMerit = origCycle.get("merit_publish_date").asText();
+        String originalFee = origCycle.get("fee_cutoff_date").asText();
+
+        // Students CANNOT manually edit admission year or dates through either endpoint
+        mockMvc.perform(put("/api/v1/admin/schedule/dates")
+                .header("Authorization", "Bearer " + applicantToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of(
+                    "year_label", "AY 2099-00",
+                    "open_date", "2028-01-10",
+                    "close_date", "2028-04-30",
+                    "merit_publish_date", "2028-05-10",
+                    "fee_cutoff_date", "2028-05-25"
+                ))))
+            .andExpect(status().isForbidden());
+
+        mockMvc.perform(put("/api/v1/admin/cycles/" + cycleId)
+                .header("Authorization", "Bearer " + applicantToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of(
+                    "year_label", "AY 2099-00",
+                    "open_date", "2028-01-10",
+                    "close_date", "2028-04-30"
+                ))))
+            .andExpect(status().isForbidden());
+
+        // Super Admin can manually update year_label + dates
+        mockMvc.perform(put("/api/v1/admin/cycles/" + cycleId)
+                .header("Authorization", "Bearer " + adminToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of(
+                    "year_label", "AY 2028-29",
+                    "open_date", "2028-02-01",
+                    "merit_publish_date", "2028-05-15",
+                    "fee_cutoff_date", "2028-05-30",
+                    "close_date", "2028-06-15"
+                ))))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.cycle.year_label").value("AY 2028-29"))
+            .andExpect(jsonPath("$.cycle.open_date").value("2028-02-01"));
+
+        // Admission Officer can manually update year_label + dates on /schedule/dates
+        mockMvc.perform(put("/api/v1/admin/schedule/dates")
+                .header("Authorization", "Bearer " + officerToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of(
+                    "year_label", originalYear,
+                    "open_date", originalOpen,
+                    "merit_publish_date", originalMerit,
+                    "fee_cutoff_date", originalFee,
+                    "close_date", originalClose
+                ))))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.cycle.year_label").value(originalYear))
+            .andExpect(jsonPath("$.cycle.open_date").value(originalOpen));
+    }
+
     private JsonNode findAppInQueue(JsonNode queue, long appId) {
         for (JsonNode n : queue) {
             if (n.get("app_id").asLong() == appId) return n;

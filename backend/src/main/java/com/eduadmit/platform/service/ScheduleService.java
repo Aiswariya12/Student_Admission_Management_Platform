@@ -117,6 +117,7 @@ public class ScheduleService {
 
     @Transactional
     public Map<String, Object> updateCycleDates(
+        String yearLabel,
         LocalDate openDate,
         LocalDate closeDate,
         LocalDate meritPublishDate,
@@ -139,6 +140,20 @@ public class ScheduleService {
 
         AcademicCycle cycle = cycleRepo.findFirstByActiveTrue()
             .orElseThrow(() -> new IllegalStateException("No active academic cycle configured."));
+        if (yearLabel != null) {
+            String cleanYear = yearLabel.trim();
+            if (cleanYear.length() < 2 || cleanYear.length() > 40) {
+                throw new IllegalArgumentException("Admission year label must be between 2 and 40 characters (e.g., AY 2027-28).");
+            }
+            Long currentCycleId = cycle.getCycleId();
+            boolean duplicate = cycleRepo.findAll().stream()
+                .anyMatch(other -> !Objects.equals(other.getCycleId(), currentCycleId)
+                    && other.getYearLabel().equalsIgnoreCase(cleanYear));
+            if (duplicate) {
+                throw new IllegalArgumentException("An academic cycle with year label '" + cleanYear + "' already exists.");
+            }
+            cycle.setYearLabel(cleanYear);
+        }
         cycle.setOpenDate(openDate);
         cycle.setCloseDate(closeDate);
         cycle.setMeritPublishDate(meritPublishDate);

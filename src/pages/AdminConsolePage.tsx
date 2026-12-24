@@ -52,6 +52,7 @@ export function AdminCyclesPage() {
 
   const form = useForm({
     defaultValues: {
+      year_label: activeCycle?.year_label ?? 'AY 2027-28',
       weight_xii: activeCycle?.weight_xii ?? 0.4,
       weight_entrance: activeCycle?.weight_entrance ?? 0.6,
       open_date: activeCycle?.open_date ?? '2027-09-01',
@@ -62,6 +63,13 @@ export function AdminCyclesPage() {
     onSubmit: async ({ value }) => {
       if (!activeCycle) return;
       setMsg(null);
+      const cleanYear = value.year_label.trim();
+      if (cleanYear.length < 2 || cleanYear.length > 40) {
+        const errText = 'Admission year label must be between 2 and 40 characters (e.g., AY 2027-28).';
+        setMsg({ type: 'err', text: errText });
+        toast.error(errText);
+        return;
+      }
       if (
         value.weight_xii < 0 ||
         value.weight_entrance < 0 ||
@@ -78,13 +86,31 @@ export function AdminCyclesPage() {
         toast.error(errText);
         return;
       }
+      if (value.merit_publish_date < value.open_date) {
+        const errText = 'Merit publish date cannot be earlier than Open date.';
+        setMsg({ type: 'err', text: errText });
+        toast.error(errText);
+        return;
+      }
+      if (value.fee_cutoff_date < value.open_date) {
+        const errText = 'Fee cutoff date cannot be earlier than Open date.';
+        setMsg({ type: 'err', text: errText });
+        toast.error(errText);
+        return;
+      }
       try {
         await apiFetch(`/api/v1/admin/cycles/${activeCycle.cycle_id}`, {
           method: 'PUT',
-          body: JSON.stringify(value),
+          body: JSON.stringify({ ...value, year_label: cleanYear }),
         });
-        await queryClient.invalidateQueries({ queryKey: ['admin-cycles'] });
-        const okText = 'Academic cycle deadlines & merit weights published.';
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: ['admin-cycles'] }),
+          queryClient.invalidateQueries({ queryKey: ['public-programs'] }),
+          queryClient.invalidateQueries({ queryKey: ['admission-schedule'] }),
+          queryClient.invalidateQueries({ queryKey: ['applicant-dashboard'] }),
+          queryClient.invalidateQueries({ queryKey: ['officer-analytics'] }),
+        ]);
+        const okText = `Admission year (${cleanYear}), dates & merit weights published.`;
         setMsg({ type: 'ok', text: okText });
         toast.success(okText);
       } catch (err) {
@@ -97,6 +123,7 @@ export function AdminCyclesPage() {
 
   useEffect(() => {
     if (activeCycle) {
+      form.setFieldValue('year_label', activeCycle.year_label);
       form.setFieldValue('weight_xii', activeCycle.weight_xii);
       form.setFieldValue('weight_entrance', activeCycle.weight_entrance);
       form.setFieldValue('open_date', activeCycle.open_date);
@@ -282,8 +309,35 @@ export function AdminCyclesPage() {
         }}
         className="glass-panel rounded-2xl p-5 sm:p-6 space-y-4"
       >
-        <h2 className="text-sm font-bold text-slate-900">Composite Merit Scoring &amp; Cycle Deadlines</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-bold text-slate-900">Admission Year, Dates &amp; Composite Merit Scoring</h2>
+            <p className="text-[11px] text-slate-500">
+              Manually set the active admission year and dates. Students view these read-only and cannot change them.
+            </p>
+          </div>
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-[10.5px] font-bold text-amber-800">
+            <Lock className="w-3 h-3" /> Admin Only
+          </span>
+        </div>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <form.Field name="year_label">
+            {(field) => (
+              <div className="sm:col-span-2 lg:col-span-1">
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  Admission Year Label
+                </label>
+                <input
+                  type="text"
+                  maxLength={40}
+                  placeholder="e.g., AY 2027-28"
+                  value={field.state.value}
+                  onChange={(e) => field.handleChange(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold"
+                />
+              </div>
+            )}
+          </form.Field>
           <form.Field name="weight_xii">
             {(field) => (
               <div>

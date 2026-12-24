@@ -447,6 +447,20 @@ public class StaffAndAdminController {
         AcademicCycle c = cycleRepo.findById(id).orElse(null);
         if (c == null) return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Academic cycle not found."));
 
+        if (body.containsKey("year_label")) {
+            String rawYear = body.get("year_label") != null ? String.valueOf(body.get("year_label")).trim() : "";
+            if (rawYear.length() < 2 || rawYear.length() > 40) {
+                return ResponseEntity.badRequest().body(Map.of("error", "Admission year label must be between 2 and 40 characters (e.g., AY 2027-28)."));
+            }
+            Long currentCycleId = c.getCycleId();
+            boolean duplicate = cycleRepo.findAll().stream()
+                .anyMatch(other -> !Objects.equals(other.getCycleId(), currentCycleId)
+                    && other.getYearLabel().equalsIgnoreCase(rawYear));
+            if (duplicate) {
+                return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", "An academic cycle with year label '" + rawYear + "' already exists."));
+            }
+            c.setYearLabel(rawYear);
+        }
         if (body.get("weight_xii") instanceof Number w12 && body.get("weight_entrance") instanceof Number wEnt) {
             if (w12.doubleValue() < 0 || wEnt.doubleValue() < 0 || Math.abs(w12.doubleValue() + wEnt.doubleValue() - 1.0) > 0.001) {
                 return ResponseEntity.badRequest().body(Map.of("error", "Merit weights (weight_xii + weight_entrance) must be non-negative and sum to 1.0."));
@@ -464,6 +478,12 @@ public class StaffAndAdminController {
         }
         if (!c.getCloseDate().isAfter(c.getOpenDate())) {
             return ResponseEntity.badRequest().body(Map.of("error", "Cycle close date must be after open date."));
+        }
+        if (c.getMeritPublishDate().isBefore(c.getOpenDate())) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Merit publication date cannot be earlier than open date."));
+        }
+        if (c.getFeeCutoffDate().isBefore(c.getOpenDate())) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Fee cutoff date cannot be earlier than open date."));
         }
         c = cycleRepo.save(c);
 

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion';
 import {
   LayoutDashboard,
@@ -27,7 +27,8 @@ import {
   ListOrdered,
 } from 'lucide-react';
 import { toast } from 'react-toastify';
-import { clearAuthSession, getStoredUser } from '../lib/api.ts';
+import { clearAuthSession, getStoredUser, apiFetch } from '../lib/api.ts';
+import type { EligibilityMatrixResponseModel } from '../common/models.ts';
 import { AiAssistantWidget } from './AiAssistantWidget.tsx';
 
 interface NavItem {
@@ -43,6 +44,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const queryClient = useQueryClient();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { data: cycleInfo } = useQuery({
+    queryKey: ['public-programs'],
+    queryFn: () => apiFetch<EligibilityMatrixResponseModel>('/api/v1/programs/eligibility'),
+    staleTime: 60_000,
+  });
+  const activeYearLabel = cycleInfo?.cycle?.year_label ?? 'AY 2027-28';
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, { stiffness: 260, damping: 32, restDelta: 0.001 });
 
@@ -172,7 +179,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
             </span>
-            EduAdmit v2.4 • Academic Cycle 2027-28
+            EduAdmit v2.4 • {activeYearLabel}
           </span>
 
           {user ? (
@@ -394,7 +401,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="flex-1">{children}</div>
           <footer className="no-print mt-8 pt-4 border-t border-slate-200/70 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500">
             <span className="font-semibold text-slate-600">
-              EduAdmit v2.4 • BPUT Hi-Tech Institute of Technology • AY 2027-28
+              EduAdmit v2.4 • BPUT Hi-Tech Institute of Technology • {activeYearLabel}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
