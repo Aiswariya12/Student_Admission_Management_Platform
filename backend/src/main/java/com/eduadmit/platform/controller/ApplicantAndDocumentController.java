@@ -105,6 +105,10 @@ public class ApplicantAndDocumentController {
         resp.put("cycle", cycle != null ? Map.of(
             "cycle_id", cycle.getCycleId(),
             "year_label", cycle.getYearLabel(),
+            "open_date", cycle.getOpenDate().toString(),
+            "close_date", cycle.getCloseDate().toString(),
+            "merit_publish_date", cycle.getMeritPublishDate().toString(),
+            "fee_cutoff_date", cycle.getFeeCutoffDate().toString(),
             "weight_xii", cycle.getWeightXii(),
             "weight_entrance", cycle.getWeightEntrance()
         ) : null);

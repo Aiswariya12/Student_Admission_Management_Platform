@@ -510,6 +510,30 @@ export function ApplicationFormPage() {
         }
       />
 
+      <div className="glass-panel rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-slate-700">
+          <span>
+            <strong className="text-slate-900">Admission Year:</strong>{' '}
+            <span className="font-mono font-bold text-teal-800">
+              {dash?.cycle?.year_label ?? progData?.cycle?.year_label ?? 'AY 2027-28'}
+            </span>
+          </span>
+          {(dash?.cycle?.open_date ?? progData?.cycle?.open_date) &&
+            (dash?.cycle?.close_date ?? progData?.cycle?.close_date) && (
+              <span>
+                <strong className="text-slate-900">Admission Dates:</strong>{' '}
+                <span className="font-mono font-semibold text-slate-800">
+                  {dash?.cycle?.open_date ?? progData?.cycle?.open_date} to{' '}
+                  {dash?.cycle?.close_date ?? progData?.cycle?.close_date}
+                </span>
+              </span>
+            )}
+        </div>
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-[10.5px] font-bold text-amber-800">
+          <Lock className="w-3 h-3" /> Read-only • Set by Admin
+        </span>
+      </div>
+
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         {[
           { num: 1, label: 'Step 1: Personal Info' },

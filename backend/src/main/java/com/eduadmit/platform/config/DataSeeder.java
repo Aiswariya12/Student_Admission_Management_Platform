@@ -116,32 +116,12 @@ public class DataSeeder implements CommandLineRunner {
     }
 
     private void migrateLegacyCycleTo2027_28() {
-        List<AcademicCycle> cycles = cycleRepo.findAll();
-        boolean has2027Cycle = cycles.stream().anyMatch(c -> "AY 2027-28".equals(c.getYearLabel()));
-        if (!has2027Cycle) {
-            for (AcademicCycle cycle : cycles) {
-                if ("AY 2026-27".equals(cycle.getYearLabel())) {
-                    cycle.setYearLabel("AY 2027-28");
-                    cycle.setOpenDate(LocalDate.of(2027, 9, 1));
-                    cycle.setCloseDate(LocalDate.of(2027, 12, 30));
-                    cycle.setMeritPublishDate(LocalDate.of(2027, 12, 15));
-                    cycle.setFeeCutoffDate(LocalDate.of(2027, 12, 28));
-                    cycleRepo.save(cycle);
-                }
-            }
-        }
-        for (ApplicantProfile profile : profileRepo.findAll()) {
-            if ("JEE Main 2026".equals(profile.getEntranceExam()) && profile.getEntrancePct() == 0.0) {
-                profile.setEntranceExam("JEE Main 2027");
-                profileRepo.save(profile);
-            }
-        }
         try (Connection conn = dataSource.getConnection()) {
             String dbName = conn.getMetaData().getDatabaseProductName();
             if (dbName != null && dbName.toLowerCase().contains("mysql")) {
                 jdbcTemplate.execute("ALTER TABLE fee_payments MODIFY COLUMN alloc_id BIGINT NULL");
+                jdbcTemplate.execute("UPDATE fee_payments SET fee_type = 'ADMISSION_FEE' WHERE fee_type IS NULL");
             }
-            jdbcTemplate.execute("UPDATE fee_payments SET fee_type = 'ADMISSION_FEE' WHERE fee_type IS NULL");
         } catch (Exception ignored) {}
     }
 

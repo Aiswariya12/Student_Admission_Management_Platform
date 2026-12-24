@@ -42,8 +42,9 @@ export function SchedulePage() {
     queryFn: () => apiFetch<ScheduleOverviewResponse>('/api/v1/schedule'),
   });
 
-  // Schedule date editor state (Super Admin / Admission Officer)
+  // Schedule year & date editor state (Super Admin / Admission Officer)
   const [editingDates, setEditingDates] = useState(false);
+  const [yearLabel, setYearLabel] = useState('');
   const [openDate, setOpenDate] = useState('');
   const [closeDate, setCloseDate] = useState('');
   const [meritDate, setMeritDate] = useState('');
@@ -72,6 +73,7 @@ export function SchedulePage() {
 
   useEffect(() => {
     if (data?.cycle) {
+      setYearLabel(data.cycle.year_label);
       setOpenDate(data.cycle.open_date);
       setCloseDate(data.cycle.close_date);
       setMeritDate(data.cycle.merit_publish_date);
@@ -122,6 +124,11 @@ export function SchedulePage() {
 
   const handleSaveDates = async (e: React.FormEvent) => {
     e.preventDefault();
+    const cleanYear = yearLabel.trim();
+    if (cleanYear.length < 2 || cleanYear.length > 40) {
+      toast.error('Admission year must be between 2 and 40 characters (e.g., AY 2027-28).');
+      return;
+    }
     if (!openDate || !closeDate || !meritDate || !feeDate) {
       toast.error('All four schedule dates are required.');
       return;
@@ -130,21 +137,35 @@ export function SchedulePage() {
       toast.error('Closing date must be after opening date.');
       return;
     }
+    if (meritDate < openDate) {
+      toast.error('Merit publish date cannot be earlier than opening date.');
+      return;
+    }
+    if (feeDate < openDate) {
+      toast.error('Fee cutoff date cannot be earlier than opening date.');
+      return;
+    }
     setSavingDates(true);
     try {
       await apiFetch('/api/v1/admin/schedule/dates', {
         method: 'PUT',
         body: JSON.stringify({
+          year_label: cleanYear,
           open_date: openDate,
           close_date: closeDate,
           merit_publish_date: meritDate,
           fee_cutoff_date: feeDate,
         }),
       });
-      toast.success(`Schedule dates updated for ${cycle.year_label}.`);
+      toast.success(`Admission year (${cleanYear}) and schedule dates updated.`);
       setEditingDates(false);
-      await queryClient.invalidateQueries({ queryKey: ['admission-schedule'] });
-      await queryClient.invalidateQueries({ queryKey: ['public-programs'] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['admission-schedule'] }),
+        queryClient.invalidateQueries({ queryKey: ['public-programs'] }),
+        queryClient.invalidateQueries({ queryKey: ['admin-cycles'] }),
+        queryClient.invalidateQueries({ queryKey: ['applicant-dashboard'] }),
+        queryClient.invalidateQueries({ queryKey: ['officer-analytics'] }),
+      ]);
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : 'Failed to update schedule dates.');
     } finally {
@@ -272,7 +293,7 @@ export function SchedulePage() {
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl glass-pill text-xs font-bold text-slate-800 hover:bg-white/95"
               >
                 <Edit3 className="w-3.5 h-3.5 text-teal-600" />
-                {editingDates ? 'Close Date Editor' : 'Edit Window Dates'}
+                {editingDates ? 'Close Year & Date Editor' : 'Set Year & Admission Dates'}
               </button>
             )}
             {!user && (
@@ -343,14 +364,28 @@ export function SchedulePage() {
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-sm font-extrabold text-slate-900">
-                Update {cycle.year_label} Application &amp; Cutoff Dates
+                Set Admission Year &amp; Schedule Dates
               </h2>
               <p className="text-[11px] text-slate-500">
-                Updates live opening, closing, merit publication, and fee cutoff milestones immediately across portals.
+                Only Super Admin and Admission Officers can modify these values. Students see them as read-only across all portals.
               </p>
             </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div>
+              <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                Admission Year Label
+              </label>
+              <input
+                type="text"
+                value={yearLabel}
+                onChange={(e) => setYearLabel(e.target.value)}
+                maxLength={40}
+                placeholder="e.g., AY 2027-28"
+                required
+                className="w-full glass-input rounded-xl px-3 py-2 text-xs font-semibold text-slate-900"
+              />
+            </div>
             <div>
               <label className="block text-[11px] font-bold text-slate-700 mb-1">
                 Application Opening Date
@@ -431,7 +466,7 @@ export function SchedulePage() {
             </p>
           </div>
           <span className="text-[11px] font-bold text-teal-700 glass-pill px-3 py-1 rounded-full">
-            4 Statutory Phases
+            {isStaffManager ? '4 Statutory Phases' : 'Read-only • Set by Admin'}
           </span>
         </div>
         <motion.div
