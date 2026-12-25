@@ -355,6 +355,41 @@ tbody tr {
   transition: background-color 140ms ease;
 }
 
+/* Dark Cockpit Range Slider with Gold Knob */
+.elig-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  outline: none;
+  cursor: pointer;
+}
+.elig-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 30%, #F7E08D 0%, #D9AE42 65%, #A67E1E 100%);
+  border: 2px solid #07211B;
+  box-shadow: 0 0 0 2px rgba(229, 193, 88, 0.35), 0 4px 10px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+.elig-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+  box-shadow: 0 0 0 4px rgba(229, 193, 88, 0.35), 0 4px 12px rgba(0, 0, 0, 0.55);
+}
+.elig-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 30%, #F7E08D 0%, #D9AE42 65%, #A67E1E 100%);
+  border: 2px solid #07211B;
+  box-shadow: 0 0 0 2px rgba(229, 193, 88, 0.35), 0 4px 10px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+
 .Toastify__toast--success {
   background: linear-gradient(135deg, #064E3B, #0F7657) !important;
 }
