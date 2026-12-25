@@ -23,7 +23,7 @@ import {
   type EligibilityMatrixResponseModel,
 } from '../common/models.ts';
 import { SkeletonTable } from '../common/components/Skeleton.tsx';
-import { AlertBanner, PageHeader, StatusBadge } from '../common/components/UiPrimitives.tsx';
+import { AlertBanner, ErrorRetryCard, PageHeader, StatusBadge } from '../common/components/UiPrimitives.tsx';
 
 export function ApplicationFormPage() {
   const navigate = useNavigate();
@@ -35,7 +35,7 @@ export function ApplicationFormPage() {
   const hydratedProfileRef = useRef<number | null>(null);
   const hydratedAppRef = useRef<number | null>(null);
 
-  const { data: dash, isLoading } = useQuery({
+  const { data: dash, isLoading, isError, refetch } = useQuery({
     queryKey: ['applicant-dashboard'],
     queryFn: () => apiFetch<ApplicantDashboardModel>('/api/v1/applicant/dashboard'),
   });
@@ -479,6 +479,19 @@ export function ApplicationFormPage() {
 
   if (isLoading) {
     return <SkeletonTable rows={6} cols={4} />;
+  }
+
+  if (isError) {
+    return (
+      <div className="space-y-4 max-w-[1440px] mx-auto">
+        <PageHeader
+          breadcrumb="/ applicant / apply"
+          title="4-Step Admission Application"
+          subtitle="Complete personal info, academic marks, program preferences, and mandatory documents"
+        />
+        <ErrorRetryCard onRetry={() => refetch()} />
+      </div>
+    );
   }
 
   const docTypesToShow: DocTypeType[] = [

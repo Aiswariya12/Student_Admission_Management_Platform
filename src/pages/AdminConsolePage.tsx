@@ -16,7 +16,7 @@ import type {
 } from '../common/models.ts';
 import { DataTable } from '../common/components/DataTable.tsx';
 import { SkeletonTable } from '../common/components/Skeleton.tsx';
-import { AlertBanner, FilterChips, PageHeader } from '../common/components/UiPrimitives.tsx';
+import { AlertBanner, ErrorRetryCard, FilterChips, PageHeader } from '../common/components/UiPrimitives.tsx';
 
 const quotaColHelper = createColumnHelper<QuotaAdminRowModel>();
 const userColHelper = createColumnHelper<AdminUserRowModel>();
@@ -38,7 +38,7 @@ export function AdminCyclesPage() {
   const [quotaSeats, setQuotaSeats] = useState<number>(0);
   const [quotaCutoff, setQuotaCutoff] = useState<number>(0);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['admin-cycles'],
     queryFn: () => apiFetch<CycleAdminResponseModel>('/api/v1/admin/cycles'),
   });
@@ -278,8 +278,21 @@ export function AdminCyclesPage() {
     []
   );
 
-  if (isLoading || !activeCycle) {
+  if (isLoading) {
     return <SkeletonTable rows={6} cols={6} />;
+  }
+
+  if (isError || !activeCycle) {
+    return (
+      <div className="space-y-4 max-w-[1440px] mx-auto">
+        <PageHeader
+          breadcrumb="/ admin / cycles"
+          title="Admission Cycles, Category Quotas & RBAC Console"
+          subtitle="Manage academic cycle dates, statutory seat matrices, courses, and user accounts"
+        />
+        <ErrorRetryCard onRetry={() => refetch()} />
+      </div>
+    );
   }
 
   return (
@@ -687,7 +700,7 @@ export function AdminCyclesPage() {
 
 export function AuditLogsPage() {
   const [roleFilter, setRoleFilter] = useState<'ALL' | 'APPLICANT' | 'DOC_VERIFIER' | 'ADMISSION_OFFICER' | 'SUPER_ADMIN' | 'GATEWAY'>('ALL');
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['admin-audit-logs'],
     queryFn: () => apiFetch<{ logs: AuditLogRowModel[] }>('/api/v1/admin/audit-logs?limit=200'),
   });
@@ -755,19 +768,33 @@ export function AuditLogsPage() {
     []
   );
 
+  if (isError) {
+    return (
+      <div className="space-y-4 max-w-[1440px] mx-auto">
+        <PageHeader
+          breadcrumb="/ admin / audit"
+          title="System Audit Trail & Security Monitor"
+          subtitle="Append-only governance ledger • Live RBAC & Concurrency Telemetry"
+        />
+        <ErrorRetryCard onRetry={() => refetch()} />
+      </div>
+    );
+  }
+
   return (
     <motion.div
       variants={pageVariants}
       initial="initial"
       animate="animate"
       exit="exit"
-      className="space-y-6"
+      className="space-y-4 max-w-[1440px] mx-auto"
     >
       <PageHeader
+        breadcrumb="/ admin / audit"
         title="System Audit Trail, Validation Guards & Security Monitor"
         subtitle="Append-only governance ledger (Table: audit_logs) • Live RBAC & Concurrency Telemetry"
         actions={
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E5F4EC] text-[#0B6B4F] border border-[#BBE2D0] text-xs font-bold">
             <ShieldCheck className="w-4 h-4" /> All Security Guards Active
           </span>
         }
@@ -778,24 +805,24 @@ export function AuditLogsPage() {
           {
             title: 'GUARD 1 • RBAC SECURITY (TC-24 / TC-25)',
             desc: 'Unauthorized applicant/verifier calls to admin & merit endpoints rejected with HTTP 403.',
-            color: 'border-rose-200/80 bg-rose-50/70',
+            color: 'border-rose-200 bg-rose-50/80 text-rose-900',
           },
           {
             title: 'GUARD 2 • FILE UPLOAD VALIDATION (TC-09)',
             desc: 'Disguised .exe / MZ binaries & oversized (>2 MB) uploads blocked before disk write with HTTP 400.',
-            color: 'border-amber-200/80 bg-amber-50/70',
+            color: 'border-[#E7CE82] bg-[#FAF0CE]/60 text-[#5C4408]',
           },
           {
             title: 'GUARD 3 • CONCURRENCY LOCK (TC-18)',
             desc: 'Optimistic @Version locking on program_quotas prevents seat overselling with HTTP 409.',
-            color: 'border-emerald-200/80 bg-emerald-50/70',
+            color: 'border-[#BBE2D0] bg-[#EDF8F2] text-[#0B5E43]',
           },
         ].map((g) => (
-          <div key={g.title} className={`rounded-2xl border backdrop-blur-md p-4 shadow-sm ${g.color}`}>
-            <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-slate-800">
-              <Lock className="w-3.5 h-3.5" /> {g.title}
+          <div key={g.title} className={`rounded-2xl border p-4 shadow-[0_8px_24px_-18px_rgba(5,29,23,0.14)] ${g.color}`}>
+            <div className="flex items-center gap-1.5 text-[11px] font-extrabold">
+              <Lock className="w-3.5 h-3.5 shrink-0" /> {g.title}
             </div>
-            <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">{g.desc}</p>
+            <p className="text-xs opacity-85 mt-1.5 leading-relaxed">{g.desc}</p>
           </div>
         ))}
       </div>

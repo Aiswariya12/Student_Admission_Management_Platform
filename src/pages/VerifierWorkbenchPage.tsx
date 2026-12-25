@@ -9,7 +9,7 @@ import { DOC_TYPE_LABELS } from '../../shared/types.ts';
 import { paginateList, type VerifierApplicationModel } from '../common/models.ts';
 import { SkeletonWorkbench } from '../common/components/Skeleton.tsx';
 import { Pagination } from '../common/components/Pagination.tsx';
-import { AlertBanner, FilterChips, StatusBadge } from '../common/components/UiPrimitives.tsx';
+import { AlertBanner, ErrorRetryCard, FilterChips, StatusBadge } from '../common/components/UiPrimitives.tsx';
 import { SparkKpiCard } from '../components/SuiteDashboardPrimitives.tsx';
 
 export function VerifierWorkbenchPage() {
@@ -25,7 +25,7 @@ export function VerifierWorkbenchPage() {
   const [remarksError, setRemarksError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; msg: string } | null>(null);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['verifier-queue'],
     queryFn: () => apiFetch<{ queue: VerifierApplicationModel[] }>('/api/v1/verifier/queue'),
   });
@@ -87,6 +87,18 @@ export function VerifierWorkbenchPage() {
 
   if (isLoading) {
     return <SkeletonWorkbench />;
+  }
+
+  if (isError) {
+    return (
+      <div className="space-y-4 max-w-[1440px] mx-auto">
+        <ErrorRetryCard
+          title="Unable to load verification queue"
+          message="Could not fetch pending applicant documents right now. Please try again."
+          onRetry={() => refetch()}
+        />
+      </div>
+    );
   }
 
   const allQueue = data?.queue ?? [];

@@ -34,7 +34,7 @@ import {
 } from '../common/models.ts';
 import { DataTable } from '../common/components/DataTable.tsx';
 import { SkeletonKpiGrid, SkeletonTable } from '../common/components/Skeleton.tsx';
-import { FilterChips } from '../common/components/UiPrimitives.tsx';
+import { ErrorRetryCard, FilterChips } from '../common/components/UiPrimitives.tsx';
 import {
   FunnelBarList,
   GroupedIntakeBarChart,
@@ -64,7 +64,7 @@ export function OfficerAnalyticsPage() {
   const xiiErr = parsedXii !== null ? validatePercentage(parsedXii, 'Class XII %') : null;
   const validXii = parsedXii !== null && !xiiErr ? parsedXii : null;
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['officer-analytics'],
     queryFn: () => apiFetch<AnalyticsResponseModel>('/api/v1/officer/analytics'),
   });
@@ -193,11 +193,23 @@ export function OfficerAnalyticsPage() {
     [selectedProgram?.code, validXii]
   );
 
-  if (isLoading || !data) {
+  if (isLoading) {
     return (
       <div className="space-y-5">
         <SkeletonKpiGrid count={4} />
         <SkeletonTable rows={5} cols={6} />
+      </div>
+    );
+  }
+
+  if (isError || !data) {
+    return (
+      <div className="space-y-4 max-w-[1440px] mx-auto">
+        <ErrorRetryCard
+          title="Unable to load executive analytics"
+          message="Could not fetch admission funnel telemetry right now. Please try again."
+          onRetry={() => refetch()}
+        />
       </div>
     );
   }
