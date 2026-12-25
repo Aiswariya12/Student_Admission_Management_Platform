@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import {
@@ -9,25 +9,27 @@ import {
   Layers,
   UserCheck,
   ArrowUpRight,
+  Search,
 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { apiFetch, ApiError } from '../lib/api.ts';
 import { pageVariants, staggerContainer } from '../lib/motion.ts';
 import { paginateList, type WaitlistOverviewResponse } from '../common/models.ts';
 import { SkeletonDashboard } from '../common/components/Skeleton.tsx';
-import { FilterChips, KpiCard, PageHeader } from '../common/components/UiPrimitives.tsx';
+import { ErrorRetryCard, FilterChips, KpiCard, PageHeader } from '../common/components/UiPrimitives.tsx';
 import { Pagination } from '../common/components/Pagination.tsx';
 
 export function WaitlistPage() {
   const queryClient = useQueryClient();
   const [programFilter, setProgramFilter] = useState<string>('ALL');
+  const [search, setSearch] = useState('');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(6);
   const [syncing, setSyncing] = useState(false);
   const [notifying, setNotifying] = useState(false);
   const [promotingId, setPromotingId] = useState<number | null>(null);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['officer-waitlist', programFilter],
     queryFn: () =>
       apiFetch<WaitlistOverviewResponse>(
@@ -35,11 +37,36 @@ export function WaitlistPage() {
       ),
   });
 
-  if (isLoading || !data) {
+  const filteredWaitlist = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const list = data?.waitlist ?? [];
+    if (!q) return list;
+    return list.filter((w) =>
+      [w.full_name, w.application_no, w.email, w.program_code, w.category]
+        .join(' ')
+        .toLowerCase()
+        .includes(q)
+    );
+  }, [data?.waitlist, search]);
+
+  if (isLoading) {
     return <SkeletonDashboard />;
   }
 
-  const paged = paginateList(data.waitlist, page, pageSize);
+  if (isError || !data) {
+    return (
+      <div className="space-y-4 max-w-[1440px] mx-auto">
+        <PageHeader
+          breadcrumb="/ officer / waitlist"
+          title="Waiting List Management"
+          subtitle="Maintain ordered program waiting lists, update vacant seats, and notify eligible candidates"
+        />
+        <ErrorRetryCard onRetry={() => refetch()} />
+      </div>
+    );
+  }
+
+  const paged = paginateList(filteredWaitlist, page, pageSize);
 
   const handleAutoAllocate = async () => {
     setSyncing(true);
@@ -112,14 +139,15 @@ export function WaitlistPage() {
       initial="initial"
       animate="animate"
       exit="exit"
-      className="space-y-4"
+      className="space-y-4 max-w-[1440px] mx-auto"
     >
       <PageHeader
+        breadcrumb="/ officer / waitlist"
         title={`Waiting List Management (${data.cycle.year_label})`}
         subtitle="Maintain ordered program waiting lists, automatically synchronize vacant quota seats, and notify eligible candidates"
         badge={
-          <span className="px-3 py-1 rounded-full glass-pill text-teal-700 text-xs font-bold">
-            {data.summary.total_waitlisted} Waitlisted • {data.summary.eligible_now} Ready to Promote
+          <span className="px-3 py-1 rounded-full bg-[#FAF0CE] border border-[#E6CE82] text-[#7A5B10] text-xs font-bold">
+            {data.summary.total_waitlisted} Waitlisted • {data.summary.eligible_now} Ready
           </span>
         }
         actions={
@@ -128,19 +156,19 @@ export function WaitlistPage() {
               type="button"
               disabled={notifying}
               onClick={handleNotifyEligible}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl glass-pill text-xs font-bold text-slate-800 hover:bg-white disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-[#D4E2DA] hover:bg-[#F4F9F6] text-xs font-bold text-[#284D40] disabled:opacity-60 transition-colors"
             >
-              <BellRing className="w-3.5 h-3.5 text-amber-600" />
-              {notifying ? 'Notifying...' : 'Notify Eligible Candidates'}
+              <BellRing className="w-3.5 h-3.5 text-[#A47914]" />
+              {notifying ? 'Notifying...' : 'Notify Eligible'}
             </button>
             <button
               type="button"
               disabled={syncing}
               onClick={handleAutoAllocate}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl glass-btn-primary text-xs font-bold disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-b from-[#F2D678] via-[#E4BC49] to-[#D1A026] hover:brightness-105 text-[#06211A] border border-[#C39522]/60 text-xs font-extrabold disabled:opacity-60 shadow-sm transition-all"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
-              {syncing ? 'Syncing Seats...' : 'Auto-Update Seats & Promote'}
+              {syncing ? 'Syncing Seats...' : 'Auto-Update & Promote'}
             </button>
           </div>
         }
@@ -162,7 +190,7 @@ export function WaitlistPage() {
         <KpiCard
           label="Eligible Now (Vacant Match)"
           value={data.summary.eligible_now}
-          sub="Ready for immediate seat allotment"
+          sub="Ready for immediate allotment"
           icon={UserCheck}
           accent="emerald"
         />
@@ -176,54 +204,95 @@ export function WaitlistPage() {
       </motion.div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <div className="lg:col-span-4 glass-panel rounded-2xl p-4 sm:p-5 space-y-3">
+        {/* Clickable Course Seat Availability Cards */}
+        <div className="lg:col-span-4 rounded-2xl bg-white border border-[#DFEAE4] p-4 sm:p-5 shadow-[0_10px_28px_-20px_rgba(5,29,23,0.14)] space-y-3">
           <div>
-            <h2 className="text-sm font-extrabold text-slate-900">
+            <h2 className="text-sm font-extrabold text-[#08211A]">
               Live Course Seat Availability
             </h2>
-            <p className="text-[11px] text-slate-500">
-              Vacant seats vs. active waitlist demand per program
+            <p className="text-[11px] text-[#647E74]">
+              Click any course card to filter the waiting list queue
             </p>
           </div>
           <div className="space-y-2.5">
-            {data.seat_summary.map((s) => (
-              <div
-                key={s.program_id}
-                className="interactive-tile p-3.5 flex items-center justify-between gap-2"
-              >
-                <div className="min-w-0">
-                  <div className="text-xs font-extrabold text-slate-900">{s.program_code}</div>
-                  <div className="text-[10px] text-slate-500 truncate">{s.program_title}</div>
-                  <div className="text-[10px] font-mono text-slate-600 mt-0.5">
-                    Filled {s.filled_seats}/{s.allocated_seats}
+            {data.seat_summary.map((s) => {
+              const active = programFilter === s.program_code;
+              const pct = s.allocated_seats > 0 ? Math.round((s.filled_seats / s.allocated_seats) * 100) : 0;
+              return (
+                <button
+                  key={s.program_id}
+                  type="button"
+                  onClick={() => {
+                    setProgramFilter(active ? 'ALL' : s.program_code);
+                    setPage(0);
+                  }}
+                  className={`w-full text-left rounded-xl p-3.5 border transition-all space-y-2 ${
+                    active
+                      ? 'bg-[#EDF7F2] border-[#0B6B4F] ring-1 ring-[#0B6B4F]/20 shadow-sm'
+                      : 'bg-[#F6FAF7] border-[#E2ECE6] hover:border-[#0B6B4F]/35 hover:bg-white'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="text-xs font-extrabold text-[#08211A]">{s.program_code}</div>
+                      <div className="text-[10.5px] text-[#647E74] truncate">{s.program_title}</div>
+                    </div>
+                    <div className="text-right shrink-0 space-y-0.5">
+                      <span
+                        className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                          s.vacant_seats > 0
+                            ? 'bg-[#E5F4EC] text-[#0B6B4F] border-[#BBE2D0]'
+                            : 'bg-[#F1F5F3] text-[#5E786E] border-[#DCE6E0]'
+                        }`}
+                      >
+                        {s.vacant_seats} Vacant
+                      </span>
+                      <div className="text-[10px] font-bold text-[#9A7214]">
+                        {s.waitlisted_count} Waitlisted
+                      </div>
+                    </div>
                   </div>
-                </div>
-                <div className="text-right shrink-0 space-y-0.5">
-                  <span
-                    className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-                      s.vacant_seats > 0
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                        : 'bg-slate-100 text-slate-600 border-slate-200'
-                    }`}
-                  >
-                    {s.vacant_seats} Vacant
-                  </span>
-                  <div className="text-[10px] font-bold text-amber-700">
-                    {s.waitlisted_count} Waitlisted
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-[10px] font-mono text-[#5E786E]">
+                      <span>Filled {s.filled_seats}/{s.allocated_seats}</span>
+                      <span>{pct}%</span>
+                    </div>
+                    <div className="h-1.5 rounded-full bg-[#E2ECE6] overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-[#0B7A57] to-[#C89920]"
+                        style={{ width: `${Math.max(s.filled_seats > 0 ? 5 : 0, pct)}%` }}
+                      />
+                    </div>
                   </div>
-                </div>
-              </div>
-            ))}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        <div className="lg:col-span-8 glass-panel rounded-2xl overflow-hidden flex flex-col">
-          <div className="p-4 sm:p-5 border-b border-teal-100/70 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="text-sm font-extrabold text-slate-900">Waiting List Queue</h2>
-              <p className="text-[11px] text-slate-500">
-                Candidates queued in deterministic Merit Rank order with live quota eligibility
-              </p>
+        {/* Waiting List Queue */}
+        <div className="lg:col-span-8 rounded-2xl bg-white border border-[#DFEAE4] shadow-[0_10px_28px_-20px_rgba(5,29,23,0.14)] overflow-hidden flex flex-col">
+          <div className="p-4 sm:p-5 border-b border-[#E7EFEA] space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-sm font-extrabold text-[#08211A]">Waiting List Queue</h2>
+                <p className="text-[11px] text-[#647E74]">
+                  Candidates queued in deterministic Merit Rank order with live quota eligibility
+                </p>
+              </div>
+              <div className="relative w-full sm:w-56">
+                <Search className="w-3.5 h-3.5 text-[#7D968C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => {
+                    setSearch(e.target.value);
+                    setPage(0);
+                  }}
+                  placeholder="Search candidate or ID..."
+                  className="w-full h-[34px] pl-8 pr-3 rounded-xl bg-[#F5F9F6] border border-[#DCE7E1] text-xs text-[#08211A] focus:outline-none focus:border-[#0B6B4F]"
+                />
+              </div>
             </div>
             <FilterChips
               value={programFilter}
@@ -238,7 +307,7 @@ export function WaitlistPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-teal-50/60 border-b border-teal-100/80 text-[10px] font-extrabold uppercase tracking-wider text-slate-600">
+                <tr className="bg-[#F6FAF7] border-b border-[#E7EFEA] text-[10px] font-extrabold uppercase tracking-[0.08em] text-[#647E74]">
                   <th className="px-4 py-3">WL #</th>
                   <th className="px-4 py-3">Rank</th>
                   <th className="px-4 py-3">Candidate</th>
@@ -248,42 +317,42 @@ export function WaitlistPage() {
                   <th className="px-4 py-3 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-teal-100/50 text-xs">
+              <tbody className="divide-y divide-[#EEF3F0] text-xs">
                 {paged.items.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="px-4 py-10 text-center text-slate-500">
+                    <td colSpan={7} className="px-4 py-10 text-center text-[#647E74]">
                       No candidates are currently on the waiting list for this filter.
                     </td>
                   </tr>
                 ) : (
                   paged.items.map((w) => (
-                    <tr key={w.alloc_id} className="hover:bg-teal-50/40 transition-colors">
-                      <td className="px-4 py-3 font-mono font-extrabold text-amber-700">
+                    <tr key={w.alloc_id} className="hover:bg-[#F8FBF9] transition-colors">
+                      <td className="px-4 py-3 font-mono font-extrabold text-[#A47914]">
                         #{w.waitlist_no ?? '—'}
                       </td>
-                      <td className="px-4 py-3 font-mono font-bold text-slate-800">
+                      <td className="px-4 py-3 font-mono font-bold text-[#08211A]">
                         {w.merit_rank ? `#${w.merit_rank}` : '—'}
                       </td>
                       <td className="px-4 py-3">
-                        <div className="font-bold text-slate-900">{w.full_name}</div>
-                        <div className="text-[10px] font-mono text-slate-500">
+                        <div className="font-bold text-[#08211A]">{w.full_name}</div>
+                        <div className="text-[10.5px] font-mono text-[#6E877D]">
                           {w.application_no} • {w.category}
                         </div>
                       </td>
                       <td className="px-4 py-3">
-                        <div className="font-bold text-slate-800">{w.program_code}</div>
-                        <div className="text-[10px] text-slate-500">Round {w.round_no} • {w.quota_category}</div>
+                        <div className="font-bold text-[#08211A]">{w.program_code}</div>
+                        <div className="text-[10.5px] text-[#6E877D]">Round {w.round_no} • {w.quota_category}</div>
                       </td>
-                      <td className="px-4 py-3 font-mono font-bold text-teal-700">
+                      <td className="px-4 py-3 font-mono font-bold text-[#0B7A57]">
                         {w.composite_score ?? '—'}
                       </td>
                       <td className="px-4 py-3">
                         {w.eligible_now ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E5F4EC] text-[#0B6B4F] border border-[#BBE2D0] whitespace-nowrap">
                             <CheckCircle2 className="w-3 h-3" /> Seat Open ({w.eligible_quota})
                           </span>
                         ) : (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#F1F5F3] text-[#5E786E] border border-[#DCE6E0] whitespace-nowrap">
                             Awaiting Vacancy
                           </span>
                         )}
@@ -293,9 +362,9 @@ export function WaitlistPage() {
                           type="button"
                           disabled={!w.eligible_now || promotingId === w.alloc_id}
                           onClick={() => handlePromoteOne(w.alloc_id)}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg glass-btn-primary text-[11px] font-bold disabled:opacity-40"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#063B2C] hover:brightness-110 text-white text-[11px] font-bold disabled:opacity-40 transition-all"
                         >
-                          <ArrowUpRight className="w-3 h-3" />
+                          <ArrowUpRight className="w-3 h-3 text-[#E5C158]" />
                           {promotingId === w.alloc_id ? 'Promoting...' : 'Promote'}
                         </button>
                       </td>

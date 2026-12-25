@@ -21,7 +21,7 @@ import { pageVariants } from '../lib/motion.ts';
 import { paginateList, type ApplicantDashboardModel } from '../common/models.ts';
 import { SkeletonDashboard } from '../common/components/Skeleton.tsx';
 import { Pagination } from '../common/components/Pagination.tsx';
-import { StatusBadge } from '../common/components/UiPrimitives.tsx';
+import { ErrorRetryCard, StatusBadge } from '../common/components/UiPrimitives.tsx';
 import {
   FunnelBarList,
   GroupedIntakeBarChart,
@@ -32,13 +32,25 @@ import {
 
 export function ApplicantDashboardPage() {
   const [notifPage, setNotifPage] = useState(0);
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['applicant-dashboard'],
     queryFn: () => apiFetch<ApplicantDashboardModel>('/api/v1/applicant/dashboard'),
   });
 
   if (isLoading) {
     return <SkeletonDashboard />;
+  }
+
+  if (isError) {
+    return (
+      <div className="space-y-4 max-w-[1440px] mx-auto">
+        <ErrorRetryCard
+          title="Unable to load your dashboard"
+          message="Could not fetch your live application profile right now. Please try again."
+          onRetry={() => refetch()}
+        />
+      </div>
+    );
   }
 
   const app = data?.application;
