@@ -15,11 +15,9 @@ import {
   FileCheck2,
   Globe,
   GraduationCap,
-  Headphones,
   KeyRound,
   Lock,
   Mail,
-  MapPin,
   ShieldCheck,
   TrendingUp,
   User,
@@ -326,14 +324,17 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: 'login' | '
       initial="initial"
       animate="animate"
       exit="exit"
-      className="max-w-[1140px] mx-auto py-2 sm:py-4"
+      className={`${isRegisterOrOtp ? 'max-w-[680px]' : 'max-w-[1140px]'} mx-auto py-2 sm:py-4`}
     >
-      <div className="grid grid-cols-1 lg:grid-cols-12 rounded-[1.5rem] overflow-hidden shadow-[0_26px_65px_-22px_rgba(4,24,19,0.34)] border border-[#D4E2DA] bg-[#FCFDFB]">
-        {/* LEFT SHOWCASE PANEL */}
+      <div
+        className={`grid grid-cols-1 ${
+          isRegisterOrOtp ? '' : 'lg:grid-cols-12'
+        } rounded-[1.5rem] overflow-hidden shadow-[0_26px_65px_-22px_rgba(4,24,19,0.22)] border border-[#D4E2DA] bg-[#FCFDFB]`}
+      >
+        {/* LEFT SHOWCASE PANEL (Login only — removed on Register per user request) */}
+        {!isRegisterOrOtp && (
         <div
-          className={`${
-            isRegisterOrOtp ? 'lg:col-span-5' : 'lg:col-span-5 xl:col-span-6'
-          } p-6 sm:p-8 lg:p-9 text-white flex flex-col justify-between gap-6 relative overflow-hidden`}
+          className="lg:col-span-5 xl:col-span-6 p-6 sm:p-8 lg:p-9 text-white flex flex-col justify-between gap-6 relative overflow-hidden"
           style={{
             background:
               'radial-gradient(ellipse 70% 50% at 15% 15%, rgba(16, 185, 129, 0.24) 0%, transparent 65%), radial-gradient(ellipse 60% 45% at 88% 85%, rgba(198, 159, 61, 0.16) 0%, transparent 62%), linear-gradient(160deg, #041A14 0%, #07261E 55%, #041611 100%)',
@@ -386,223 +387,128 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: 'login' | '
                   EduAdmit
                 </div>
                 <div className="text-[8px] font-bold uppercase tracking-[0.2em] text-[#DFC066] mt-1">
-                  {isRegisterOrOtp ? 'Student Admission Platform' : 'Admissions Portal'}
+                  Admissions Portal
                 </div>
               </div>
             </div>
 
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/8 border border-white/15 text-[10.5px] font-semibold text-[#D6E7DF]">
-              {isRegisterOrOtp ? (
-                <>
-                  <MapPin className="w-3 h-3 text-[#E5C158]" />
-                  BPUT • Rourkela, Odisha
-                </>
-              ) : (
-                <>
-                  <Globe className="w-3 h-3 text-[#E5C158]" />
-                  Secure Admissions System
-                </>
-              )}
+              <Globe className="w-3 h-3 text-[#E5C158]" />
+              Secure Admissions System
             </span>
           </div>
 
-          {isRegisterOrOtp ? (
-            <>
-              <div className="relative z-10 space-y-3">
-                <h1
-                  className="text-3xl sm:text-[2.5rem] leading-[1.12] tracking-tight text-white"
-                  style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-                >
-                  Your Admission
-                  <br />
-                  Journey{' '}
-                  <span className="italic text-[#E5C158]">Starts Here.</span>
-                </h1>
-                <p className="text-xs sm:text-[13px] text-[#A9C4B9] max-w-md leading-relaxed">
-                  A unified platform to apply, track and manage your admission at BPUT Hi-Tech
-                  Institute of Technology — simple, secure and seamless.
-                </p>
-              </div>
+          <div className="relative z-10 space-y-3">
+            <h1
+              className="text-3xl sm:text-[2.6rem] leading-[1.1] tracking-tight text-white"
+              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+            >
+              Admissions,{' '}
+              <span className="italic text-[#E5C158]">clarified.</span>
+              <br />
+              Futures admitted.
+            </h1>
+            <p className="text-xs sm:text-[13px] text-[#A9C4B9] max-w-md leading-relaxed">
+              A secure, end-to-end portal for applicants, verifiers and admission teams — from first
+              application to final offer.
+            </p>
+          </div>
 
-              <div className="relative z-10 space-y-3">
-                {[
-                  {
-                    icon: CheckCircle2,
-                    title: 'Apply in Minutes',
-                    desc: 'Fill, upload and submit your 4-step application online.',
-                  },
-                  {
-                    icon: TrendingUp,
-                    title: 'Real-time Tracking',
-                    desc: 'Stay updated on verification, merit rank & seat allotment.',
-                  },
-                  {
-                    icon: Headphones,
-                    title: 'Dedicated Support',
-                    desc: 'Raise tickets directly with our admission helpdesk team.',
-                  },
-                  {
-                    icon: Lock,
-                    title: 'Secure & Private',
-                    desc: 'Your data is protected with OTP & SHA-256 verification.',
-                  },
-                ].map((f) => {
-                  const Icon = f.icon;
-                  return (
-                    <div key={f.title} className="flex items-start gap-3">
-                      <div className="w-9 h-9 rounded-full bg-white/8 border border-[#E5C158]/35 flex items-center justify-center shrink-0">
-                        <Icon className="w-4 h-4 text-[#E5C158]" />
-                      </div>
-                      <div>
-                        <div className="text-xs font-bold text-white leading-tight">{f.title}</div>
-                        <div className="text-[11px] text-[#98B9AC] leading-snug mt-0.5">{f.desc}</div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+          <div className="relative z-10">
+            <div className="rounded-2xl overflow-hidden border border-[#C69F3D]/40 shadow-[0_18px_36px_-16px_rgba(0,0,0,0.55)] bg-[#092C22]">
+              <svg
+                viewBox="0 0 520 185"
+                className="w-full h-40 sm:h-44 block"
+                preserveAspectRatio="xMidYMid slice"
+                aria-hidden="true"
+              >
+                <defs>
+                  <linearGradient id={campusSkyId} x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#0E4234" />
+                    <stop offset="55%" stopColor="#1B5E4A" />
+                    <stop offset="100%" stopColor="#2E4A36" />
+                  </linearGradient>
+                </defs>
+                <rect width="520" height="185" fill={`url(#${campusSkyId})`} />
+                <circle cx="405" cy="48" r="56" fill="#E5C158" fillOpacity="0.16" />
+                <circle cx="405" cy="48" r="24" fill="#F4D982" fillOpacity="0.22" />
+                <path d="M0 155 L0 120 L48 120 L48 155 Z" fill="#0B3328" />
+                <path d="M60 155 L60 95 L130 95 L130 155 Z" fill="#0F4234" stroke="#6EE7B7" strokeOpacity="0.25" />
+                <polygon points="160,92 245,52 330,92" fill="#174D3C" stroke="#E5C158" strokeOpacity="0.45" />
+                <rect x="172" y="92" width="146" height="63" fill="#123F32" stroke="#9FE5C7" strokeOpacity="0.28" />
+                <rect x="236" y="34" width="18" height="22" fill="#1C5B47" />
+                <polygon points="233,34 245,18 257,34" fill="#C69F3D" fillOpacity="0.75" />
+                {[104, 122, 140].map((y) => (
+                  <g key={y} fill="#E5C158" fillOpacity="0.42">
+                    <rect x="188" y={y} width="12" height="10" rx="1.5" />
+                    <rect x="212" y={y} width="12" height="10" rx="1.5" />
+                    <rect x="239" y={y} width="12" height="10" rx="1.5" />
+                    <rect x="266" y={y} width="12" height="10" rx="1.5" />
+                    <rect x="290" y={y} width="12" height="10" rx="1.5" />
+                  </g>
+                ))}
+                <rect x="342" y="106" width="90" height="49" fill="#0D382C" stroke="#6EE7B7" strokeOpacity="0.2" />
+                <circle cx="96" cy="148" r="24" fill="#10B981" fillOpacity="0.30" />
+                <circle cx="386" cy="146" r="26" fill="#059669" fillOpacity="0.32" />
+                <circle cx="436" cy="150" r="30" fill="#10B981" fillOpacity="0.25" />
+                <rect x="0" y="155" width="520" height="30" fill="#062119" />
+              </svg>
+            </div>
 
-              <div className="relative z-10 rounded-2xl overflow-hidden border border-[#C69F3D]/40 bg-[#092C22]">
-                <svg
-                  viewBox="0 0 520 120"
-                  className="w-full h-24 block"
-                  preserveAspectRatio="xMidYMid slice"
-                  aria-hidden="true"
-                >
-                  <rect width="520" height="120" fill="#0B3328" />
-                  <circle cx="430" cy="30" r="40" fill="#E5C158" fillOpacity="0.16" />
-                  <polygon points="150,62 260,28 370,62" fill="#174D3C" stroke="#E5C158" strokeOpacity="0.45" />
-                  <rect x="170" y="62" width="180" height="58" fill="#123F32" stroke="#9FE5C7" strokeOpacity="0.28" />
-                  <text
-                    x="260"
-                    y="82"
-                    textAnchor="middle"
-                    fill="#E5C158"
-                    fontSize="8.5"
-                    fontWeight="700"
-                    letterSpacing="1.2"
-                  >
-                    BPUT HI-TECH INSTITUTE OF TECHNOLOGY
-                  </text>
-                  <circle cx="95" cy="108" r="24" fill="#10B981" fillOpacity="0.28" />
-                  <circle cx="420" cy="108" r="28" fill="#059669" fillOpacity="0.28" />
-                </svg>
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="relative z-10 space-y-3">
-                <h1
-                  className="text-3xl sm:text-[2.6rem] leading-[1.1] tracking-tight text-white"
-                  style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-                >
-                  Admissions,{' '}
-                  <span className="italic text-[#E5C158]">clarified.</span>
-                  <br />
-                  Futures admitted.
-                </h1>
-                <p className="text-xs sm:text-[13px] text-[#A9C4B9] max-w-md leading-relaxed">
-                  A secure, end-to-end portal for applicants, verifiers and admission teams — from first
-                  application to final offer.
-                </p>
-              </div>
-
-              <div className="relative z-10">
-                <div className="rounded-2xl overflow-hidden border border-[#C69F3D]/40 shadow-[0_18px_36px_-16px_rgba(0,0,0,0.55)] bg-[#092C22]">
-                  <svg
-                    viewBox="0 0 520 185"
-                    className="w-full h-40 sm:h-44 block"
-                    preserveAspectRatio="xMidYMid slice"
-                    aria-hidden="true"
-                  >
-                    <defs>
-                      <linearGradient id={campusSkyId} x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stopColor="#0E4234" />
-                        <stop offset="55%" stopColor="#1B5E4A" />
-                        <stop offset="100%" stopColor="#2E4A36" />
-                      </linearGradient>
-                    </defs>
-                    <rect width="520" height="185" fill={`url(#${campusSkyId})`} />
-                    <circle cx="405" cy="48" r="56" fill="#E5C158" fillOpacity="0.16" />
-                    <circle cx="405" cy="48" r="24" fill="#F4D982" fillOpacity="0.22" />
-                    <path d="M0 155 L0 120 L48 120 L48 155 Z" fill="#0B3328" />
-                    <path d="M60 155 L60 95 L130 95 L130 155 Z" fill="#0F4234" stroke="#6EE7B7" strokeOpacity="0.25" />
-                    <polygon points="160,92 245,52 330,92" fill="#174D3C" stroke="#E5C158" strokeOpacity="0.45" />
-                    <rect x="172" y="92" width="146" height="63" fill="#123F32" stroke="#9FE5C7" strokeOpacity="0.28" />
-                    <rect x="236" y="34" width="18" height="22" fill="#1C5B47" />
-                    <polygon points="233,34 245,18 257,34" fill="#C69F3D" fillOpacity="0.75" />
-                    {[104, 122, 140].map((y) => (
-                      <g key={y} fill="#E5C158" fillOpacity="0.42">
-                        <rect x="188" y={y} width="12" height="10" rx="1.5" />
-                        <rect x="212" y={y} width="12" height="10" rx="1.5" />
-                        <rect x="239" y={y} width="12" height="10" rx="1.5" />
-                        <rect x="266" y={y} width="12" height="10" rx="1.5" />
-                        <rect x="290" y={y} width="12" height="10" rx="1.5" />
-                      </g>
-                    ))}
-                    <rect x="342" y="106" width="90" height="49" fill="#0D382C" stroke="#6EE7B7" strokeOpacity="0.2" />
-                    <circle cx="96" cy="148" r="24" fill="#10B981" fillOpacity="0.30" />
-                    <circle cx="386" cy="146" r="26" fill="#059669" fillOpacity="0.32" />
-                    <circle cx="436" cy="150" r="30" fill="#10B981" fillOpacity="0.25" />
-                    <rect x="0" y="155" width="520" height="30" fill="#062119" />
-                  </svg>
+            <div className="mt-3 sm:mt-0 sm:absolute sm:-bottom-4 sm:left-4 rounded-xl bg-[#07231B]/95 border border-emerald-400/35 backdrop-blur-md p-3 shadow-xl w-full sm:w-64 space-y-2">
+              <div className="flex items-center gap-2.5">
+                <div className="w-7 h-7 rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center shrink-0">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-300" />
                 </div>
-
-                <div className="mt-3 sm:mt-0 sm:absolute sm:-bottom-4 sm:left-4 rounded-xl bg-[#07231B]/95 border border-emerald-400/35 backdrop-blur-md p-3 shadow-xl w-full sm:w-64 space-y-2">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-7 h-7 rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center shrink-0">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-300" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-[11.5px] font-bold text-white leading-tight">
-                        SHA-256 Verified Vault
-                      </div>
-                      <div className="text-[9.5px] font-mono text-[#90B5A6]">
-                        ACID MySQL • RBAC Enforced
-                      </div>
-                    </div>
+                <div className="min-w-0">
+                  <div className="text-[11.5px] font-bold text-white leading-tight">
+                    SHA-256 Verified Vault
                   </div>
-                  <div className="space-y-1">
-                    <div className="flex justify-between text-[9.5px] font-semibold text-[#B5D0C5]">
-                      <span>Document Integrity Check</span>
-                      <span className="text-[#E5C158] font-mono">100%</span>
-                    </div>
-                    <div className="h-1.5 rounded-full bg-white/12 overflow-hidden">
-                      <div className="h-full w-full rounded-full bg-gradient-to-r from-[#10B981] to-[#E5C158]" />
-                    </div>
+                  <div className="text-[9.5px] font-mono text-[#90B5A6]">
+                    ACID MySQL • RBAC Enforced
                   </div>
                 </div>
               </div>
-
-              <div className="relative z-10 pt-2 sm:pt-5 grid grid-cols-3 gap-3 border-t border-white/10">
-                {[
-                  { icon: ShieldCheck, title: 'Verified Docs', sub: 'Fast, trusted checks' },
-                  { icon: TrendingUp, title: 'Live Tracking', sub: '7-stage status updates' },
-                  { icon: GraduationCap, title: 'Fair Merit', sub: 'Transparent ranking' },
-                ].map((feat) => {
-                  const Icon = feat.icon;
-                  return (
-                    <div key={feat.title} className="text-center space-y-1">
-                      <Icon className="w-5 h-5 text-[#E5C158] mx-auto" />
-                      <div className="text-[11px] font-bold text-white leading-tight">{feat.title}</div>
-                      <div className="text-[9.5px] text-[#8FB2A4] leading-tight">{feat.sub}</div>
-                    </div>
-                  );
-                })}
+              <div className="space-y-1">
+                <div className="flex justify-between text-[9.5px] font-semibold text-[#B5D0C5]">
+                  <span>Document Integrity Check</span>
+                  <span className="text-[#E5C158] font-mono">100%</span>
+                </div>
+                <div className="h-1.5 rounded-full bg-white/12 overflow-hidden">
+                  <div className="h-full w-full rounded-full bg-gradient-to-r from-[#10B981] to-[#E5C158]" />
+                </div>
               </div>
-            </>
-          )}
+            </div>
+          </div>
+
+          <div className="relative z-10 pt-2 sm:pt-5 grid grid-cols-3 gap-3 border-t border-white/10">
+            {[
+              { icon: ShieldCheck, title: 'Verified Docs', sub: 'Fast, trusted checks' },
+              { icon: TrendingUp, title: 'Live Tracking', sub: '7-stage status updates' },
+              { icon: GraduationCap, title: 'Fair Merit', sub: 'Transparent ranking' },
+            ].map((feat) => {
+              const Icon = feat.icon;
+              return (
+                <div key={feat.title} className="text-center space-y-1">
+                  <Icon className="w-5 h-5 text-[#E5C158] mx-auto" />
+                  <div className="text-[11px] font-bold text-white leading-tight">{feat.title}</div>
+                  <div className="text-[9.5px] text-[#8FB2A4] leading-tight">{feat.sub}</div>
+                </div>
+              );
+            })}
+          </div>
 
           <div className="relative z-10 text-[10.5px] text-[#7DA192] flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/8">
             <span>© 2026 EduAdmit • BPUT Hi-Tech Institute</span>
             <span className="text-[#D7B55B] font-semibold">DPDP Act 2023 Compliant</span>
           </div>
         </div>
+        )}
 
-        {/* RIGHT PANEL: Warm Ivory Sign-In OR Circled Register Card */}
+        {/* RIGHT PANEL: Warm Ivory Sign-In OR Standalone Centered Register Card */}
         <div
           className={`${
-            isRegisterOrOtp ? 'lg:col-span-7' : 'lg:col-span-7 xl:col-span-6'
+            isRegisterOrOtp ? 'w-full' : 'lg:col-span-7 xl:col-span-6'
           } p-4 sm:p-6 lg:p-8 flex flex-col justify-between gap-4 relative overflow-hidden bg-[#F5F9F6]`}
         >
           <svg
