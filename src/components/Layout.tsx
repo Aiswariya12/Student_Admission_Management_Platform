@@ -640,7 +640,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </footer>
         </main>
       </div>
-      <AiAssistantWidget />
+      {pathname !== '/login' && pathname !== '/register' && <AiAssistantWidget />}
     </div>
   );
 }
