@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
-import { CheckCircle2, XCircle, Search, ShieldCheck, FileText } from 'lucide-react';
+import { CheckCircle2, XCircle, Search, ShieldCheck, FileText, Clock, Users, AlertTriangle } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { apiFetch, ApiError, getStoredUser } from '../lib/api.ts';
 import { pageVariants } from '../lib/motion.ts';
@@ -9,7 +9,8 @@ import { DOC_TYPE_LABELS } from '../../shared/types.ts';
 import { paginateList, type VerifierApplicationModel } from '../common/models.ts';
 import { SkeletonWorkbench } from '../common/components/Skeleton.tsx';
 import { Pagination } from '../common/components/Pagination.tsx';
-import { AlertBanner, FilterChips, PageHeader, StatusBadge } from '../common/components/UiPrimitives.tsx';
+import { AlertBanner, FilterChips, StatusBadge } from '../common/components/UiPrimitives.tsx';
+import { SparkKpiCard } from '../components/SuiteDashboardPrimitives.tsx';
 
 export function VerifierWorkbenchPage() {
   const user = getStoredUser();
@@ -88,6 +89,15 @@ export function VerifierWorkbenchPage() {
     return <SkeletonWorkbench />;
   }
 
+  const allQueue = data?.queue ?? [];
+  const totalCount = allQueue.length;
+  const pendingCount = allQueue.filter((a) => a.status === 'SUBMITTED' || a.status === 'DOC_PENDING').length;
+  const queryCount = allQueue.filter((a) => a.status === 'QUERY_RAISED').length;
+  const verifiedCount = allQueue.filter(
+    (a) => a.status === 'VERIFIED' || a.status === 'SEAT_ALLOTTED' || a.status === 'ENROLLED'
+  ).length;
+  const verifiedRate = totalCount > 0 ? Math.round((verifiedCount / totalCount) * 100) : 0;
+
   return (
     <motion.div
       variants={pageVariants}
@@ -96,40 +106,90 @@ export function VerifierWorkbenchPage() {
       exit="exit"
       className="space-y-5"
     >
-      <PageHeader
-        title="Faculty Split-Pane Document Verification Workbench"
-        subtitle="Side-by-side inline certificate inspection against claimed academic scores & SHA-256 digests"
-        actions={
-          <div className="flex flex-wrap items-center gap-2.5">
-            <FilterChips
-              value={statusFilter}
-              onChange={(v) => {
-                setStatusFilter(v);
+      {/* Title & Search Bar */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl sm:text-[1.75rem] font-extrabold text-[#061F18] tracking-tight leading-tight">
+            Verification Workbench
+          </h1>
+          <p className="text-xs sm:text-[13px] text-[#5D766D] mt-0.5">
+            Side-by-side inline certificate inspection against claimed scores &amp; SHA-256 digests.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          <FilterChips
+            value={statusFilter}
+            onChange={(v) => {
+              setStatusFilter(v);
+              setQueuePage(0);
+            }}
+            options={[
+              { value: 'ALL', label: 'All' },
+              { value: 'PENDING', label: 'Pending' },
+              { value: 'QUERY_RAISED', label: 'Queries' },
+              { value: 'VERIFIED', label: 'Verified' },
+            ]}
+          />
+          <div className="relative w-full sm:w-60">
+            <Search className="w-3.5 h-3.5 text-[#6C867C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
                 setQueuePage(0);
               }}
-              options={[
-                { value: 'ALL', label: 'All' },
-                { value: 'PENDING', label: 'Pending' },
-                { value: 'QUERY_RAISED', label: 'Queries' },
-                { value: 'VERIFIED', label: 'Verified' },
-              ]}
+              placeholder="Search candidate or EDU-2027..."
+              className="w-full pl-8.5 pr-3 py-2 rounded-xl glass-input text-xs"
             />
-            <div className="relative w-full sm:w-64">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setQueuePage(0);
-                }}
-                placeholder="Search candidate or EDU-2027..."
-                className="w-full pl-9 pr-3 py-2 rounded-xl glass-input text-xs"
-              />
-            </div>
           </div>
-        }
-      />
+        </div>
+      </div>
+
+      {/* Live Sparkline KPI Summary Row */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <SparkKpiCard
+          label="Total Submitted"
+          value={totalCount}
+          badgeText="Live Queue"
+          badgeTone="emerald"
+          subCaption="Non-draft applications"
+          icon={Users}
+          tone="emerald"
+          sparkValues={[0, Math.max(1, pendingCount), Math.max(1, totalCount - 1), totalCount]}
+        />
+        <SparkKpiCard
+          label="Pending Review"
+          value={pendingCount}
+          badgeText={pendingCount > 0 ? 'Action Needed' : 'Clear'}
+          badgeTone={pendingCount > 0 ? 'gold' : 'emerald'}
+          subCaption="Submitted or in scrutiny"
+          icon={Clock}
+          tone="gold"
+          sparkValues={[totalCount, Math.max(0, pendingCount + 1), pendingCount, pendingCount]}
+        />
+        <SparkKpiCard
+          label="Queries Raised"
+          value={queryCount}
+          badgeText="Re-upload"
+          badgeTone={queryCount > 0 ? 'rose' : 'neutral'}
+          subCaption="Awaiting student response"
+          icon={AlertTriangle}
+          tone="gold"
+          sparkValues={[0, queryCount > 0 ? 1 : 0, queryCount, queryCount]}
+        />
+        <SparkKpiCard
+          label="Approved Profiles"
+          value={verifiedCount}
+          badgeText={`${verifiedRate}% Done`}
+          badgeTone="emerald"
+          subCaption="Cleared for merit ranking"
+          icon={CheckCircle2}
+          tone="emerald"
+          sparkValues={[0, Math.max(0, verifiedCount / 2), verifiedCount, verifiedCount]}
+        />
+      </div>
 
       {feedback && <AlertBanner type={feedback.type} message={feedback.msg} />}
 

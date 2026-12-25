@@ -81,7 +81,7 @@ export function AiAssistantWidget() {
   };
 
   return (
-    <div className="no-print fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex flex-col items-end gap-3">
+    <div className={`no-print fixed bottom-4 right-4 sm:bottom-6 sm:right-6 ${open ? 'z-50' : 'z-20'} flex flex-col items-end gap-3`}>
       <AnimatePresence>
         {open && (
           <motion.div
