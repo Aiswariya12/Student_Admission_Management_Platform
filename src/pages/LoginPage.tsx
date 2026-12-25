@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -13,13 +13,11 @@ import {
   Eye,
   EyeOff,
   FileCheck2,
-  Globe,
   GraduationCap,
   KeyRound,
   Lock,
   Mail,
   ShieldCheck,
-  TrendingUp,
   User,
   UserCheck,
 } from 'lucide-react';
@@ -102,7 +100,6 @@ function computePasswordStrength(pw: string): { score: number; label: string; co
 export function LoginPage({ initialMode = 'login' }: { initialMode?: 'login' | 'register' }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const uid = useId().replace(/:/g, '');
   const otpRefs = useRef<Array<HTMLInputElement | null>>([]);
   const [mode, setMode] = useState<'login' | 'register' | 'otp'>(initialMode);
   const [email, setEmail] = useState(() => {
@@ -314,202 +311,20 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: 'login' | '
   const isRegisterOrOtp = mode === 'register' || mode === 'otp';
   const pwStrength = computePasswordStrength(password);
 
-  const crestGoldId = `loginCrestGold-${uid}`;
-  const crestBgId = `loginCrestBg-${uid}`;
-  const campusSkyId = `loginCampusSky-${uid}`;
-
   return (
     <motion.div
       variants={pageVariants}
       initial="initial"
       animate="animate"
       exit="exit"
-      className={`${isRegisterOrOtp ? 'max-w-[680px]' : 'max-w-[1140px]'} mx-auto py-2 sm:py-4`}
+      className={`${isRegisterOrOtp ? 'max-w-[680px]' : 'max-w-[540px]'} mx-auto py-3 sm:py-6`}
     >
-      <div
-        className={`grid grid-cols-1 ${
-          isRegisterOrOtp ? '' : 'lg:grid-cols-12'
-        } rounded-[1.5rem] overflow-hidden shadow-[0_26px_65px_-22px_rgba(4,24,19,0.22)] border border-[#D4E2DA] bg-[#FCFDFB]`}
-      >
-        {/* LEFT SHOWCASE PANEL (Login only — removed on Register per user request) */}
-        {!isRegisterOrOtp && (
+      <div className="rounded-[1.5rem] overflow-hidden shadow-[0_24px_56px_-22px_rgba(4,24,19,0.20)] border border-[#D4E2DA] bg-[#FCFDFB]">
+        {/* STANDALONE AUTH PANEL (Centered cleanly with EduAdmit Forest Emerald & Gold sidebar) */}
         <div
-          className="lg:col-span-5 xl:col-span-6 p-6 sm:p-8 lg:p-9 text-white flex flex-col justify-between gap-6 relative overflow-hidden"
-          style={{
-            background:
-              'radial-gradient(ellipse 70% 50% at 15% 15%, rgba(16, 185, 129, 0.24) 0%, transparent 65%), radial-gradient(ellipse 60% 45% at 88% 85%, rgba(198, 159, 61, 0.16) 0%, transparent 62%), linear-gradient(160deg, #041A14 0%, #07261E 55%, #041611 100%)',
-          }}
-        >
-          <svg
-            viewBox="0 0 500 700"
-            className="pointer-events-none absolute inset-0 w-full h-full opacity-[0.08]"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <path d="M-20 420 Q140 340 280 460 T540 500" fill="none" stroke="#E5C158" strokeWidth="1.2" />
-            <path d="M-30 510 Q160 440 310 540 T540 610" fill="none" stroke="#6EE7B7" strokeWidth="1" />
-          </svg>
-
-          {/* Brand Header */}
-          <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <svg viewBox="0 0 44 48" className="w-9 h-10 shrink-0" aria-hidden="true">
-                <defs>
-                  <linearGradient id={crestGoldId} x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor="#F0D47E" />
-                    <stop offset="100%" stopColor="#A98225" />
-                  </linearGradient>
-                  <linearGradient id={crestBgId} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#0E4232" />
-                    <stop offset="100%" stopColor="#041914" />
-                  </linearGradient>
-                </defs>
-                <path
-                  d="M22 2 L40 9 V23 C40 34 32 42 22 46 C12 42 4 34 4 23 V9 Z"
-                  fill={`url(#${crestBgId})`}
-                  stroke={`url(#${crestGoldId})`}
-                  strokeWidth="2.3"
-                />
-                <text
-                  x="22"
-                  y="29"
-                  textAnchor="middle"
-                  fill={`url(#${crestGoldId})`}
-                  fontSize="14"
-                  fontWeight="800"
-                  fontFamily="Plus Jakarta Sans, Inter, sans-serif"
-                >
-                  EA
-                </text>
-              </svg>
-              <div>
-                <div className="text-lg font-extrabold tracking-tight text-white leading-none">
-                  EduAdmit
-                </div>
-                <div className="text-[8px] font-bold uppercase tracking-[0.2em] text-[#DFC066] mt-1">
-                  Admissions Portal
-                </div>
-              </div>
-            </div>
-
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/8 border border-white/15 text-[10.5px] font-semibold text-[#D6E7DF]">
-              <Globe className="w-3 h-3 text-[#E5C158]" />
-              Secure Admissions System
-            </span>
-          </div>
-
-          <div className="relative z-10 space-y-3">
-            <h1
-              className="text-3xl sm:text-[2.6rem] leading-[1.1] tracking-tight text-white"
-              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-            >
-              Admissions,{' '}
-              <span className="italic text-[#E5C158]">clarified.</span>
-              <br />
-              Futures admitted.
-            </h1>
-            <p className="text-xs sm:text-[13px] text-[#A9C4B9] max-w-md leading-relaxed">
-              A secure, end-to-end portal for applicants, verifiers and admission teams — from first
-              application to final offer.
-            </p>
-          </div>
-
-          <div className="relative z-10">
-            <div className="rounded-2xl overflow-hidden border border-[#C69F3D]/40 shadow-[0_18px_36px_-16px_rgba(0,0,0,0.55)] bg-[#092C22]">
-              <svg
-                viewBox="0 0 520 185"
-                className="w-full h-40 sm:h-44 block"
-                preserveAspectRatio="xMidYMid slice"
-                aria-hidden="true"
-              >
-                <defs>
-                  <linearGradient id={campusSkyId} x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor="#0E4234" />
-                    <stop offset="55%" stopColor="#1B5E4A" />
-                    <stop offset="100%" stopColor="#2E4A36" />
-                  </linearGradient>
-                </defs>
-                <rect width="520" height="185" fill={`url(#${campusSkyId})`} />
-                <circle cx="405" cy="48" r="56" fill="#E5C158" fillOpacity="0.16" />
-                <circle cx="405" cy="48" r="24" fill="#F4D982" fillOpacity="0.22" />
-                <path d="M0 155 L0 120 L48 120 L48 155 Z" fill="#0B3328" />
-                <path d="M60 155 L60 95 L130 95 L130 155 Z" fill="#0F4234" stroke="#6EE7B7" strokeOpacity="0.25" />
-                <polygon points="160,92 245,52 330,92" fill="#174D3C" stroke="#E5C158" strokeOpacity="0.45" />
-                <rect x="172" y="92" width="146" height="63" fill="#123F32" stroke="#9FE5C7" strokeOpacity="0.28" />
-                <rect x="236" y="34" width="18" height="22" fill="#1C5B47" />
-                <polygon points="233,34 245,18 257,34" fill="#C69F3D" fillOpacity="0.75" />
-                {[104, 122, 140].map((y) => (
-                  <g key={y} fill="#E5C158" fillOpacity="0.42">
-                    <rect x="188" y={y} width="12" height="10" rx="1.5" />
-                    <rect x="212" y={y} width="12" height="10" rx="1.5" />
-                    <rect x="239" y={y} width="12" height="10" rx="1.5" />
-                    <rect x="266" y={y} width="12" height="10" rx="1.5" />
-                    <rect x="290" y={y} width="12" height="10" rx="1.5" />
-                  </g>
-                ))}
-                <rect x="342" y="106" width="90" height="49" fill="#0D382C" stroke="#6EE7B7" strokeOpacity="0.2" />
-                <circle cx="96" cy="148" r="24" fill="#10B981" fillOpacity="0.30" />
-                <circle cx="386" cy="146" r="26" fill="#059669" fillOpacity="0.32" />
-                <circle cx="436" cy="150" r="30" fill="#10B981" fillOpacity="0.25" />
-                <rect x="0" y="155" width="520" height="30" fill="#062119" />
-              </svg>
-            </div>
-
-            <div className="mt-3 sm:mt-0 sm:absolute sm:-bottom-4 sm:left-4 rounded-xl bg-[#07231B]/95 border border-emerald-400/35 backdrop-blur-md p-3 shadow-xl w-full sm:w-64 space-y-2">
-              <div className="flex items-center gap-2.5">
-                <div className="w-7 h-7 rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center shrink-0">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-300" />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-[11.5px] font-bold text-white leading-tight">
-                    SHA-256 Verified Vault
-                  </div>
-                  <div className="text-[9.5px] font-mono text-[#90B5A6]">
-                    ACID MySQL • RBAC Enforced
-                  </div>
-                </div>
-              </div>
-              <div className="space-y-1">
-                <div className="flex justify-between text-[9.5px] font-semibold text-[#B5D0C5]">
-                  <span>Document Integrity Check</span>
-                  <span className="text-[#E5C158] font-mono">100%</span>
-                </div>
-                <div className="h-1.5 rounded-full bg-white/12 overflow-hidden">
-                  <div className="h-full w-full rounded-full bg-gradient-to-r from-[#10B981] to-[#E5C158]" />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="relative z-10 pt-2 sm:pt-5 grid grid-cols-3 gap-3 border-t border-white/10">
-            {[
-              { icon: ShieldCheck, title: 'Verified Docs', sub: 'Fast, trusted checks' },
-              { icon: TrendingUp, title: 'Live Tracking', sub: '7-stage status updates' },
-              { icon: GraduationCap, title: 'Fair Merit', sub: 'Transparent ranking' },
-            ].map((feat) => {
-              const Icon = feat.icon;
-              return (
-                <div key={feat.title} className="text-center space-y-1">
-                  <Icon className="w-5 h-5 text-[#E5C158] mx-auto" />
-                  <div className="text-[11px] font-bold text-white leading-tight">{feat.title}</div>
-                  <div className="text-[9.5px] text-[#8FB2A4] leading-tight">{feat.sub}</div>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="relative z-10 text-[10.5px] text-[#7DA192] flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/8">
-            <span>© 2026 EduAdmit • BPUT Hi-Tech Institute</span>
-            <span className="text-[#D7B55B] font-semibold">DPDP Act 2023 Compliant</span>
-          </div>
-        </div>
-        )}
-
-        {/* RIGHT PANEL: Warm Ivory Sign-In OR Standalone Centered Register Card */}
-        <div
-          className={`${
-            isRegisterOrOtp ? 'w-full' : 'lg:col-span-7 xl:col-span-6'
-          } p-4 sm:p-6 lg:p-8 flex flex-col justify-between gap-4 relative overflow-hidden bg-[#F5F9F6]`}
+          className={`w-full ${
+            isRegisterOrOtp ? 'p-4 sm:p-6 lg:p-8' : 'p-5 sm:p-8'
+          } flex flex-col justify-between gap-4 relative overflow-hidden bg-[#F5F9F6]`}
         >
           <svg
             viewBox="0 0 220 260"
@@ -961,7 +776,7 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: 'login' | '
                 </span>
               </div>
 
-              <div className="relative z-10 space-y-5 my-auto max-w-[400px] w-full mx-auto">
+              <div className="relative z-10 space-y-4 my-auto max-w-[440px] w-full mx-auto pt-1 pb-1">
                 <div className="text-center space-y-1.5">
                   <div className="flex items-center justify-center gap-3 text-[10px] font-bold uppercase tracking-[0.2em] text-[#B89029]">
                     <span className="w-8 h-px bg-[#DFD2AE]" />
@@ -1003,7 +818,7 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: 'login' | '
                           setEmail(e.target.value);
                           clearFieldErr('email');
                         }}
-                        className={`w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border text-sm text-[#08211A] placeholder:text-[#98ADA5] focus:outline-none focus:ring-2 focus:ring-emerald-600/15 transition-all ${
+                        className={`w-full h-[42px] pl-10 pr-4 rounded-xl bg-white border text-sm text-[#08211A] placeholder:text-[#98ADA5] focus:outline-none focus:ring-2 focus:ring-emerald-600/15 transition-all ${
                           fieldErrors.email
                             ? 'border-rose-400 bg-rose-50/40'
                             : 'border-[#D5E1DA] focus:border-[#0B6B4F]'
@@ -1029,7 +844,7 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: 'login' | '
                           setPassword(e.target.value);
                           clearFieldErr('password');
                         }}
-                        className={`w-full pl-10 pr-10 py-2.5 rounded-xl bg-white border text-sm text-[#08211A] placeholder:text-[#98ADA5] focus:outline-none focus:ring-2 focus:ring-emerald-600/15 transition-all ${
+                        className={`w-full h-[42px] pl-10 pr-10 rounded-xl bg-white border text-sm text-[#08211A] placeholder:text-[#98ADA5] focus:outline-none focus:ring-2 focus:ring-emerald-600/15 transition-all ${
                           fieldErrors.password
                             ? 'border-rose-400 bg-rose-50/40'
                             : 'border-[#D5E1DA] focus:border-[#0B6B4F]'
