@@ -1,4 +1,4 @@
-import React, { useId, useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion';
@@ -31,6 +31,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { clearAuthSession, getStoredUser, apiFetch } from '../lib/api.ts';
+import { springDrawer } from '../lib/motion.ts';
 import type {
   AnalyticsResponseModel,
   ApplicantDashboardModel,
@@ -119,6 +120,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [mobileOpen, setMobileOpen] = useState(false);
   const [headerSearch, setHeaderSearch] = useState('');
+  const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false);
 
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, { stiffness: 260, damping: 32, restDelta: 0.001 });
@@ -291,7 +293,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const mainNav = navItems.filter((n) => n.group === 'main');
   const supportNav = navItems.filter((n) => n.group === 'support');
 
+  useEffect(() => {
+    if (!confirmLogoutOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setConfirmLogoutOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [confirmLogoutOpen]);
+
   const handleLogout = () => {
+    setConfirmLogoutOpen(true);
+  };
+
+  const confirmLogout = () => {
+    setConfirmLogoutOpen(false);
+    setMobileOpen(false);
     clearAuthSession();
     queryClient.clear();
     toast.info('Signed out safely.');
@@ -641,6 +658,99 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </main>
       </div>
       {pathname !== '/login' && pathname !== '/register' && <AiAssistantWidget />}
+
+      <AnimatePresence>
+        {confirmLogoutOpen && user && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="logout-confirm-title"
+            onClick={() => setConfirmLogoutOpen(false)}
+            className="no-print fixed inset-0 z-50 bg-[#031410]/65 backdrop-blur-sm flex items-center justify-center p-4"
+          >
+            <motion.div
+              variants={springDrawer}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              onClick={(e) => e.stopPropagation()}
+              className="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-[#DCE7E1] overflow-hidden"
+            >
+              <div className="h-1.5 w-full bg-gradient-to-r from-[#063B2C] via-[#0B7A57] to-[#D4A429]" />
+              <div className="p-5 sm:p-6 space-y-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="w-11 h-11 rounded-2xl bg-[#FAF0CE] border border-[#E7CE82] text-[#9A7214] flex items-center justify-center shrink-0">
+                      <LogOut className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h2
+                        id="logout-confirm-title"
+                        className="text-lg font-bold text-[#08211A] leading-tight"
+                        style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                      >
+                        Confirm Sign Out
+                      </h2>
+                      <p className="text-[11.5px] text-[#647E74] mt-0.5">
+                        End your active EduAdmit session?
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmLogoutOpen(false)}
+                    aria-label="Close sign out confirmation"
+                    className="w-8 h-8 rounded-full bg-[#F1F6F3] hover:bg-[#E1ECE6] flex items-center justify-center text-[#3D5E51] transition-colors shrink-0"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <div className="rounded-2xl bg-[#F5F9F6] border border-[#DCE7E1] p-3.5 flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#0F7B58] to-[#C69F3D] flex items-center justify-center text-xs font-extrabold text-white shrink-0">
+                    {user.full_name
+                      .split(' ')
+                      .map((n) => n[0])
+                      .slice(0, 2)
+                      .join('')}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-xs font-extrabold text-[#08211A] truncate">
+                      {user.full_name}
+                    </div>
+                    <div className="text-[11px] text-[#647E74] truncate">
+                      {user.email} • {roleLabels[user.role]}
+                    </div>
+                  </div>
+                </div>
+
+                <p className="text-xs text-[#5E786E] leading-relaxed">
+                  You will be returned to the sign-in screen and will need your credentials to access
+                  your admissions workspace again.
+                </p>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setConfirmLogoutOpen(false)}
+                    className="py-2.5 px-4 rounded-xl bg-[#F4F9F6] hover:bg-[#E7F2EC] border border-[#CEE0D6] text-xs font-bold text-[#0B5A42] transition-colors"
+                  >
+                    Stay Signed In
+                  </button>
+                  <button
+                    type="button"
+                    onClick={confirmLogout}
+                    className="py-2.5 px-4 rounded-xl bg-gradient-to-r from-rose-600 to-rose-700 hover:brightness-110 text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shadow-sm transition-all"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                    Yes, Sign Out
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
