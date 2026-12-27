@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -33,6 +33,7 @@ import {
 import { pageVariants } from '../lib/motion.ts';
 import { CATEGORY_LABELS, type CategoryType, type UserRoleType } from '../../shared/types.ts';
 import { validateEmail, validatePassword } from '../common/models.ts';
+import { getPostAuthRouteTarget } from '../common/components/PrivateRoute.tsx';
 import { AlertBanner } from '../common/components/UiPrimitives.tsx';
 
 const REMEMBER_EMAIL_KEY = 'eduadmit_remember_email';
@@ -100,6 +101,7 @@ function computePasswordStrength(pw: string): { score: number; label: string; co
 export function LoginPage({ initialMode = 'login' }: { initialMode?: 'login' | 'register' }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const searchParams = useSearch({ strict: false }) as { redirect?: string };
   const otpRefs = useRef<Array<HTMLInputElement | null>>([]);
   const [mode, setMode] = useState<'login' | 'register' | 'otp'>(initialMode);
   const [email, setEmail] = useState(() => {
@@ -150,7 +152,7 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: 'login' | '
   };
 
   const routeAfterLogin = (user: AuthSessionUser) => {
-    navigate({ to: getRoleHomePath(user.role) });
+    navigate({ ...getPostAuthRouteTarget(user, searchParams?.redirect), replace: true } as never);
   };
 
   const handleSelectDemoRole = (card: DemoRoleCard) => {
@@ -770,7 +772,7 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: 'login' | '
                 </span>
                 <span className="text-[#647E74]">
                   Need help?{' '}
-                  <Link to="/schedule" className="font-bold text-[#0B6B4F] hover:underline">
+                  <Link to="/contact" className="font-bold text-[#0B6B4F] hover:underline">
                     Contact Support
                   </Link>
                 </span>

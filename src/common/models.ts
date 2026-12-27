@@ -520,3 +520,29 @@ export interface WaitlistOverviewResponse {
   waitlist: WaitlistEntryModel[];
   seat_summary: WaitlistSeatSummaryModel[];
 }
+
+export interface ContactMessageModel {
+  contact_id: number;
+  reference_no: string;
+  full_name: string;
+  email: string;
+  phone: string | null;
+  subject: string;
+  message: string;
+  status: 'NEW' | 'REVIEWED' | 'REPLIED';
+  admin_notes: string | null;
+  reviewed_by_email: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ContactListResponseModel {
+  messages: ContactMessageModel[];
+  summary: {
+    total: number;
+    unread_new: number;
+    reviewed: number;
+    replied: number;
+  };
+}

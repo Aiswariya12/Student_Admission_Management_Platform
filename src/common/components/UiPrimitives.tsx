@@ -183,13 +183,13 @@ export function KpiCard({
 export function StatusBadge({ status }: { status: string }) {
   const s = status.toUpperCase();
   let cls = 'bg-[#F1F5F3] text-[#4C685E] border-[#DCE6E0]';
-  if (['VERIFIED', 'ENROLLED', 'SEAT_ALLOTTED', 'CONFIRMED', 'OFFERED', 'RESOLVED', 'ACTIVE', 'PAID'].includes(s)) {
+  if (['VERIFIED', 'ENROLLED', 'SEAT_ALLOTTED', 'CONFIRMED', 'OFFERED', 'RESOLVED', 'REPLIED', 'ACTIVE', 'PAID'].includes(s)) {
     cls = 'bg-[#E5F4EC] text-[#0B6B4F] border-[#BBE2D0]';
-  } else if (['QUERY_RAISED', 'WAITLISTED', 'DOC_PENDING', 'OPEN', 'DUE_SOON', 'PENDING'].includes(s)) {
+  } else if (['QUERY_RAISED', 'WAITLISTED', 'DOC_PENDING', 'OPEN', 'NEW', 'DUE_SOON', 'PENDING'].includes(s)) {
     cls = 'bg-[#FAF0CE] text-[#7A5B10] border-[#E7CE82]';
   } else if (['REJECTED', 'EXPIRED', 'FAILED', 'URGENT', 'HIGH'].includes(s)) {
     cls = 'bg-rose-50 text-rose-700 border-rose-200';
-  } else if (['SUBMITTED', 'CREATED', 'IN_PROGRESS'].includes(s)) {
+  } else if (['SUBMITTED', 'CREATED', 'IN_PROGRESS', 'REVIEWED'].includes(s)) {
     cls = 'bg-[#E5F2EE] text-[#0C5A46] border-[#C3DFD6]';
   }
   return (

@@ -1,13 +1,12 @@
+import type { ComponentType } from 'react';
 import {
   createRootRoute,
   createRoute,
   createRouter,
   Link,
   Outlet,
-  redirect,
 } from '@tanstack/react-router';
 import { AnimatePresence } from 'framer-motion';
-import { toast } from 'react-toastify';
 import { AppShell } from './components/Layout.tsx';
 import { PublicPortalPage } from './pages/PublicPortalPage.tsx';
 import { LoginPage } from './pages/LoginPage.tsx';
@@ -26,27 +25,32 @@ import { ReportsPage } from './pages/ReportsPage.tsx';
 import { ApplicationSearchPage } from './pages/ApplicationSearchPage.tsx';
 import { VerifyLetterPage } from './pages/VerifyLetterPage.tsx';
 import { WaitlistPage } from './pages/WaitlistPage.tsx';
-import { clearAuthSession, getRoleHomePath, getStoredUser } from './lib/api.ts';
-import type { UserRoleType } from '../shared/types.ts';
+import { ContactPage } from './pages/ContactPage.tsx';
+import { AdminContactsPage } from './pages/AdminContactsPage.tsx';
+import {
+  PRIVATE_ROUTE_ROLES,
+  PrivateRoute,
+  PublicOnlyRoute,
+  requirePrivateRoute,
+  requirePublicOnlyRoute,
+  sanitizeRedirectPath,
+} from './common/components/PrivateRoute.tsx';
 
-function requireAuthRole(...roles: UserRoleType[]) {
-  const user = getStoredUser();
-  if (!user) {
-    clearAuthSession();
-    toast.warning('Please sign in to access that workspace.', { toastId: 'auth-required' });
-    throw redirect({ to: '/login' });
-  }
-  if (roles.length > 0 && !roles.includes(user.role)) {
-    toast.error(`Access denied for ${user.role.replace('_', ' ')} role.`, { toastId: 'rbac-denied' });
-    throw redirect({ to: getRoleHomePath(user.role) });
-  }
-}
-
-function redirectIfAuthenticated() {
-  const user = getStoredUser();
-  if (user) {
-    throw redirect({ to: getRoleHomePath(user.role) });
-  }
+function makePrivateRoute<const TPath extends keyof typeof PRIVATE_ROUTE_ROLES>(
+  path: TPath,
+  PageComponent: ComponentType
+) {
+  const allowedRoles = PRIVATE_ROUTE_ROLES[path];
+  return createRoute({
+    getParentRoute: () => rootRoute,
+    path,
+    beforeLoad: ({ location }) => requirePrivateRoute(allowedRoles, location.href),
+    component: () => (
+      <PrivateRoute allowedRoles={allowedRoles}>
+        <PageComponent />
+      </PrivateRoute>
+    ),
+  });
 }
 
 const rootRoute = createRootRoute({
@@ -80,15 +84,26 @@ const indexRoute = createRoute({
 const loginRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/login',
-  beforeLoad: () => redirectIfAuthenticated(),
-  component: () => <LoginPage initialMode="login" />,
+  validateSearch: (search: Record<string, unknown>): { redirect?: string } => ({
+    redirect: sanitizeRedirectPath(search.redirect),
+  }),
+  beforeLoad: ({ search }) => requirePublicOnlyRoute(search.redirect),
+  component: () => (
+    <PublicOnlyRoute>
+      <LoginPage initialMode="login" />
+    </PublicOnlyRoute>
+  ),
 });
 
 const registerRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/register',
-  beforeLoad: () => redirectIfAuthenticated(),
-  component: () => <LoginPage initialMode="register" />,
+  beforeLoad: () => requirePublicOnlyRoute(),
+  component: () => (
+    <PublicOnlyRoute>
+      <LoginPage initialMode="register" />
+    </PublicOnlyRoute>
+  ),
 });
 
 const eligibilityRoute = createRoute({
@@ -103,6 +118,12 @@ const scheduleRoute = createRoute({
   component: SchedulePage,
 });
 
+const contactRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/contact',
+  component: ContactPage,
+});
+
 const verifyLetterRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/verify-letter',
@@ -112,96 +133,20 @@ const verifyLetterRoute = createRoute({
   component: VerifyLetterPage,
 });
 
-const helpdeskRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/helpdesk',
-  beforeLoad: () => requireAuthRole('APPLICANT', 'DOC_VERIFIER', 'ADMISSION_OFFICER', 'SUPER_ADMIN'),
-  component: HelpdeskPage,
-});
-
-const officerReportsRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/officer/reports',
-  beforeLoad: () => requireAuthRole('ADMISSION_OFFICER', 'SUPER_ADMIN'),
-  component: ReportsPage,
-});
-
-const officerSearchRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/officer/search',
-  beforeLoad: () => requireAuthRole('ADMISSION_OFFICER', 'SUPER_ADMIN', 'DOC_VERIFIER'),
-  component: ApplicationSearchPage,
-});
-
-const officerWaitlistRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/officer/waitlist',
-  beforeLoad: () => requireAuthRole('ADMISSION_OFFICER', 'SUPER_ADMIN'),
-  component: WaitlistPage,
-});
-
-const applicantDashboardRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/applicant/dashboard',
-  beforeLoad: () => requireAuthRole('APPLICANT'),
-  component: ApplicantDashboardPage,
-});
-
-const applicantApplyRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/applicant/apply',
-  beforeLoad: () => requireAuthRole('APPLICANT'),
-  component: ApplicationFormPage,
-});
-
-const applicantCompletenessRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/applicant/completeness',
-  beforeLoad: () => requireAuthRole('APPLICANT'),
-  component: CompletenessCheckerPage,
-});
-
-const applicantPaymentsRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/applicant/payments',
-  beforeLoad: () => requireAuthRole('APPLICANT'),
-  component: PaymentAndOfferPage,
-});
-
-const verifierWorkbenchRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/verifier/workbench',
-  beforeLoad: () => requireAuthRole('DOC_VERIFIER', 'ADMISSION_OFFICER', 'SUPER_ADMIN'),
-  component: VerifierWorkbenchPage,
-});
-
-const officerMeritRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/officer/merit',
-  beforeLoad: () => requireAuthRole('ADMISSION_OFFICER', 'SUPER_ADMIN'),
-  component: OfficerMeritPage,
-});
-
-const officerAnalyticsRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/officer/analytics',
-  beforeLoad: () => requireAuthRole('ADMISSION_OFFICER', 'SUPER_ADMIN'),
-  component: OfficerAnalyticsPage,
-});
-
-const adminCyclesRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/admin/cycles',
-  beforeLoad: () => requireAuthRole('SUPER_ADMIN'),
-  component: AdminCyclesPage,
-});
-
-const adminAuditRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/admin/audit',
-  beforeLoad: () => requireAuthRole('SUPER_ADMIN', 'ADMISSION_OFFICER'),
-  component: AuditLogsPage,
-});
+const helpdeskRoute = makePrivateRoute('/helpdesk', HelpdeskPage);
+const officerReportsRoute = makePrivateRoute('/officer/reports', ReportsPage);
+const officerSearchRoute = makePrivateRoute('/officer/search', ApplicationSearchPage);
+const officerWaitlistRoute = makePrivateRoute('/officer/waitlist', WaitlistPage);
+const applicantDashboardRoute = makePrivateRoute('/applicant/dashboard', ApplicantDashboardPage);
+const applicantApplyRoute = makePrivateRoute('/applicant/apply', ApplicationFormPage);
+const applicantCompletenessRoute = makePrivateRoute('/applicant/completeness', CompletenessCheckerPage);
+const applicantPaymentsRoute = makePrivateRoute('/applicant/payments', PaymentAndOfferPage);
+const verifierWorkbenchRoute = makePrivateRoute('/verifier/workbench', VerifierWorkbenchPage);
+const officerMeritRoute = makePrivateRoute('/officer/merit', OfficerMeritPage);
+const officerAnalyticsRoute = makePrivateRoute('/officer/analytics', OfficerAnalyticsPage);
+const adminCyclesRoute = makePrivateRoute('/admin/cycles', AdminCyclesPage);
+const adminAuditRoute = makePrivateRoute('/admin/audit', AuditLogsPage);
+const adminContactsRoute = makePrivateRoute('/admin/contacts', AdminContactsPage);
 
 const routeTree = rootRoute.addChildren([
   indexRoute,
@@ -209,6 +154,7 @@ const routeTree = rootRoute.addChildren([
   registerRoute,
   eligibilityRoute,
   scheduleRoute,
+  contactRoute,
   verifyLetterRoute,
   helpdeskRoute,
   applicantDashboardRoute,
@@ -223,6 +169,7 @@ const routeTree = rootRoute.addChildren([
   officerWaitlistRoute,
   adminCyclesRoute,
   adminAuditRoute,
+  adminContactsRoute,
 ]);
 
 export const router = createRouter({ routeTree });

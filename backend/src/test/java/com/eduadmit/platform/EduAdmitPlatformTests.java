@@ -1044,6 +1044,75 @@ class EduAdmitPlatformTests {
             .andExpect(jsonPath("$.cycle.open_date").value(originalOpen));
     }
 
+    @Test
+    @Order(40)
+    void tc40_publicContactToSuperAdminInbox() throws Exception {
+        // Invalid public payload rejected with 400
+        mockMvc.perform(post("/api/v1/public/contact")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of(
+                    "full_name", "R",
+                    "email", "bad-email",
+                    "subject", "Hi",
+                    "message", "Short"
+                ))))
+            .andExpect(status().isBadRequest());
+
+        // Public visitor (no Authorization header) submits contact inquiry cleanly
+        MvcResult submitted = mockMvc.perform(post("/api/v1/public/contact")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of(
+                    "full_name", "Ananya Das",
+                    "email", "ananya.das@example.com",
+                    "phone", "+91 9876543210",
+                    "subject", "B.Tech Eligibility & Fee Query",
+                    "message", "Could you confirm the tuition schedule for B.Tech CSE 2027-28?"
+                ))))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.contact.reference_no").value(org.hamcrest.Matchers.startsWith("CNT-2027-")))
+            .andExpect(jsonPath("$.contact.status").value("NEW"))
+            .andReturn();
+        long contactId = objectMapper.readTree(submitted.getResponse().getContentAsString())
+            .get("contact").get("contact_id").asLong();
+
+        // Only SUPER_ADMIN can view / manage public contact messages
+        mockMvc.perform(get("/api/v1/admin/contacts")
+                .header("Authorization", "Bearer " + applicantToken))
+            .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/v1/admin/contacts")
+                .header("Authorization", "Bearer " + verifierToken))
+            .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/v1/admin/contacts")
+                .header("Authorization", "Bearer " + officerToken))
+            .andExpect(status().isForbidden());
+
+        // Super Admin sees all public contact messages
+        mockMvc.perform(get("/api/v1/admin/contacts")
+                .header("Authorization", "Bearer " + adminToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.summary.total").value(org.hamcrest.Matchers.greaterThanOrEqualTo(1)))
+            .andExpect(jsonPath("$.messages[0].full_name").value("Ananya Das"))
+            .andExpect(jsonPath("$.messages[0].subject").value("B.Tech Eligibility & Fee Query"));
+
+        // Super Admin marks reviewed & adds note
+        mockMvc.perform(patch("/api/v1/admin/contacts/" + contactId)
+                .header("Authorization", "Bearer " + adminToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of(
+                    "status", "REPLIED",
+                    "admin_notes", "Sent fee brochure via institutional email."
+                ))))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.contact.status").value("REPLIED"))
+            .andExpect(jsonPath("$.contact.admin_notes").value("Sent fee brochure via institutional email."));
+
+        // Super Admin can delete inquiry
+        mockMvc.perform(delete("/api/v1/admin/contacts/" + contactId)
+                .header("Authorization", "Bearer " + adminToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.deleted").value(true));
+    }
+
     private JsonNode findAppInQueue(JsonNode queue, long appId) {
         for (JsonNode n : queue) {
             if (n.get("app_id").asLong() == appId) return n;

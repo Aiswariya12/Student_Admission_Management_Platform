@@ -145,6 +145,12 @@ export function PublicPortalPage() {
                 <QrCode className="w-3 h-3 text-[#6EE7B7]" /> Verify Offer QR
               </Link>
               <Link
+                to="/contact"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/8 hover:bg-white/14 border border-white/15 text-[11px] font-semibold text-[#D6E7DF] transition-colors"
+              >
+                <FileText className="w-3 h-3 text-[#E5C158]" /> Contact Us
+              </Link>
+              <Link
                 to="/register"
                 className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/8 hover:bg-white/14 border border-white/15 text-[11px] font-semibold text-[#D6E7DF] transition-colors"
               >

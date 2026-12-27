@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react';
 import type { UserRoleType } from '../../shared/types.ts';
 
 export interface AuthSessionUser {
@@ -9,9 +10,24 @@ export interface AuthSessionUser {
 
 const TOKEN_KEY = 'eduadmit_jwt';
 const USER_KEY = 'eduadmit_user';
+export const AUTH_CHANGE_EVENT = 'eduadmit-auth-change';
+
+let cachedTokenRaw: string | null = null;
+let cachedUserRaw: string | null = null;
+let cachedUserObj: AuthSessionUser | null = null;
+
+function notifyAuthChange(): void {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event(AUTH_CHANGE_EVENT));
+  }
+}
 
 export function getStoredToken(): string | null {
-  return localStorage.getItem(TOKEN_KEY);
+  try {
+    return localStorage.getItem(TOKEN_KEY);
+  } catch {
+    return null;
+  }
 }
 
 export function isTokenValid(token: string | null): boolean {
@@ -33,15 +49,58 @@ export function isTokenValid(token: string | null): boolean {
 export function getStoredUser(): AuthSessionUser | null {
   const token = getStoredToken();
   if (!isTokenValid(token)) {
+    cachedTokenRaw = null;
+    cachedUserRaw = null;
+    cachedUserObj = null;
     return null;
   }
-  const raw = localStorage.getItem(USER_KEY);
-  if (!raw) return null;
+  let raw: string | null = null;
   try {
-    return JSON.parse(raw) as AuthSessionUser;
+    raw = localStorage.getItem(USER_KEY);
   } catch {
+    raw = null;
+  }
+  if (!raw) {
+    cachedTokenRaw = token;
+    cachedUserRaw = null;
+    cachedUserObj = null;
     return null;
   }
+  if (token === cachedTokenRaw && raw === cachedUserRaw) {
+    return cachedUserObj;
+  }
+  try {
+    const parsed = JSON.parse(raw) as AuthSessionUser;
+    cachedTokenRaw = token;
+    cachedUserRaw = raw;
+    cachedUserObj = parsed;
+    return parsed;
+  } catch {
+    cachedTokenRaw = null;
+    cachedUserRaw = null;
+    cachedUserObj = null;
+    return null;
+  }
+}
+
+function subscribeAuthStore(callback: () => void): () => void {
+  if (typeof window === 'undefined') return () => {};
+  const onStorage = (e: StorageEvent) => {
+    if (!e.key || e.key === TOKEN_KEY || e.key === USER_KEY) {
+      callback();
+    }
+  };
+  window.addEventListener(AUTH_CHANGE_EVENT, callback);
+  window.addEventListener('storage', onStorage);
+  return () => {
+    window.removeEventListener(AUTH_CHANGE_EVENT, callback);
+    window.removeEventListener('storage', onStorage);
+  };
+}
+
+/** Reactive auth snapshot hook synchronized across actions and browser tabs. */
+export function useAuthUser(): AuthSessionUser | null {
+  return useSyncExternalStore(subscribeAuthStore, getStoredUser, () => null);
 }
 
 export function getRoleHomePath(role: UserRoleType): string {
@@ -58,13 +117,25 @@ export function getRoleHomePath(role: UserRoleType): string {
 }
 
 export function setAuthSession(token: string, user: AuthSessionUser): void {
+  const serialized = JSON.stringify(user);
+  cachedTokenRaw = token;
+  cachedUserRaw = serialized;
+  cachedUserObj = user;
   localStorage.setItem(TOKEN_KEY, token);
-  localStorage.setItem(USER_KEY, JSON.stringify(user));
+  localStorage.setItem(USER_KEY, serialized);
+  notifyAuthChange();
 }
 
 export function clearAuthSession(): void {
+  const hadSession = Boolean(localStorage.getItem(TOKEN_KEY) || localStorage.getItem(USER_KEY));
+  cachedTokenRaw = null;
+  cachedUserRaw = null;
+  cachedUserObj = null;
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
+  if (hadSession) {
+    notifyAuthChange();
+  }
 }
 
 export class ApiError extends Error {

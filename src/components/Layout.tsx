@@ -27,14 +27,16 @@ import {
   ListOrdered,
   Bell,
   Calendar,
+  Mail,
   TrendingUp,
 } from 'lucide-react';
 import { toast } from 'react-toastify';
-import { clearAuthSession, getStoredUser, apiFetch } from '../lib/api.ts';
+import { clearAuthSession, useAuthUser, apiFetch } from '../lib/api.ts';
 import { springDrawer } from '../lib/motion.ts';
 import type {
   AnalyticsResponseModel,
   ApplicantDashboardModel,
+  ContactListResponseModel,
   EligibilityMatrixResponseModel,
   VerifierApplicationModel,
 } from '../common/models.ts';
@@ -114,7 +116,7 @@ function formatShortDate(iso?: string): string {
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const user = getStoredUser();
+  const user = useAuthUser();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -125,7 +127,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, { stiffness: 260, damping: 32, restDelta: 0.001 });
 
-  const isStaffManager = user?.role === 'ADMISSION_OFFICER' || user?.role === 'SUPER_ADMIN';
+  const isSuperAdmin = user?.role === 'SUPER_ADMIN';
+  const isStaffManager = user?.role === 'ADMISSION_OFFICER' || isSuperAdmin;
   const canVerify = isStaffManager || user?.role === 'DOC_VERIFIER';
   const isApplicant = user?.role === 'APPLICANT';
 
@@ -156,6 +159,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     staleTime: 30_000,
   });
 
+  const { data: contactsBadgeData } = useQuery({
+    queryKey: ['admin-contacts', 'ALL'],
+    queryFn: () => apiFetch<ContactListResponseModel>('/api/v1/admin/contacts?status=ALL'),
+    enabled: Boolean(isSuperAdmin),
+    staleTime: 30_000,
+  });
+
   const activeCycle = cycleInfo?.cycle;
   const activeYearLabel = activeCycle?.year_label ?? 'AY 2027-28';
   const dateRangeLabel =
@@ -167,6 +177,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     (q) => q.status === 'SUBMITTED' || q.status === 'DOC_PENDING' || q.status === 'QUERY_RAISED'
   ).length;
   const submittedAppsCount = analyticsData?.funnel?.submitted_applications ?? cycleInfo?.telemetry?.total_applications ?? 0;
+  const unreadContactsCount = contactsBadgeData?.summary?.unread_new ?? 0;
 
   // Dynamic Sidebar Target Card Metrics
   const totalSeats =
@@ -199,6 +210,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         { to: '/eligibility', label: 'Eligibility & Matrix', icon: GraduationCap, group: 'main' },
         { to: '/schedule', label: 'Admission Schedule', icon: CalendarClock, group: 'main' },
         { to: '/verify-letter', label: 'Verify Letter QR', icon: QrCode, group: 'support' },
+        { to: '/contact', label: 'Contact Us', icon: Mail, group: 'support' },
         { to: '/login', label: 'Sign In / Register', icon: LogIn, group: 'support' },
       ];
     }
@@ -213,6 +225,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           { to: '/eligibility', label: 'Eligibility Matrix', icon: Compass, group: 'main' },
           { to: '/schedule', label: 'Admission Schedule', icon: CalendarClock, group: 'main' },
           { to: '/helpdesk', label: 'Helpdesk & Tickets', icon: LifeBuoy, group: 'support' },
+          { to: '/contact', label: 'Contact Us', icon: Mail, group: 'support' },
           { to: '/verify-letter', label: 'Verify Letter QR', icon: QrCode, group: 'support' },
           { to: '/', label: 'Public Portal', icon: GraduationCap, group: 'support' },
         ];
@@ -284,11 +297,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           { to: '/admin/cycles', label: 'Cycle & Settings', icon: Settings, group: 'support' },
           { to: '/schedule', label: 'Schedule & Notices', icon: CalendarClock, group: 'support' },
           { to: '/helpdesk', label: 'Messages & Tickets', icon: LifeBuoy, group: 'support' },
+          {
+            to: '/admin/contacts',
+            label: 'Public Contacts',
+            icon: Mail,
+            badge: unreadContactsCount > 0 ? unreadContactsCount : undefined,
+            badgeTone: 'gold',
+            group: 'support',
+          },
           { to: '/admin/audit', label: 'Security & Audit', icon: ShieldCheck, group: 'support' },
           { to: '/eligibility', label: 'Eligibility Matrix', icon: Compass, group: 'support' },
         ];
     }
-  }, [user, pendingQueueCount, submittedAppsCount]);
+  }, [user, pendingQueueCount, submittedAppsCount, unreadContactsCount]);
 
   const mainNav = navItems.filter((n) => n.group === 'main');
   const supportNav = navItems.filter((n) => n.group === 'support');
