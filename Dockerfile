@@ -20,7 +20,8 @@ RUN mvn -B -DskipTests package
 # Stage 3: Minimal JRE 17 runtime
 FROM eclipse-temurin:17-jre-alpine
 WORKDIR /app
+RUN apk add --no-cache ca-certificates
 COPY --from=backend-build /app/backend/target/eduadmit-platform-2.4.0.jar app.jar
 ENV PORT=8081
 EXPOSE 8081
-ENTRYPOINT ["java", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-XX:+UseContainerSupport", "-XX:MaxRAMPercentage=75.0", "-jar", "app.jar"]
